@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boat Noodle Checks</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap">
-<script src="js/config.js?v=20261202f"></script><script src="js/store.js?v=20261202f"></script><script src="js/aroi-items.js?v=20261202f"></script><script src="js/kb.js?v=20261202f"></script><script src="js/sop-data.js?v=20261202f"></script>
+<script src="js/config.js?v=20261202f"></script><script src="js/store.js?v=20261202f"></script><script src="js/aroi-items.js?v=20261202f"></script><script src="js/kb.js?v=20261202h"></script><script src="js/faq.js?v=20261202h"></script><script src="js/sop-data.js?v=20261202f"></script>
 <style>
 /* layout: left sidebar (logo + menu) · centre (the chosen check) · right (Ask panel), like a chat app */
 :root{--bg:#FFFFFF;--side:#0F5C3A;--ink:#1F2A24;--soft:#5A6B62;--green:#0F5C3A;--tint:#EEF5F0;--line:#DCE7E0;--brown:#3E2618;--gold:#F5B82E;
@@ -44,6 +44,7 @@ aside.ask{border-left:1px solid var(--line);display:flex;flex-direction:column;m
 .ans .k{display:inline-block;font-size:11px;font-weight:600;color:var(--soft);margin-bottom:4px}
 .ans a,.ans button.go{display:inline-block;margin-top:6px;font:600 13px var(--body);color:var(--green);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .hi{font-size:14px;color:var(--soft)}
+.ans .src{font-size:12px;color:var(--soft);margin-top:4px}.ans.human p{margin:0 0 6px}.sopref{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--soft)}.sopref a{margin-top:0}.ans strong{color:var(--green)}.ans.nosop{background:#FFF6DE;border-color:#F5B82E}.note .hi{font-size:12px;text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:500 13px var(--body);border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;color:var(--ink)}
 .chip:hover{border-color:var(--green);color:var(--green)}
@@ -130,7 +131,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const SYN={temp:'temperature suhu',suhu:'temperature',fridge:'chiller',peti:'chiller',sup:'soup',aduan:'complaint',komplen:'complaint',lipas:'pest cockroach',tikus:'pest rat',cuci:'wash clean',tangan:'hand',kain:'cloth',markah:'score',sasaran:'target',kritikal:'critical',laju:'speed',cepat:'speed',lambat:'speed slow'};
 const STOP=new Set('the a an is are what how do i to of for in on at and or my we our should when who which can does with be it this that'.split(' '));
 const KB=[];
-BN_KB.facts.forEach(f=>KB.push({cat:f.cat,k:CATNAME[f.cat]||'',t:f.q,a:f.a,x:f.tags,link:f.link}));
+const FALLBACK={food:{link:'guides/food-safety-training-module-v1.2.pdf'},daily:{page:'daily'},aroi:{page:'aroi'},reports:{page:'reports'}};
+BN_KB.facts.forEach(f=>{let link=f.link,page=null;if(!link){if(/complain/i.test(f.q))link='sop/floor/customer-service-quick-guide.pdf';else{const fb=FALLBACK[f.cat]||{};link=fb.link;page=fb.page;}}KB.push({cat:f.cat,k:CATNAME[f.cat]||'',t:f.q,a:f.a,x:f.tags,link,page});});
 BN_KB.daily.forEach(d=>KB.push({cat:d.cat==='Food safety'?'food':'daily',k:'Daily Check · '+d.cat,t:d.q,a:d.ex||'Part of the daily '+d.cat.toLowerCase()+' check.',x:d.id,page:'daily'}));
 BN_KB.docs.forEach(d=>KB.push({cat:'food',k:'Food Safety Manual',t:d.t.replace(/^[^\w\d]+/,''),a:'Open the guide.',x:'guide manual chapter',link:d.href}));
 (window.BN_SOP?BN_SOP.product:[]).forEach(p=>KB.push({cat:'sop',k:'Product Quick Guide · '+(p.code||p.cat),t:p.t,a:p.cat+' · version '+p.v,x:'recipe resepi quick guide product '+p.cat,link:p.f}));
@@ -142,14 +144,29 @@ function search(q){let w=words(q);w=w.concat(...w.map(x=>SYN[x]?SYN[x].split(' '
  return KB.map(e=>{const t=words(e.t).join(' '),body=(words(e.a).join(' ')+' '+String(e.x).toLowerCase());let s=0;
   w.forEach(x=>{if(x.length<3&&!/\d/.test(x))return;if(t.includes(x))s+=3;else if(body.includes(x))s+=1;});
   if(s&&cat!=='all'&&e.cat===cat)s+=2;if(s&&e.cat==='aroi'&&cat!=='aroi')s-=1;return {e,s};})
-  .filter(r=>r.s>2).sort((a,b)=>b.s-a.s).slice(0,4).map(r=>r.e);}
-function add(html,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=html;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d;}
-function greet(){$('msgs').innerHTML='';add(`<p class="hi">Hi! Ask me about <b>${esc(CATNAME[cat])}</b>. Try one of these:</p><div class="chips">${SUGG[cat].map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('')}</div>`,'bot');}
+  .filter(r=>r.s>2).sort((a,b)=>b.s-a.s).filter((r,i,A)=>r.s>=A[0].s*0.6).slice(0,4).map(r=>r.e);}
+function add(html,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=html;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;if(started){try{sessionStorage.setItem('bn-chat',$('msgs').innerHTML)}catch(e){}}return d;}
+let started=false;
+function greet(){if(started){add(`<p class="hi">Now on <b>${esc(CATNAME[cat])}</b>. Keep asking, the chat stays here.</p>`,'bot note');return;}$('msgs').innerHTML='';add(`<p class="hi">Hi! Ask me about <b>${esc(CATNAME[cat])}</b>. Try one of these:</p><div class="chips">${SUGG[cat].map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('')}</div>`,'bot');}
 $('msgs').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)ask(c.textContent);const g=e.target.closest('[data-page]');if(g){document.body.classList.remove('asking');if(history.state&&history.state.ask)history.replaceState(null,'',location.href);go(g.dataset.page);}});
-function ask(q){q=q.trim();if(!q)return;add(esc(q),'me');const r=search(q);
- if(!r.length){add(`<div class="ans"><p>I could not find that yet. Try other words (e.g. "chiller", "complaint", "score"), or ask your Outlet Manager or L&amp;D.</p></div>`,'bot');return;}
- add(r.map(e=>`<div class="ans"><span class="k">${esc(e.k)}</span><b>${esc(e.t)}</b><p>${esc(e.a)}</p>${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">Open guide ↗</a>`:''}${e.page?`<button class="go" type="button" data-page="${e.page}">Go to ${esc(PAGES[e.page].t)} →</button>`:''}</div>`).join(''),'bot');}
+function faqFind(q){let w=words(q);w=w.concat(...w.map(x=>SYN[x]?SYN[x].split(' '):[]));w=w.filter(x=>x.length>=3||/\d/.test(x));if(!w.length||!window.BN_FAQ)return null;
+ let best=null,bs=0;BN_FAQ.forEach(f=>{const qq=words(f.q).join(' '),aa=words(f.a).join(' ');let s=0;w.forEach(x=>{if(qq.includes(x))s+=3;else if(aa.includes(x))s+=1;});if(s>bs){bs=s;best=f;}});
+ return bs>=5||(bs>=3&&w.length<=2)?best:null;}
+const OPEN=['Good question!','Thanks for asking!','Happy to help!','Great that you checked!'];
+const CLOSE=['We look after each other, so ask any time. 🙏','Thank you for caring for our guests and our team.','Together we keep Boat Noodle safe and happy.','If anything is still unclear, your DC or CC is always there for you.'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function faqReply(f){const link=f.f?(f.f+(f.p&&f.p>1?'#page='+f.p:'')):null;
+ return `<div class="ans human"><p>${pick(OPEN)} ${esc(f.a)}</p><p class="hi">${esc(pick(CLOSE))}</p><div class="sopref"><span>📎 SOP: <strong>${esc(f.s)}</strong>${f.p&&f.p>1?' · page '+f.p:''}</span>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Open SOP ↗</a>`:''}${f.page?`<button class="go" type="button" data-page="${f.page}">Go to ${esc(PAGES[f.page].t)} →</button>`:''}</div></div>`;}
+const NOSOP=`<div class="ans nosop"><p>Thank you for asking. I could not find this in our SOP yet, so I don’t want to guess.</p><p>Please ask your <strong>DC</strong> (District Coach) or <strong>CC</strong> (Chief Cook). They will guide you, and L&amp;D will add the answer to our SOP so the whole team learns too.</p><p class="hi">Tip: try other words, e.g. "chiller", "Pad Thai", "complaint".</p></div>`;
+function srcName(e){return e.link?(e.link.split('/').pop().replace(/\.pdf$/,'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())):(e.page?PAGES[e.page].t:'');}
+function ask(q){q=q.trim();if(!q)return;started=true;add(esc(q),'me');const f=faqFind(q);if(f){add(faqReply(f),'bot');return;}const r=search(q);
+ if(!r.length){add(NOSOP,'bot');return;}
+ const top=r[0];if(/^Product Quick Guide|^Floor Service SOP/.test(top.k)&&top.link){const more=r.slice(1).filter(e=>e.link||e.page);
+  add(`<div class="ans human"><p>${esc(pick(OPEN))} Our <strong>${esc(top.t)}</strong> ${/^Product/.test(top.k)?'quick guide shows the ingredients, portion, cooking steps and plating':'guide shows each step with photos'}. Please follow it step by step, and if anything is unclear, check with your CC or DC.</p><p class="hi">${esc(pick(CLOSE))}</p><div class="sopref"><span>📎 SOP: <strong>${esc(top.k.replace(/^.*· /,''))} · ${esc(top.t)}</strong></span><a href="${esc(top.link)}" target="_blank" rel="noopener">Open SOP ↗</a></div></div>`+(more.length?`<p class="hi">Also related: ${more.map(e=>e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.t.slice(0,60))}</a>`:`<button class="go" type="button" data-page="${e.page}">${esc(e.k)}</button>`).join(' · ')}</p>`:''),'bot');return;}
+ add(`<p class="hi">${esc(pick(OPEN))} Here is what our SOP says:</p>`+r.map(e=>`<div class="ans"><span class="k">📘 ${esc(e.k)}</span><b>${esc(e.t)}</b><p>${esc(e.a)}</p><p class="src">SOP: ${esc(srcName(e))}</p>${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">Open SOP ↗</a>`:''}${e.page?`<button class="go" type="button" data-page="${e.page}">Go to ${esc(PAGES[e.page].t)} →</button>`:''}</div>`).join('')+`<p class="hi">Not what you need? Ask again, or ask your DC or CC.</p>`,'bot');
+ try{sessionStorage.setItem('bn-chat',$('msgs').innerHTML)}catch(e){}}
 $('box').addEventListener('submit',e=>{e.preventDefault();ask($('q').value);$('q').value='';});
 go(location.hash.slice(1)||'home');
+try{const h=sessionStorage.getItem('bn-chat');if(h){$('msgs').innerHTML=h;started=true;$('msgs').scrollTop=1e9;}}catch(e){}
 </script>
 </body></html>
