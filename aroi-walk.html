@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AROI Walk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script><script src="js/store.js"></script><script src="js/aroi-items.js"></script>
+<style>
+.sec{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.sec>summary{list-style:none;cursor:pointer;padding:14px 16px;background:var(--tint);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary h2{font-size:17px}
+.sec .how{padding:10px 16px 0;margin:0;font-size:13px;color:var(--soft)}
+.it{padding:14px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.it .q{font-weight:600}
+.it .q .no{color:var(--green);margin-right:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--soft)}
+.why{font-size:13px;color:var(--soft);margin:0}
+.sc{display:flex;gap:8px;flex-wrap:wrap}
+.sc button{min-width:56px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:700 16px var(--body);color:var(--ink);cursor:pointer}
+.sc button[aria-pressed="true"][data-v="3"]{background:var(--okt);border-color:var(--ok);color:var(--ok)}
+.sc button[aria-pressed="true"][data-v="2"]{background:var(--midt);border-color:var(--mid);color:var(--mid)}
+.sc button[aria-pressed="true"][data-v="1"]{background:var(--badt);border-color:var(--bad);color:var(--bad)}
+.sc button[aria-pressed="true"][data-v="NA"]{background:var(--tint);border-color:var(--soft)}
+.fix{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.secscore{font-weight:700;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
+.legend span{padding:4px 10px;border-radius:8px}
+</style>
+</head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>🚶 AROI Walk</h1><p class="sub">Monthly QSE check by the DC with the Outlet Manager. AROI = delicious. Coach, not police: celebrate what is good, fix what is not.</p></header>
+<div class="box grid2">
+<label>Outlet<select id="outlet"></select></label>
+<label>Date<input id="date" type="date"></label>
+<label>DC name<input id="dc" autocomplete="name"></label>
+<label>Outlet Manager<input id="om"></label>
+<label>Time in<input id="tin" type="time"></label>
+<label>Time out<input id="tout" type="time"></label>
+</div>
+<div class="legend"><span style="background:var(--okt)">3 Good · meets the standard</span><span style="background:var(--midt)">2 Small gap · fix the same day</span><span style="background:var(--badt)">1 Not good · action plan + date</span><span style="background:var(--tint)">N/A · not possible today</span><span style="background:var(--badt);color:var(--bad)">★ critical: a 1 is fixed before the DC leaves</span></div>
+<div id="secs"></div>
+<div class="box" style="display:flex;flex-direction:column;gap:10px">
+<h2>🎉 Celebrate + fix with the Outlet Manager</h2>
+<label>Top 3 good things<textarea id="good" placeholder="1. 2. 3."></textarea></label>
+<label>Top 3 to fix (owner and date)<textarea id="tofix" placeholder="1. 2. 3."></textarea></label>
+</div>
+<div class="box" id="prev"><h2>Earlier walks for this outlet</h2><p class="note">Loading…</p></div>
+</div>
+<div class="bar"><div class="in">
+<span class="chip" id="b-score">Score –</span><span class="chip" id="b-done">0 of 70</span><span class="chip" id="b-crit">★ 0</span>
+<button class="btn" id="save">Save walk</button><span class="msg" id="msg"></span></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const {sections:SEC,items:IT}=window.AROI;const S=window.BN_STORE;const db=S;
+let ans={};
+(BN_CONFIG.OUTLETS||['TRX']).forEach(o=>{const op=document.createElement('option');op.value=op.textContent=o;$('outlet').appendChild(op)});
+if(window.BN_OUTLET)$('outlet').value=BN_OUTLET.get();
+$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+try{$('dc').value=localStorage.getItem('aroi-dc')||''}catch(e){}
+function render(){
+  $('secs').innerHTML=SEC.map(s=>{const its=IT.filter(i=>i.sec===s.code);return `<details class="sec" open><summary><h2>${s.code} · ${esc(s.name)}</h2><span class="note">${s.pillar} · ${its.length} checks · about ${s.min} min · <span class="secscore" id="ss-${s.code}">–</span></span></summary><p class="how">${esc(s.how)}</p>`+
+  its.map(i=>`<div class="it" data-no="${i.no}"><div class="q"><span class="no">${i.no}${i.crit?' ★':''}</span>${esc(i.cp)}</div>
+  <div class="meta"><span class="pill">${esc(i.value)}</span><span class="pill">happy: ${i.who.replace('C+S','customer + staff').replace('C','customer').replace('S','staff')}</span>${i.crit?'<span class="pill c">critical</span>':''}</div>
+  <p class="why"><b>Why:</b> ${esc(i.why)} · <b>How:</b> ${esc(i.how)}</p>
+  <div class="sc" role="group" aria-label="Score ${i.no}">${['3','2','1','NA'].map(v=>`<button type="button" data-v="${v}" aria-pressed="false">${v==='NA'?'N/A':v}</button>`).join('')}</div>
+  <div class="fix" hidden><label>What did you see?<input data-f="c"></label><label>Action<input data-f="a"></label><label>Owner<input data-f="o"></label><label>Due date<input data-f="d" type="date"></label></div></div>`).join('')+'</details>'}).join('');
+}
+render();
+$('secs').addEventListener('click',e=>{const b=e.target.closest('.sc button');if(!b)return;const it=b.closest('.it');const no=it.dataset.no;const v=b.dataset.v;
+  const a=ans[no]=ans[no]||{};a.s=(a.s===v?undefined:v);paint(it);update();});
+$('secs').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const no=e.target.closest('.it').dataset.no;(ans[no]=ans[no]||{})[f]=e.target.value;});
+function paint(it){const a=ans[it.dataset.no]||{};it.querySelectorAll('.sc button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===a.s)));
+  it.querySelector('.fix').hidden=!(a.s==='1'||a.s==='2');it.querySelectorAll('[data-f]').forEach(x=>{x.value=a[x.dataset.f]||''});}
+function calc(){const r={pts:0,max:0,done:0,crit:[],sec:{},pil:{Q:[0,0],S:[0,0],E:[0,0]}};
+  SEC.forEach(s=>r.sec[s.code]=[0,0]);
+  IT.forEach(i=>{const a=ans[i.no];if(!a||!a.s)return;r.done++;if(a.s==='NA')return;const v=+a.s;r.pts+=v;r.max+=3;r.sec[i.sec][0]+=v;r.sec[i.sec][1]+=3;
+    const p=SEC.find(s=>s.code===i.sec).pillar;r.pil[p][0]+=v;r.pil[p][1]+=3;if(i.crit&&v===1)r.crit.push(i.no);});
+  r.total=r.max?r.pts/r.max:null;return r;}
+const pc=x=>x==null?'–':Math.round(x*100)+'%';
+const cls=x=>x==null?'':x>=.9?'g':x>=.8?'y':'r';
+function update(){const r=calc();$('b-score').textContent='Score '+pc(r.total);$('b-done').textContent=r.done+' of '+IT.length;$('b-crit').textContent='★ '+r.crit.length+(r.crit.length?' to fix now':'');
+  SEC.forEach(s=>{const [p,m]=r.sec[s.code];const el=$('ss-'+s.code);const v=m?p/m:null;el.textContent=pc(v);el.className='secscore '+cls(v);});}
+const idOf=()=>$('outlet').value+'_'+$('date').value;
+$('save').onclick=async()=>{
+  if(!$('dc').value.trim()){$('msg').textContent='Please write the DC name at the top.';$('dc').focus();return;}
+  const r=calc();if(!r.done){$('msg').textContent='Score at least one check first.';return;}
+  try{localStorage.setItem('aroi-dc',$('dc').value.trim())}catch(e){}
+  const rec={outlet:$('outlet').value,date:$('date').value,month:$('date').value.slice(0,7),dc:$('dc').value.trim(),om:$('om').value.trim(),timeIn:$('tin').value,timeOut:$('tout').value,
+    total:r.total==null?null:+r.total.toFixed(4),Q:r.pil.Q[1]?+(r.pil.Q[0]/r.pil.Q[1]).toFixed(4):null,S:r.pil.S[1]?+(r.pil.S[0]/r.pil.S[1]).toFixed(4):null,E:r.pil.E[1]?+(r.pil.E[0]/r.pil.E[1]).toFixed(4):null,
+    critFails:r.crit.join(' '),critCount:r.crit.length,answered:r.done,good:$('good').value,tofix:$('tofix').value,version:'v0.1',
+    sections:Object.fromEntries(SEC.map(s=>[s.code,r.sec[s.code][1]?+(r.sec[s.code][0]/r.sec[s.code][1]).toFixed(4):null])),answers:ans};
+  rec._rows=IT.filter(i=>ans[i.no]&&ans[i.no].s).map(i=>{const a=ans[i.no];return {outlet:rec.outlet,date:rec.date,month:rec.month,dc:rec.dc,no:i.no,section:i.sec,pillar:SEC.find(s=>s.code===i.sec).pillar,critical:i.crit?'yes':'',score:a.s==='NA'?'N/A':+a.s,value:i.value,checkpoint:i.cp,comment:a.c||'',action:a.a||'',owner:a.o||'',due:a.d||''}});
+  $('save').disabled=true;$('msg').textContent='Saving…';
+  try{await db.collection('aroiwalk').doc(idOf()).set(rec);$('msg').textContent=`Saved: ${rec.outlet} · ${rec.date} · score ${pc(rec.total)}`+(S.pending()?` · ${S.pending()} waiting to send (connect the shared folder or wait for signal)`:'');loadPrev();}
+  catch(e){$('msg').textContent='Could not save: '+e.message;}
+  $('save').disabled=false;};
+async function loadPrev(){const snap=await db.collection('aroiwalk').get();const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.outlet===$('outlet').value).sort((a,b)=>b.date.localeCompare(a.date));
+  $('prev').innerHTML='<h2>Earlier walks for this outlet</h2>'+(rows.length?`<div class="scroll"><table><tr><th>Date</th><th>DC</th><th>Score</th><th>Q</th><th>S</th><th>E</th><th>★ to fix</th><th></th></tr>${rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.dc)}</td><td class="${cls(x.total)}">${pc(x.total)}</td><td>${pc(x.Q)}</td><td>${pc(x.S)}</td><td>${pc(x.E)}</td><td>${x.critCount||0}</td><td><button class="btn ghost" data-open="${esc(x.id)}" style="min-height:36px;padding:4px 12px">Open</button></td></tr>`).join('')}</table></div>`:'<p class="note">No walk saved yet for this outlet.</p>');}
+$('prev').addEventListener('click',async e=>{const b=e.target.closest('[data-open]');if(!b)return;const d=(await db.collection('aroiwalk').doc(b.dataset.open).get()).data();if(!d)return;
+  ans=d.answers||{};['dc','om'].forEach(k=>$(k).value=d[k]||'');$('date').value=d.date;$('tin').value=d.timeIn||'';$('tout').value=d.timeOut||'';$('good').value=d.good||'';$('tofix').value=d.tofix||'';
+  document.querySelectorAll('.it').forEach(paint);update();window.scrollTo(0,0);$('msg').textContent='Opened the walk of '+d.date+'. Change and save again to update it.';});
+$('outlet').onchange=()=>{if(window.BN_OUTLET)BN_OUTLET.set($('outlet').value);loadPrev();};update();loadPrev();
+</script>
+</body></html>

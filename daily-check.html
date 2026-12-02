@@ -1,0 +1,844 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.ver{font-size:11px;color:var(--soft);margin:2px 0 0}.lang{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.lang button,.langt{border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px var(--display);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}.lang button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.cat{margin:6px 0 4px}.cath{font-size:17px;margin:14px 0 8px}.cath2{font-size:15px;margin:14px 0 6px;color:var(--green)}
+.doclist{display:flex;flex-direction:column;gap:6px}.doc{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.back{border:1px solid var(--line);background:var(--card);color:var(--green);font:700 14px var(--display);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer}
+.crow{display:grid;grid-template-columns:1fr 130px 110px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.crow:last-child{border-bottom:0}.crow .nm{font-size:14px;font-weight:600}
+.crow input{padding:7px 8px;font-size:14px}
+.tk{border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 13px var(--display);border-radius:9px;min-height:40px;cursor:pointer;padding:0 8px}
+.tk[aria-pressed="true"]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.wk{display:flex;gap:4px}.wk .tk{flex:1;min-width:40px}.wk .tk.now{outline:2px solid var(--gold)}
+.wrow{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wrow .wk{grid-column:1/-1}
+.cg td,.cg th{padding:4px 5px;text-align:center}.cg td:first-child,.cg th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}.cg button{border:1px solid var(--line);background:var(--card);width:26px;height:26px;border-radius:6px;cursor:pointer;font:700 12px var(--display);color:var(--ok)}.cg button.on{background:var(--okbg);border-color:var(--ok)}.cg th.today{background:var(--gold);color:var(--ink)}
+.ppgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.ppi{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0;overflow:hidden;cursor:pointer;text-align:left;font:600 13px var(--display);color:var(--ink);display:flex;flex-direction:column}
+.ppi img{width:100%;height:110px;object-fit:cover;display:block}.ppi span{padding:8px 10px;display:flex;gap:6px;align-items:flex-start}.ppi[aria-pressed="true"]{border-color:var(--ok);background:var(--okbg)}.ppi .bx{font-size:16px;line-height:1}
+@media (max-width:480px){.crow{grid-template-columns:1fr 96px 84px}.wrow{grid-template-columns:1fr 110px}}
+.startlink{text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:18px;text-decoration:none;font:600 15px var(--display);display:flex;flex-direction:column;gap:6px;min-height:120px}.startlink b{font-size:20px;color:var(--green)}.startlink span{color:var(--soft);font-weight:500;font-size:13px}
+</style></head><body>
+<script src="js/config.js"></script><script src="js/store.js"></script>
+<title>Boat Noodle Daily Check</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: one column phone-first form; scorecard tab with day table + trend */
+:root{--bg:#F6F9F7;--card:#FFFFFF;--ink:#1B2A22;--soft:#5A6B62;--line:#D5E5DA;--green:#0F5132;--green2:#1E8449;--tint:#EEF7F1;
+--q:#2E6DA4;--s:#C27C0E;--c:#C0392B;--ok:#1E7A3C;--okbg:#E3F4E8;--nobg:#FBE3E1;--nabg:#ECEFED;--gold:#F2B705;
+--display:'Poppins',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A14;--card:#16241C;--ink:#E6F0EA;--soft:#9DB2A6;--line:#2A3D32;--green:#7FD1A3;--green2:#5FC08A;--tint:#1C2E24;--q:#7FB3E6;--s:#F0B35A;--c:#F08A7E;--ok:#7FD1A3;--okbg:#1E3A2A;--nobg:#3E2321;--nabg:#253229;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A14;--card:#16241C;--ink:#E6F0EA;--soft:#9DB2A6;--line:#2A3D32;--green:#7FD1A3;--green2:#5FC08A;--tint:#1C2E24;--q:#7FB3E6;--s:#F0B35A;--c:#F08A7E;--ok:#7FD1A3;--okbg:#1E3A2A;--nobg:#3E2321;--nabg:#253229;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);margin:0;font-size:15px;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding-block:16px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:24px;margin:0;color:var(--green);text-wrap:balance}
+.sub{color:var(--soft);font-size:13px;margin:4px 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.tabs button{flex:1 1 140px}
+.how{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.how summary{font-weight:700;cursor:pointer;color:var(--green);min-height:32px;display:flex;align-items:center}
+.how ol{margin:8px 0 4px;padding-left:20px;font-size:14px}.how li{margin-bottom:5px}
+.hint{font-size:13px;color:var(--soft);margin:0 0 10px}
+.sp{align-items:end;padding:8px 0;border-top:1px dashed var(--line)}
+.tm{display:flex;gap:6px}.tm input{flex:1}
+.now{border:1px solid var(--line);background:var(--card);color:var(--green);font:700 13px var(--display);border-radius:10px;padding:0 10px;cursor:pointer;min-height:40px}
+output{font:800 20px var(--display);font-variant-numeric:tabular-nums;padding:6px 0}
+.fsi{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.fsi .t{flex:1;font-size:14px}.fsi .no{font-size:12px;color:var(--soft);min-width:38px;font-weight:700}
+.fsb{display:flex;gap:4px}.fsb button{border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px var(--display);width:46px;min-height:40px;border-radius:9px;cursor:pointer}
+.fsb button.y[aria-pressed="true"]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.fsb button.n[aria-pressed="true"]{background:var(--nobg);border-color:var(--c);color:var(--c)}
+.fsb button.na[aria-pressed="true"]{background:var(--nabg);border-color:var(--soft);color:var(--soft)}
+input.bad{border-color:var(--c);background:var(--nobg)}input.okk{border-color:var(--ok)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.big{font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.dayhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.li2{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.li2:last-child{border-bottom:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.tabs button{flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--display);padding:10px;border-radius:12px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{font-size:12px;font-weight:600;color:var(--soft);display:flex;flex-direction:column;gap:4px}
+input,select,textarea{font:500 15px var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+textarea{min-height:44px;resize:vertical}
+.sec{margin:18px 0 8px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.sec .sc{margin-left:auto;font-size:14px;font-weight:700;color:var(--soft)}
+.pt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.pt .top{display:flex;gap:10px;align-items:flex-start}
+.pt .no{font-weight:800;color:var(--soft);min-width:30px}
+.pt .qq{font-weight:600}
+.pt .meta{font-size:12px;color:var(--soft);margin-top:3px}
+.must{color:var(--c);font-weight:800}
+.sid{display:inline-block;background:var(--tint);color:var(--s);font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px}
+.ans{display:flex;gap:6px;margin-top:10px}
+.ans button{flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px var(--display);padding:9px 0;border-radius:10px;cursor:pointer;min-height:44px}
+.ans button.y[aria-pressed="true"]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.ans button.n[aria-pressed="true"]{background:var(--nobg);border-color:var(--c);color:var(--c)}
+.ans button.na[aria-pressed="true"]{background:var(--nabg);border-color:var(--soft);color:var(--soft)}
+.ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.phb{flex-direction:row;align-items:center;cursor:pointer;border:2px dashed var(--line);border-radius:10px;padding:9px 12px;font-size:14px;color:var(--ink);min-height:44px}
+.ph img,.nd img{max-width:160px;max-height:120px;border-radius:8px;border:1px solid var(--line)}
+.phx,.vp{border:1px solid var(--line);background:var(--card);color:var(--soft);font:600 13px var(--display);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+.phm{font-size:12px;color:var(--soft)}
+.nd{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.nd .m{font-size:12px;color:var(--soft)}
+input.miss{border-color:var(--c)}
+.fix{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));z-index:5}
+.bar .in{max-width:860px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.chip{font-weight:700;font-size:14px;padding:6px 10px;border-radius:10px;background:var(--tint);font-variant-numeric:tabular-nums}
+.chip.bad{background:var(--nobg);color:var(--c)}
+.btn{margin-left:auto;background:var(--green);color:var(--bg);border:0;font:700 15px var(--display);padding:12px 20px;border-radius:12px;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{font-size:13px;color:var(--soft);width:100%;max-height:96px;overflow-y:auto}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;background:var(--green);color:var(--bg);padding:7px;font-weight:600;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:7px;white-space:nowrap}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--soft)}
+.miss{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.empty{color:var(--soft);padding:16px;text-align:center}
+.pill{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.good{background:var(--okbg);color:var(--ok)}.warn{background:var(--nobg);color:var(--c)}
+h2{font-size:17px;margin:18px 0 8px}
+svg text{fill:var(--soft);font-family:var(--display)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:6px 0 14px}
+.start button{text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:18px;cursor:pointer;font:600 15px var(--display);display:flex;flex-direction:column;gap:6px;min-height:120px}
+.start button b{font-size:20px;color:var(--green)}
+.start button span{color:var(--soft);font-weight:500;font-size:13px}
+.banner{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+.hint2{font-size:13px;color:var(--soft);margin-top:4px}
+.row{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.row .full{grid-column:1/-1}
+.cam{display:flex;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--green2);color:var(--green);border-radius:10px;min-height:44px;font-weight:700;cursor:pointer;font-size:14px;padding:6px 10px;background:var(--card)}
+.cam.done{border-style:solid;background:var(--okbg)}
+.thumb{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-left:auto;white-space:nowrap}
+.st.pass{background:var(--okbg);color:var(--ok)}.st.fail{background:var(--nobg);color:var(--c)}.st.na{background:var(--nabg);color:var(--soft)}.st.todo{background:var(--tint);color:var(--soft)}
+.ai{font-size:12px;color:var(--q)}
+.bad2{color:var(--c);font-weight:700}
+.add{border:2px dashed var(--line);background:var(--card);color:var(--green);font:700 14px var(--display);border-radius:10px;min-height:44px;width:100%;margin-top:10px;cursor:pointer}
+.rm{border:1px solid var(--line);background:var(--card);color:var(--soft);border-radius:8px;min-height:36px;font:600 12px var(--display);cursor:pointer}
+.stars{display:flex;gap:4px}.stars button{flex:1;min-width:34px;min-height:40px;border:2px solid var(--line);background:var(--card);border-radius:8px;font:700 14px var(--display);color:var(--ink);cursor:pointer}
+.stars button[aria-pressed="true"]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.tag{display:inline-block;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:2px}
+.lab2{font-size:12px;font-weight:600;color:var(--soft)}
+.stn{background:var(--green);color:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;margin-top:22px}
+.sn{background:var(--bg);color:var(--green);border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.pt.todo{background:var(--todobg);border-color:var(--todoline)}
+:root{--todobg:#FFF6C7;--todoline:#E5C04A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--todobg:#3A3216;--todoline:#8C7322}}
+:root[data-theme="dark"]{--todobg:#3A3216;--todoline:#8C7322}
+.ex{background:var(--tint);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+</style>
+<div class="wrap">
+<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><h1>Daily check</h1><p class="ver" data-noi18n>v2.2 · all outlets · updated 1 Dec 2026 · by L&amp;D (Wan)</p></div><button class="langt" id="langt" data-noi18n>BM</button></div>
+<p class="sub">Two separate checks. Do one or both: each is complete on its own. QSC = Quality · Service · Cleanliness.</p>
+<div class="banner" id="signin" hidden></div>
+<div class="tabs" id="tabs" role="tablist">
+<button role="tab" id="tab-home" aria-selected="true">🏠 Start</button>
+<button role="tab" id="tab-form" aria-selected="false">😊 Customer happiness</button>
+<button role="tab" id="tab-fs" aria-selected="false">🛡️ Food safety</button>
+<button role="tab" id="tab-clean" aria-selected="false">🧽 Cleaning</button>
+<button role="tab" id="tab-day" aria-selected="false">📅 Today's score</button>
+<button role="tab" id="tab-card" aria-selected="false" hidden>📊 All days · owner</button>
+</div>
+
+<div id="v-home">
+<p style="margin:0 0 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a href="index.html" style="font-weight:600;color:var(--green)">← All checks</a><span class="bn-chip"></span></p>
+<div class="lang" role="group" aria-label="Language / Bahasa"><span class="lab2" data-noi18n>Language / Bahasa:</span><button data-lang="en" data-noi18n>English</button><button data-lang="ms" data-noi18n>Bahasa Melayu</button></div>
+<div class="cat"><h2 class="cath">✅ Daily checks</h2>
+<div class="start">
+<button id="go-guest"><b>😊 Customer happiness</b>Walk the outlet as a customer: quality, service, cleanliness. Are our customers happy?<span>15 points · station by station · photos · about 20 min</span></button>
+<button id="go-fs"><b>🛡️ Food safety</b>Daily Food Safety Checklist (BNGMP09), before opening and in the evening.<span>Morning or evening · station by station · photos</span></button>
+<button id="go-clean"><b>🧽 Cleaning schedule</b>Tick today's cleaning and plan who cleans what, daily and weekly.<span>BN/GMP11/F02 · 21 daily + 11 weekly items</span></button>
+</div></div>
+<div class="cat"><h2 class="cath">📝 Forms</h2>
+<div class="start">
+<button id="go-pest"><b>🐜 Before pest control treatment</b>16 steps to prepare the outlet before spraying and misting.<span>Pre-Treatment Checklist · QSCA · tick + PIC</span></button>
+<div class="doclist"><a class="doc" href="forms/cleaning-schedule-GMP11-F02.pdf" target="_blank" rel="noopener">📄 Cleaning Schedule (print form)</a><a class="doc" href="forms/pest-pre-treatment-checklist.pdf" target="_blank" rel="noopener">📄 Pre-Treatment Pest Control Checklist (print form)</a></div>
+</div></div>
+<div class="cat"><h2 class="cath">📚 Quick guides for training</h2>
+<div class="start"><a class="startlink" href="guides/food-safety-training-module-v1.2.pdf" target="_blank" rel="noopener"><b>📘 Food Safety Training Module</b>BN/TRN-FS01 · v1.2 draft · 17 chapters, quizzes, ILUO. Opens the module.<span>78 pages · tap to open</span></a>
+<button id="go-lib"><b>📑 Chapters and QA documents</b>Jump to one chapter of the module, or open an original QA document.<span>17 chapters · 26 QA documents</span></button></div></div>
+<details class="how"><summary>📖 How to fill in (read first)</summary>
+<ol data-bm="<li>Pilih <b>Kegembiraan pelanggan</b> atau <b>Keselamatan makanan</b>. Setiap satu semakan berasingan dengan markah sendiri. Anda boleh buat satu atau kedua-duanya.</li> <li><b>Jalan stesen demi stesen</b>, ikut susunan di halaman: Servis ➜ Mi ➜ Pantri ➜ Barisan dapur (Wok + Side) ➜ Dapur ➜ Cuci pinggan ➜ Stor dan kawasan belakang. Siapkan setiap stesen sebelum pergi ke stesen seterusnya.</li> <li><b>Keselamatan makanan:</b> pilih <b>Pagi</b> atau <b>Petang</b> dulu. Tiada penghantaran sesi ini? Tekan <b>Tiada penghantaran</b> dan soalan penghantaran akan dilangkau.</li> <li><b>📷 Gambar:</b> tekan kotak kamera hijau. Kamera telefon akan dibuka. Ambil gambar. Untuk suhu, nombor dibaca dari gambar (jika log masuk). Sentiasa semak nombor dan betulkan jika salah.</li> <li>Soalan <b>Perhati</b>: perhati staf di lantai. Perhati <b>3 pelanggan atau meja</b>. Ketiga-tiga = <b>YA</b> · 1 atau 2 = <b>Tidak konsisten</b> · tiada = <b>TIDAK</b>. Tidak konsisten dikira gagal: pilih sebab dan tindakan.</li> <li><span class=&quot;must&quot;>★</span> = wajib lulus: TIDAK bermaksud perlu dibaiki hari ini.</li> <li><b>Kotak kuning</b> = belum dijawab. Ia jadi putih bila siap.</li> <li>Status setiap perkara menunjukkan <b>Belum siap</b>, <b>Lulus</b> atau <b>Gagal</b>. Siapkan semua perkara, kemudian tekan butang di bawah.</li> <li><b>Tidak perlu log masuk.</b> Tidak log masuk? Di akhir tekan <b>Hantar keputusan</b> dan kongsi dalam kumpulan WhatsApp. Log masuk? Tekan <b>Simpan</b> dan ia masuk ke kad markah.</li>">
+<li>Choose <b>Customer happiness</b> or <b>Food safety</b>. Each one is a separate check with its own score. You can do one or both.</li>
+<li><b>Walk station by station</b>, in the order on the page: Service ➜ Noodle ➜ Pantry ➜ Kitchen line (Wok + Side) ➜ Kitchen ➜ Dishwash ➜ Store and back area. Finish each station before you move on.</li>
+<li><b>Food safety:</b> pick <b>Morning</b> or <b>Evening</b> first. No delivery this session? Tap <b>No delivery</b> and the delivery questions are skipped.</li>
+<li><b>📷 Photo:</b> tap the green camera box. The phone camera opens. Take the photo. For temperatures, the number is read from the photo (when signed in). Always check the number and change it if wrong.</li>
+<li><b>Observe</b> questions: watch the staff on the floor. Watch <b>3 guests or tables</b>. All 3 = <b>YES</b> · 1 or 2 = <b>Not consistent</b> · none = <b>NO</b>. Not consistent counts as a fail: pick why and what action.</li>
+<li><span class="must">★</span> = must pass: a NO means fix today.</li>
+<li><b>Yellow box</b> = not answered yet. It turns white when done.</li>
+<li>The status on each point shows <b>To do</b>, <b>Pass</b> or <b>Fail</b>. Finish all points, then tap the button at the bottom.</li>
+<li><b>No sign-in needed.</b> Not signed in? At the end tap <b>Send result</b> and share it in the WhatsApp group. Signed in? Tap <b>Save</b> and it goes to the scorecard.</li>
+</ol></details>
+</div>
+
+<div id="v-form" hidden>
+<div class="box grid">
+<label>Outlet<input id="f-outlet" value="TRX"></label>
+<label>Date<input id="f-date" type="date"></label>
+<label>Checker<input id="f-checker" placeholder="Your name"></label>
+<label>Start time<input id="f-start" type="time"></label>
+</div>
+<div class="sec">📣 Today's briefing</div>
+<div class="box grid">
+<label>Today's magic word<input id="f-magic" placeholder="e.g. Smile first"></label>
+<label>86 menu today (sold out)<textarea id="f-86" placeholder="One item per line, or write: none"></textarea></label>
+</div>
+<div id="pts"></div>
+<div class="sec">⏱️ Speed: how fast is food served?<span class="sc" id="sp-res">–</span></div>
+<div class="box">
+<p class="hint">Time 2 tables. Tap <b>Now</b> when the order is taken and again when the food reaches the table.</p>
+<div class="grid"><label>SOP target (minutes)<input id="sp-target" type="number" min="1" step="0.5" inputmode="decimal" placeholder="To fill in"></label><label>Average today<output id="sp-avg">–</output></label></div>
+<div id="sp-rows"></div>
+</div>
+<div class="sec">📈 Guest data today</div>
+<div class="box grid">
+<label>Google rating (stars)<input id="f-rating" type="number" step="0.1" min="1" max="5" inputmode="decimal"></label>
+</div>
+<div class="sec">🔧 Equipment fault today? <span class="sc">not in the score</span></div>
+<div class="box grid">
+<label>Fault item<select id="f-fault"><option value="">No fault today</option></select></label>
+<label>What is wrong<input id="f-fdesc" placeholder="e.g. aircon not cold"></label>
+<label>Reported to<select id="f-frep"><option value="">– pick –</option><option>Not reported yet</option><option>ASD team</option><option>Outlet manager</option><option>CC (Chief Cook)</option><option>DC (District Coach)</option><option>Other</option></select></label>
+</div>
+</div>
+
+<div id="v-fs" hidden>
+<div class="box grid"><label>Outlet<input id="s-outlet" value="TRX"></label><label>Date<input id="s-date" type="date"></label><label>Checked by (outlet manager)<input id="s-by"></label></div>
+<p class="sub" style="margin-top:8px">Daily Food Safety Checklist · BNGMP09 · Rev 01. Walk station by station. ✓ = comply, ✗ = not comply.</p>
+<div class="box"><div class="lab2">Which session are you checking?</div><div id="fs-sess"></div>
+<div class="lab2" style="margin-top:12px">Any delivery this session? (usually morning)</div><div id="fs-deliv"></div>
+<label id="fs-dtime" hidden style="max-width:220px;margin-top:8px">Delivery time<input id="s-dtime" type="time"></label></div>
+<div id="fsPts"></div>
+</div>
+<div id="v-day" hidden>
+<div class="box grid"><label>Outlet<input id="d-outlet" value="TRX"></label><label>Date<input id="d-date" type="date"></label></div>
+<div id="dayout" style="margin-top:12px"></div>
+</div>
+
+<div id="v-card" hidden>
+<div class="kpis" id="kpis"></div>
+<h2>Customer happiness total by day (dashed line = 90%)</h2>
+<div class="box" id="chart"></div>
+<h2>Every customer happiness check</h2>
+<div class="tw"><table><thead><tr><th>Date</th><th>Checker</th><th>Time taken</th><th>Q</th><th>S</th><th>C</th><th>Total</th><th>Must-pass fail</th><th>Magic word</th><th>86 menu</th><th>Google ★</th><th>Order ➜ food (avg)</th><th>Food safety</th><th>Equipment fault ➜ ASD</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Most failed points</h2>
+<div class="box" id="miss"></div>
+<h2>Every fail: reason, action and photo</h2>
+<div class="box" id="nos"></div>
+<p class="sub" style="margin-top:12px">Score = pass ÷ (pass + fail). N/A does not count. Customer happiness and food safety are scored separately. Same date and outlet saved again replaces that day's check.</p>
+</div>
+</div>
+
+<div id="v-clean" hidden>
+<div class="box grid"><label>Outlet<input id="c-outlet" value="TRX"></label><label>Month<input id="c-month" type="month"></label><label>Day to tick<input id="c-day" type="date"></label></div>
+<p class="hint" style="margin-top:8px">Cleaning Schedule · BN/GMP11/F02. Write who cleans each item (plan), then tick when it is done. <a href="forms/cleaning-schedule-GMP11-F02.pdf" target="_blank" rel="noopener">📄 Print form</a></p>
+<div class="sec">📅 Daily routine<span class="sc" id="c-dsum">–</span></div>
+<div class="box" id="c-daily"></div>
+<details class="how" style="margin-top:10px"><summary>🗓️ Whole month view (planning)</summary><div class="tw" id="c-grid" style="margin-top:8px"></div></details>
+<div class="sec">📆 Weekly routine<span class="sc" id="c-wsum">–</span></div>
+<div class="box" id="c-weekly"></div>
+<div class="sec">✍️ Manager verification</div>
+<div class="box"><div id="c-ver"></div><label style="margin-top:10px">Manager name<input id="c-mgr" placeholder="Your name"></label></div>
+<div class="row" style="border:0"><button class="btn" id="c-save" style="margin-left:0">Save cleaning</button><span class="msg" id="c-msg"></span></div>
+</div>
+<div id="v-pest" hidden><button class="back" data-go="home">← Start</button>
+<h2 style="margin-top:8px">🐜 Before pest control treatment</h2>
+<p class="hint">Pre-Treatment Pest Control Preparation Checklist (spraying and misting) · QSCA. Do all 16 before the pest control team starts. <a href="forms/pest-pre-treatment-checklist.pdf" target="_blank" rel="noopener">📄 Print form</a></p>
+<div class="box grid"><label>Outlet<input id="pp-outlet" value="TRX"></label><label>Treatment date<input id="pp-date" type="date"></label><label>Verified by (PIC)<input id="pp-pic" placeholder="Your name"></label></div>
+<div class="ppgrid" id="pp-items"></div>
+<div class="row" style="border:0"><button class="btn" id="pp-save" style="margin-left:0">Save checklist</button><span class="msg" id="pp-msg"></span></div>
+</div>
+<div id="v-lib" hidden><button class="back" data-go="home">← Start</button><h2 style="margin-top:8px">📑 Chapters and QA documents</h2><p class="hint">Tap a guide to open it. Use it to train staff on the spot.</p><div class="cat"><h3 class="cath2">📘 Food Safety Training Module (v1.2 draft)</h3><div class="doclist"><a class="doc" href="guides/food-safety-training-module-v1.2.pdf" target="_blank" rel="noopener">📘 Open the whole module (78 pages)</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=8" target="_blank" rel="noopener">1 · Safe food, safe guests · p.8</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=10" target="_blank" rel="noopener">2 · Our uniform · p.10</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=12" target="_blank" rel="noopener">3 · Grooming · p.12</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=15" target="_blank" rel="noopener">4 · Hand hygiene · p.15</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=16" target="_blank" rel="noopener">5 · Gloves, glove changing and health · p.16</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=24" target="_blank" rel="noopener">6 · Hygiene habits at work · p.24</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=27" target="_blank" rel="noopener">7 · Our food safety system · p.27</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=30" target="_blank" rel="noopener">8 · Malaysian food law and MOH rules · p.30</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=33" target="_blank" rel="noopener">9 · HACCP in our kitchen · p.33</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=36" target="_blank" rel="noopener">10 · GMP and GHP · p.36</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=38" target="_blank" rel="noopener">11 · Records, audits and corrective action · p.38</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=42" target="_blank" rel="noopener">12 · Receive, store and label · p.42</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=45" target="_blank" rel="noopener">13 · Thaw, cook, cool and hold · p.45</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=49" target="_blank" rel="noopener">14 · Colour code and cloths · p.49</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=52" target="_blank" rel="noopener">15 · Chemical handling · p.52</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=58" target="_blank" rel="noopener">16 · Cleaning and sanitation · p.58</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=64" target="_blank" rel="noopener">17 · Allergens and halal · p.64</a><a class="doc" href="guides/food-safety-training-module-v1.2.pdf#page=67" target="_blank" rel="noopener">18 · ILUO skill levels and exams · p.67</a></div></div><h3 class="cath2" style="margin-top:18px">Original QA documents</h3><div class="cat"><h3 class="cath2">🧼 Hygiene and people</h3><div class="doclist"><a class="doc" href="guides/hand-washing-WI07.pdf" target="_blank" rel="noopener">📄 Hand Washing Manual (WI07)</a><a class="doc" href="guides/poster-hand-washing.pdf" target="_blank" rel="noopener">📄 Poster: hand washing reminder</a><a class="doc" href="guides/poster-ppe.pdf" target="_blank" rel="noopener">📄 Poster: wearing PPE</a><a class="doc" href="guides/staff-hygiene-kit.pdf" target="_blank" rel="noopener">📄 Staff hygiene kit card</a><a class="doc" href="guides/first-aid-box.pdf" target="_blank" rel="noopener">📄 First aid box card</a><a class="doc" href="guides/uniform-standard.pdf" target="_blank" rel="noopener">📄 Uniform guideline: standard</a><a class="doc" href="guides/uniform-kando.pdf" target="_blank" rel="noopener">📄 Uniform guideline: Kando</a></div></div><div class="cat"><h3 class="cath2">🧽 Cleaning and chemicals</h3><div class="doclist"><a class="doc" href="guides/cleaning-sanitation-manual.pdf" target="_blank" rel="noopener">📄 Cleaning and Sanitation Manual (Dec 2023)</a><a class="doc" href="guides/saraya-chemical-training.pdf" target="_blank" rel="noopener">📄 Saraya chemical training (M-1, B-1, S-4, G-2)</a><a class="doc" href="guides/cloth-colour-WI13.pdf" target="_blank" rel="noopener">📄 Cloth colour code (WI13)</a><a class="doc" href="guides/colour-code-system-rev2.pdf" target="_blank" rel="noopener">📄 Colour code system (rev 2)</a><a class="doc" href="guides/cleaning-tools-WI10.pdf" target="_blank" rel="noopener">📄 Approved cleaning tools (WI10)</a><a class="doc" href="guides/dishwasher-wall-chart.pdf" target="_blank" rel="noopener">📄 Dishwasher wall chart (single tank)</a><a class="doc" href="guides/dishwasher-CSH-60.pdf" target="_blank" rel="noopener">📄 Dishwasher CSH-60: cleaning and basic functions</a><a class="doc" href="guides/dishwasher-CSH-60E.pdf" target="_blank" rel="noopener">📄 Dishwasher CSH-60E: cleaning and basic functions</a></div></div><div class="cat"><h3 class="cath2">🌡️ Food handling and temperature</h3><div class="doclist"><a class="doc" href="guides/receiving-storage-GCP09.pdf" target="_blank" rel="noopener">📄 Receiving, storage and delivery (GCP09)</a><a class="doc" href="guides/thawing.pdf" target="_blank" rel="noopener">📄 Thawing method</a><a class="doc" href="guides/quick-cooling.pdf" target="_blank" rel="noopener">📄 Quick cooling method</a><a class="doc" href="guides/product-shelf-life.pdf" target="_blank" rel="noopener">📄 Product shelf life (V003)</a><a class="doc" href="guides/allergen-masterlist.pdf" target="_blank" rel="noopener">📄 Menu allergen masterlist (V002)</a><a class="doc" href="guides/frying-oil-WI06.pdf" target="_blank" rel="noopener">📄 Frying oil colour chart (WI06)</a><a class="doc" href="guides/thermometer-calibration-WI17.pdf" target="_blank" rel="noopener">📄 Thermometer calibration (WI17)</a><a class="doc" href="guides/water-filter-WI18.pdf" target="_blank" rel="noopener">📄 Water filter condition guide (WI18)</a></div></div><div class="cat"><h3 class="cath2">🐜 Pest control</h3><div class="doclist"><a class="doc" href="guides/pest-awareness-training.pdf" target="_blank" rel="noopener">📄 Pest awareness training 2026 (Rentokil)</a></div></div><div class="cat"><h3 class="cath2">🎓 Training packs</h3><div class="doclist"><a class="doc" href="guides/daily-food-safety-checklist-training.pdf" target="_blank" rel="noopener">📄 Daily Food Safety Checklist training (QA)</a><a class="doc" href="guides/qa-posters-a5.pdf" target="_blank" rel="noopener">📄 QA posters A5 (all)</a></div></div></div>
+<div class="bar" id="fsbar" hidden><div class="in">
+<span class="chip" id="fb-p">Food safety –</span><span class="chip" id="fb-n">✗ 0</span><span class="chip" id="fb-t">Temps out 0</span><span class="chip" id="fb-time">⏱ –</span>
+<button class="btn" id="fssave" disabled>Save food safety</button>
+<span class="msg" id="fsmsg">Connecting…</span></div></div>
+<div class="bar" id="bar" hidden><div class="in">
+<span class="chip" id="b-q">Q –</span><span class="chip" id="b-s">S –</span><span class="chip" id="b-c">C –</span><span class="chip" id="b-t">Total –</span><span class="chip" id="b-m">★ fail 0</span><span class="chip" id="b-time">⏱ 0 min</span>
+<button class="btn" id="save" disabled>Save check</button>
+<span class="msg" id="msg">Connecting…</span>
+</div></div>
+<script>BN_OUTLET.toSelect(['f-outlet','s-outlet','d-outlet','c-outlet','pp-outlet']);</script>
+<script>
+const FSA=[["1.1", "Receiving raw materials", ["Delivered in right temperature zone: frozen (< 0 °C) and chilled (< 10 °C)", "Delivered without any dirt, damaged or expired item", "Only approved raw materials received"]], ["1.2", "Stored raw materials · ingredient handling · shelf life", ["Only approved raw materials available for use", "Ingredients and products within expiry date, covered and labelled properly", "All items stored 20 cm off floor, 15 cm from wall", "All items stored by FIFO / FEFO", "Frozen food thawed to standard", "Semi-processed and ready-to-serve products stored to standard"]], ["1.3", "Handwashing station and glove management", ["Handwash station fully working and kept clean", "Hand soap, hand sanitizer, tissue paper available and stocked up", "Handwashing steps posted and followed", "S-4 spray bottle and right-colour cleaning cloth at each station (Clean As You Go)", "Glove rules followed"]], ["1.4", "Pest control management", ["No sign of pest activity or pest evidence in outlet", "Pest control layout available and updated", "Pest entry points sealed and in good condition", "Pest traps in good condition (insect light trap, cockroach Hoy Hoy trap, rodent glue board)"]], ["1.5", "Sanitation and chemical management", ["Cleaning cloths used as required and sanitized", "Food contact and non-food contact surfaces cleaned and sanitized", "Approved chemicals available, labelled and used correctly", "Right personal protective equipment (PPE) used", "Clean As You Go (CAYG) followed at all times"]], ["1.6", "Water supply", ["Drinking-quality water supply available and visually clean", "Water filter unit clean and in good condition", "Water filter dispenser clean and in good condition"]], ["1.7", "Dishwashing setup", ["Wash temperature 60–65 °C and rinse temperature ≥ 80 °C", "Chemicals available and connected", "Water tank clean, changed at least twice a day", "Kitchenware stacked properly"]], ["1.8", "Tools and devices", ["Thermometer available, working and calibrated", "Weighing scale working and in good condition", "Digital timer working and in good condition", "Cleaning tools clean, in good condition and well organised"]], ["1.9", "Waste management", ["Drainage system clean and working", "Grease trap clean; used oil collection properly managed", "Waste bins clean, covered and managed properly", "Waste disposed safely: no sewage backflow or contamination risk"]], ["2.0", "Personal hygiene and grooming", ["All staff fit to work, no visible illness symptoms", "Staff grooming and uniform acceptable", "Handwashing and glove practices followed", "Staff personal belongings kept in staff locker or area"]], ["2.1", "Non-food handler / visitor", ["All visitors recorded before entering the food production area", "Visitors fit and free from illness", "Visitors follow PPE and hygiene rules before entry", "Visitor movement monitored and supervised"]], ["2.2", "Cross-contamination risk", ["No physical contamination seen", "No chemical contamination seen", "No biological contamination seen", "No cross-contamination risk seen in storage, preparation and service"]]];
+const COLD=['Chiller 1','Chiller 2','Chiller 3','Chiller 4','Chiller 5','Freezer 1','Freezer 2','Chest Freezer'];
+const coldOk=(u,v)=>u.startsWith('Chiller')?(v>=0&&v<=4):(v>=-22&&v<=-18);
+const HEAT=[['h1','Noodle Station · Induction 1',v=>v>=80,'≥ 80 °C'],['h2','Noodle Station · Induction 2',v=>v>=80,'≥ 80 °C'],['h3','Wok Station · Wok Burner',v=>v>=70,'≥ 70 °C'],['h4','Air Fryer',v=>v>=70,'≥ 70 °C'],['h5','Deep Fryer (chicken only)',v=>v>=70,'≥ 70 °C'],['h6','Steamer',v=>v>60,'> 60 °C']];
+
+// ---------- lists ----------
+const SOUPS=['Pathumthani','Ayutthaya','Khao Soi'];
+const PRODS=['Drinks','Noodle','Wok','Side','Topping','Dessert'];
+const RS=['Busy / peak hour','Short of staff','Not trained yet',"Staff don't know the standard",'Staff know but did not do it','Other'];
+const A_GEN=['Coach on the spot','Buddy with a trained staff','Retrain','Refresher class','Report to manager / DC'];
+const A_TEMP=['Adjust the setting','Move food to another chiller','Check food, discard if unsafe','Re-check in 30 min','Report to ASD (equipment)','Inform manager / DC'];
+const A_RAW=['Separate now: raw below, cooked above','Cover and label the food','Discard if contaminated','Coach staff on storage','Inform manager / DC'];
+const A_CHEM=['Move chemical away now','Check nearby food, discard if exposed','Set a chemical-only shelf','Coach staff','Inform manager / DC'];
+const A_PEST=['Clean the area now','Remove dead pest and droppings','Cover or store food properly','Empty bin, close the lid','Seal gap, report to ASD','Call pest control','Record in Pest Logbook and inform QA','Inform manager / DC'];
+const PEST_ST=['Service (dining, entrance, cashier)','Noodle','Pantry (drinks)','Kitchen line (Wok + Side)','Dishwash','Store and back area','Back door / corridor'];
+const PEST_SPOT=['Wall / wooden wall','Plug point / wiring','Floor drain / pipe','Ceiling / roof gap','Door base gap','Under sink','Soap dispenser','Cabinet / cabinet door','Cashier counter','Dining table and chair','LED strip light / light cover','Gas stove, fryer, metal backsplash','Chiller / freezer gasket','Soup station cabinet','Dishwasher / piping','Coffee machine','Rubbish bin area','Store rack / boxes','Other'];
+const PEST_WHY=['Food debris or residue not cleaned','Food left open or uncovered','Water or food spill left (wet area)','Rubbish bin full, not emptied or no lid','Gap, hole or crack not sealed','Door base gap (no rubber strip)','Ceiling or roof gap','Floor drain or pipe without cover or cap','No fly screen or pest proofing','Items stacked to the ceiling or store cluttered','Dead pest not removed','Pest trap missing, moved or not working','Pest control service missed or not done right','Not checked daily (pest logbook not updated)','Other'];
+const PEST_TYPE=['Cockroach','Rat / mouse','Fly / drain fly','Ant','Lizard','Other'];
+const PEST_SIGN=['Live pest','Dead pest','Droppings / fecal stain','Egg case','Moulted skin','Gnaw marks / bitten food','Nest','Smell','Other'];
+const A_BIN=['Cover the bin now','Empty the bin','Replace lid, report to ASD if broken','Coach staff'];
+const A_TOUCH=['Clean now','Coach staff','Report to ASD (equipment)','Inform manager / DC'];
+const A_GROOM=['Fix now (change, tie hair, trim nails)','Send staff home if unwell','Coach staff','Inform manager / DC'];
+const A_FS=['Fix now','Discard the item','Clean now','Re-label / re-store','Order more stock','Coach staff','Report to ASD (equipment)','Inform manager / DC'];
+const A_DELIV=['Reject the item','Return to supplier','Inform Purchasing','Inform manager / DC'];
+const SV='Service',ND='Noodle',PT='Pantry',WK='Wok',SD='Side',KL='Kitchen line (Wok + Side)',KT='Kitchen (all stations)',DW='Dishwash',BK='Store and back area',WO='Whole outlet';
+const STN=[SV,ND,PT,KL,DW,BK];
+const perSt=(list,f=()=>({}))=>list.flatMap(st=>[].concat(f(st)).map(o=>({loc:st,...o})));
+const AVL=['Available','Not available'];
+const tempOk=(kind,v)=>kind==='Freezer'?(v>=-22&&v<=-18):(v>=0&&v<=4);
+
+// ---------- guest check: walk order ----------
+const GSEC=[
+ {st:SV,t:'Service: dining, entrance, cashier',h:'Start as a guest. Observe the floor. Ask 2 tables.'},
+ {st:ND,t:'Noodle station'},
+ {st:PT,t:'Pantry (drinks)'},
+ {st:KL,t:'Kitchen line (Wok + Side)',h:'At TRX, Wok and Side share one chiller, so they are one stop.'},
+ {st:KT,t:'Kitchen: while you are inside',h:'Check these while you are in the kitchen, before you leave.'},
+ {st:DW,t:'Dishwash'},
+ {st:BK,t:'Store and back area'},
+];
+const P=[
+{id:'C8',g:'C',at:SV,type:'obs',q:"Yesterday's issues checked and shared at today's briefing?"},
+{id:'C1',g:'C',at:SV,type:'parts',q:'Guest touch points clean and ready? Take a photo of each (entrance, dining table, cashier, decoration, lights, fan, sofa).',parts:['Entrance','Dining table','Cashier area','Decoration','Lights (no dirt or dust)','Fan','Sofa / seat'],each:1,acts:A_TOUCH},
+{id:'S1',g:'S',at:SV,mix:1,ex:'Watch 3 guests come in: was each one greeted and welcomed with eye contact and a smile? All 3 = YES · 1 or 2 = Not consistent · none = NO.',type:'obs',q:'Observe: every guest greeted and welcomed with eye contact and a real smile?'},
+{id:'S2',g:'S',at:SV,mix:1,ex:'Watch 3 tables order: did staff explain and suggest a hero item or add-on at each? All 3 = YES · 1 or 2 = Not consistent · none = NO.',type:'obs',q:'Observe: staff explain the product and suggest a hero item or add-on?'},
+{id:'S3',g:'S',at:SV,mix:1,ex:'Watch 3 orders: did staff repeat each order back to the guest? All 3 = YES · 1 or 2 = Not consistent · none = NO.',must:1,type:'obs',q:'Observe: staff repeat the order back to the guest to double-check it?'},
+{id:'S4',g:'S',at:SV,mix:1,ex:'Watch 3 tables: none of them had to wave, and every call was answered at once? All 3 = YES · 1 or 2 = Not consistent · none = NO.',type:'obs',q:'Observe: staff watch the tables and are aware of guests? Guests never need to wave; a call is answered at once.'},
+{id:'S5',g:'S',at:SV,mix:1,ex:'Watch 3 tables after the food arrives: did staff check back at each? All 3 = YES · 1 or 2 = Not consistent · none = NO.',type:'obs',q:'Observe: staff check back at the table after the food arrives?'},
+{id:'S6',g:'S',at:SV,mix:1,ex:'Watch 3 tables: did the manager talk to or check on each? All 3 = YES · 1 or 2 = Not consistent · none = NO.',type:'obs',q:'Observe: the manager follows up with tables (walks the floor, talks to guests)?'},
+{id:'C2',g:'C',at:SV,must:1,type:'obs',q:'Observe: staff set the table clean, with condiments and cutlery ready?'},
+{id:'S7',g:'S',at:SV,type:'tables',q:'Ask 2 tables: how is the food, the service and the place?',ex:'Ask politely and rate each: 1 Bad · 2 Average · 3 Very good. Write what the guest said. Pass when no "Bad" (proposal).'},
+{id:'S8',g:'S',at:SV,mix:1,ex:'Watch 3 guests leave: was each one thanked and invited to come back? All 3 = YES · 1 or 2 = Not consistent · none = NO.',type:'obs',q:'Observe: cashier and hostess thank the guest and invite them to come back?'},
+{id:'Q2',g:'Q',at:ND,type:'photoAns',q:'Signature noodle: photo of 1 bowl, then taste it. Good taste, same as always, right portion and toppings?',labels:['Good','Not good'],photo:1,reasons:RS,acts:A_GEN},
+{id:'Q3',g:'Q',at:PT,type:'photoAns',q:'Watch 1 drink being made: right process and recipe; ice clean?',labels:['YES','NO'],photo:1,photoTxt:'Photo of the drink to confirm',reasons:RS,acts:A_GEN},
+{id:'Q4',g:'Q',at:KL,type:'photoAns',q:'Watch 1 wok or side dish being made: right process; looks like the SOP photo?',labels:['YES','NO'],photo:1,photoTxt:'Photo of the dish to confirm',reasons:RS,acts:A_GEN},
+];
+
+// ---------- food safety (BNGMP09): walk order ----------
+const FSEC=[
+ {st:SV,t:'Service: dining, front, cashier'},
+ {st:ND,t:'Noodle station'},
+ {st:PT,t:'Pantry (drinks)'},
+ {st:KL,t:'Kitchen line (Wok + Side, fryer)',h:'At TRX, Wok and Side share one chiller, so they are one stop.'},
+ {st:KT,t:'Kitchen: while you are inside'},
+ {st:DW,t:'Dishwash'},
+ {st:BK,t:'Store and back area',h:'Receiving, dry store, store chillers, back door, staff locker.'},
+ {st:WO,t:'Whole outlet: records and people'},
+];
+let fsMeta={session:'',deliv:'',time:''};
+const hasDeliv=()=>fsMeta.deliv==='Yes';
+const PF=[
+{id:'F1.3.1',no:'1.3.1',type:'units',kind:'checks',fixed:perSt([SV,KL,DW],()=>({l:'Handwash sink'})),photoAlways:1,camTxt:'📷 Photo of the sink area',checks:[{k:'clean',l:'Sink clean',L:['Clean','Not clean']},{k:'bin',l:'Step bin',L:AVL},{k:'soap',l:'Hand soap',L:AVL},{k:'poster',l:'Handwash poster',L:AVL},{k:'san',l:'Sanitizer',L:AVL},{k:'tissue',l:'Tissue',L:AVL}],q:'Handwash sink at this station: take a photo, then check each item.',acts:A_FS},
+{id:'F1.3.2',no:'1.3.2',type:'units',kind:'checks',colourStd:1,fixed:[{loc:SV,l:'Floor: S-4 spray bottle + cloth',std:'Green',only:['s4']},{loc:ND,l:'Noodle cloth',std:'Red',only:[]},{loc:PT,l:'Pantry (beverage) cloth',std:'Blue',only:[]},{loc:KL,l:'Kitchen: S-4 spray bottle + cloth',std:'Red',only:['s4']}],camTxt:'📷 Photo of the cloth (and S-4 spray bottle)',checks:[{k:'s4',l:'S-4 spray bottle',L:AVL}],extra:{f:'colour',label:'Cloth colour in use',opts:['Green','Red','Blue','Yellow','White','Other']},q:'Clean As You Go tools: right-colour cloth at this station. Floor and Kitchen: also 1 S-4 spray bottle each.',ex:'CAYG: wipe spills, clean with M-1, wipe with a wet cloth, then spray S-4 on the surface and let it air dry. Do not spray S-4 on the cloth. Need 1 S-4 spray bottle at the floor and 1 in the kitchen. Cloth standard: Floor Green · Noodle Red · Pantry (beverage) Blue · Kitchen Red.',acts:A_FS},
+{id:'F1.5.5',no:'1.5.5',type:'units',kind:'ok',fixed:perSt([SV,ND,PT,KL,DW],st=>st===SV?[{l:'Floor'},{l:'Service counter'},{l:'Customer table'}]:[{l:'Floor'},{l:'Working table'}]),okQ:'Condition',okL:['OK','Not OK'],q:'Clean As You Go: take a photo of the floor and the working table (Service: also 1 customer table), then OK or not.',acts:A_FS},
+{id:'F1.4.4',no:'1.4.4',type:'units',kind:'ok',fixed:perSt([SV,ND,PT,KL,DW,BK],()=>({l:'Pest trap'})),avail:1,extra:{f:'trap',label:'Trap type',opts:['Insect light trap','Hoy Hoy trap','Rodent glue board']},okQ:'Good condition?',q:'Pest trap at this station? If there is one, take a photo and check the condition.',acts:A_PEST},
+{id:'F2.0.3a',no:'2.0.3',at:KT,type:'obs',q:'Observe: staff wash hands properly (soap, rub 20 seconds, rinse, dry)?'},
+{id:'F2.0.3b',no:'2.0.3',at:KT,type:'obs',q:'Observe: staff use gloves correctly (change after raw food, not touching money or phone)?'},
+// Service and stations (slices)
+{id:'F1.2.2',no:'1.2.2',type:'units',kind:'ok',stations:[ND,PT,KL],perStation:1,unit:'product',extra:{f:'item',label:'Product'},q:'Labelling: take a photo of 1 product at this station. Covered, labelled, within expiry?',acts:A_FS},
+{id:'FB',no:'B',g:'F',type:'units',kind:'temp',stations:[SV,ND,PT,KL,BK],unit:'chiller or freezer',max:10,maxNote:'Up to 5 chillers and 5 freezers in total. A shared chiller is recorded once, at the stop where it stands.',q:'Cold holding: chiller and freezer temperature at this station',ex:'Tap Add, pick chiller or freezer, take a photo of the thermometer. Chiller 0–4 °C · Freezer −18 to −22 °C.',acts:A_TEMP},
+{id:'FC1',no:'C',at:ND,type:'probe',min:80,max:null,n:3,q:'Noodle station: soup temperature, probe all 3 soups (Pathumthani, Ayutthaya, Khao Soi).',ex:'Pick the soup. Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a photo of the display. Minimum 80 °C.',acts:A_TEMP},
+{id:'F1.6.1',no:'1.6.1',at:PT,type:'photoAns',photo:1,q:'Drinking water supply available and visually clean.',photoTxt:'Photo of the water',acts:A_FS},
+{id:'FC5',no:'C',at:PT,type:'ftemps',rows:[{l:'Steamer · Sangkaya',min:70,std:'70 °C or above'}],q:'Steamer: food temperature of Sangkaya.',ex:'Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a photo of the display. Minimum 70 °C.',acts:A_TEMP},
+{id:'FC4',no:'C',at:KL,type:'ftemps',rows:[{l:'Wok · Krapow',min:70,std:'70 °C or above'},{l:'Air fryer · Ayam Legend',min:70,std:'70 °C or above'},{l:'Deep fryer · fried item',min:70,std:'70 °C or above'}],q:'Food temperature: probe 1 cooked item from each.',ex:'Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a photo of the display. Minimum 70 °C.',acts:A_TEMP},
+{id:'FC2',no:'C',at:KL,type:'ftemps',rows:[{l:'Deep fryer oil',min:null,std:'standard to confirm with QA'}],q:'Deep fryer: oil temperature. Take a photo, then OK or not.',acts:A_FS},
+{id:'FC3',no:'C',at:KL,type:'photoAns',photo:1,labels:['Good','Change needed'],q:'Deep fryer: oil condition (colour, smell, no heavy foam).',photoTxt:'Photo of the oil',acts:A_FS},
+// Kitchen while inside
+{id:'F1.2.5',no:'1.2.5',at:KT,type:'photoAns',photo:1,pick:{f:'method',label:'Thawed where?',opts:['In chiller','Under running water']},q:'Frozen food thawed to standard.',photoTxt:'Photo of the thawing item',acts:A_FS},
+{id:'F1.2.6',no:'1.2.6',at:KT,type:'photoAns',photo:1,q:'Semi-processed and ready-to-serve food stored to standard.',acts:A_FS},
+{id:'F1.5.3',no:'1.5.3',at:KT,type:'photoAns',q:'Approved chemicals available, labelled and used correctly.',acts:A_FS},
+{id:'F1.5.4',no:'1.5.4',at:KT,type:'parts',each:1,parts:['Goggles','Apron','Gloves'],q:'PPE (protective equipment): enough and used? Take a photo of each.',acts:A_FS},
+{id:'F1.8',no:'1.8',at:KT,type:'parts',each:1,parts:['Thermometer: working and calibrated','Weighing scale: working','Digital timer: working','Cleaning tools: clean and organised'],q:'Tools and devices: take a photo of each, OK or not.',acts:A_FS},
+{id:'F2.0.1',no:'2.0.1',at:KT,type:'photoAns',q:'All staff fit to work, no illness symptoms.',acts:A_GROOM},
+{id:'F2.0.2',no:'2.0.2',at:KT,type:'photoAns',photo:1,photoTxt:'Photo of 1 staff',q:'Pick 1 staff: grooming and uniform acceptable.',acts:A_GROOM},
+{id:'F2.2.1',no:'2.2.1',at:KT,type:'photoAns',q:'No physical contamination seen.',acts:A_FS},
+{id:'F2.2.2',no:'2.2.2',at:KT,type:'photoAns',q:'No chemical contamination seen.',acts:A_FS},
+{id:'F2.2.3',no:'2.2.3',at:KT,type:'photoAns',q:'No biological contamination seen.',acts:A_FS},
+{id:'F2.2.4',no:'2.2.4',at:KT,type:'photoAns',q:'No cross-contamination risk in storage, preparation and service.',acts:A_FS},
+// Dishwash
+{id:'F1.7.1',no:'1.7.1',at:DW,type:'ftemps',rows:[{l:'Wash water',min:60,max:65,std:'60–65 °C'},{l:'Rinse water',min:80,std:'≥ 80 °C'}],q:'Dishwasher temperature: take a photo of each.',ex:'Not in range? Report to QA, then follow the action.',acts:['Report to QA','Adjust the setting','Re-check in 30 min','Report to ASD (equipment)','Inform manager / DC']},
+{id:'F1.7.2',no:'1.7.2',at:DW,type:'photoAns',photo:1,q:'Dishwasher chemicals available and connected.',acts:A_FS},
+{id:'F1.7.3',no:'1.7.3',at:DW,type:'photoAns',photo:1,q:'Water tank clean, changed at least twice a day.',acts:A_FS},
+{id:'F1.9.1',no:'1.9.1',at:DW,type:'photoAns',photo:1,q:'Drainage system clean and working.',acts:A_FS},
+{id:'F1.9.2',no:'1.9.2',at:DW,type:'photoAns',photo:1,q:'Grease trap clean; used oil collection properly managed.',acts:A_FS},
+{id:'F1.9.4',no:'1.9.4',at:BK,type:'photoAns',photo:1,photoTxt:'Photo of the green bin and the bin area',q:'Green bin: lid closed, not overflowing, bin and floor around it clean, no bad smell or leaking?',ex:'Waste disposed safely: no sewage backflow or contamination risk.',acts:A_BIN},
+// Store and back
+{id:'F1.1.1',no:'1.1.1',type:'units',kind:'ok',cond:hasDeliv,fixed:[{loc:BK,l:'Chilled item (below 10 °C)'},{loc:BK,l:'Frozen item (below 0 °C)'}],extra:{f:'item',label:'Item name'},okQ:'Right temperature?',q:'Delivery: pick 1 chilled and 1 frozen item, write the item, take a photo.',acts:A_DELIV},
+{id:'F1.1.2',no:'1.1.2',at:BK,cond:hasDeliv,type:'photoAns',photo:'fail',q:'Delivered with no dirt, damage or expired item.',acts:A_DELIV},
+{id:'F1.1.3',no:'1.1.3',at:BK,cond:hasDeliv,type:'photoAns',photo:'fail',q:'Only approved raw materials received.',acts:A_DELIV},
+{id:'F1.2.1',no:'1.2.1',at:BK,type:'photoAns',photo:'fail',q:'Only approved raw materials in use.',acts:A_FS},
+{id:'F1.2.3',no:'1.2.3',at:BK,type:'photoAns',photo:1,photoTxt:'Photo of the dry storage',q:'Dry storage: all items 20 cm off the floor and 15 cm from the wall.',acts:A_FS},
+{id:'F1.2.4',no:'1.2.4',at:BK,type:'photoAns',q:'All items stored by FIFO / FEFO (first in or first expiry, first out).',acts:A_FS},
+{id:'F2.0.4',no:'2.0.4',at:BK,type:'photoAns',photo:1,photoTxt:'Photo of the locker area',q:'Staff personal belongings kept in the locker area.',acts:A_FS},
+// Whole outlet
+{id:'F1.4.1',no:'1.4.1',at:WO,type:'presence',where:1,labels:['No pest sign · OK','Yes, pest sign found'],q:'Any pest sign in the outlet during your walk?',ex:'Look for live or dead pests, droppings, egg cases, gnaw marks, smell. Check walls, plug points, drains, under sinks, cabinets, door gaps. Found one? Take a photo, then pick the station, the spot, the pest and the sign.',acts:A_PEST},
+{id:'F1.4.2',no:'1.4.2',at:WO,type:'photoAns',q:'Pest control layout available and updated.',acts:A_FS},
+{id:'F2.1.1',no:'2.1.1',at:WO,type:'photoAns',q:'All visitors recorded before entering the food production area.',acts:A_FS},
+{id:'F2.1.2',no:'2.1.2',at:WO,type:'photoAns',q:'Visitors fit and free from illness.',acts:A_FS},
+{id:'F2.1.3',no:'2.1.3',at:WO,type:'photoAns',q:'Visitors follow PPE and hygiene rules before entry.',acts:A_FS},
+{id:'F2.1.4',no:'2.1.4',at:WO,type:'photoAns',q:'Visitor movement monitored and supervised.',acts:A_FS},
+];
+PF.forEach(p=>{p.g=p.g||'F';if(p.fixed&&!p.stations)p.stations=[...new Set(p.fixed.map(f=>f.loc))];});
+
+// ---------- engine ----------
+const FAC=[["F1", "Floors, walls, ceilings, pipes, serving window: damage or leaks"], ["F2", "Gas, fire safety and electrical systems: unsafe or faulty"], ["F3", "Fire extinguishers and blankets: service overdue"], ["F4", "Tables, chairs, counters, sinks: broken or wobbly"], ["F5", "Cooking equipment, tools, containers: broken or not working"], ["F6", "Thermometers: missing or not accurate"], ["F7", "Water filters: service overdue"], ["F8", "Drains, grease traps, sewage: blocked or flowing back"], ["F9", "Handwash sinks, lockers: broken (tap, hot water)"], ["F10", "Aircon, fans, exhaust: not working or service overdue"], ["F11", "Lights: not working or covers missing"], ["F12", "Chillers, freezers, racks: not cooling or seals broken"], ["F13", "Ice machine: not working"], ["F14", "Dishwasher: machine fault"], ["F15", "Doors, walls, gaps: not sealed against pests"], ["F16", "Pest control contractor: visit missed"], ["F17", "POS, QR ordering, payment terminal: not working"], ["F18", "Supplies: not from approved supplier (HQ Purchasing)"]];
+const GN={Q:'Q',S:'S',C:'C'};const GC={Q:'var(--q)',S:'var(--s)',C:'var(--c)',F:'var(--green)'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');const today=new Date();
+const num=v=>v===''||v==null?null:Number(v);
+const pct=v=>v==null?'–':Math.round(v*100)+'%';
+let isOwner=false,offline=false,db=null,sample=null,aiOK=false,checks=[],fsDocs=[];
+const st={},photos={};
+const ALL=P.concat(PF);const byId=id=>ALL.find(x=>x.id===id);
+PF.forEach(p=>{if(p.id.startsWith('F1.1.'))p.order=0;});
+function initSt(p){st[p.id]=p.type==='probe'?{rows:Array.from({length:p.n},(_,i)=>({soup:SOUPS[i]||''}))}:p.type==='units'?{rows:p.fixed?p.fixed.map(f=>({loc:f.loc,label:f.l,std:f.std,only:f.only})):[]}:p.type==='ftemps'?{rows:p.rows.map(()=>({}))}:p.type==='parts'?{parts:{}}:p.type==='tables'?{t:[{},{}]}:{};}
+ALL.forEach(initSt);
+function rowBad(p,r){if(p.avail&&r.avail!=='yes')return false;if(p.kind==='temp')return r.val!=null&&r.kind&&!tempOk(r.kind,r.val);if(p.kind==='match')return !!r[p.extra.f]&&r[p.extra.f]!==r.std;let b=p.kind==='ok'&&r.ok===false;if(p.checks)b=b||ck(p,r).some(c=>r.chk?.[c.k]===false);if(p.colourStd)b=b||(!!r.colour&&r.colour!==r.std);return b;}
+const ck=(p,r)=>p.checks.filter(c=>!r.only||r.only.includes(c.k));
+const needPhoto=(p,r)=>!(p.checks&&!p.photoAlways&&p.checks.every(c=>r.chk?.[c.k]===false));
+const ftBad=(d,r)=>d.min==null?r.ok===false:(r.temp!=null&&(r.temp<d.min||(d.max!=null&&r.temp>d.max)));
+
+// ---------- status ----------
+function status(p,sta){const s=st[p.id];let miss=[];let fail=false;
+  if(p.cond&&!p.cond())return{s:'na',miss,skip:1};
+  const need=()=>{if(p.reasons){if(!s.reason)miss.push('why');}else if(!(s.why||'').trim())miss.push('why');if(!s.action)miss.push('action');};
+  switch(p.type){
+  case 'probe':s.rows.forEach((r,i)=>{if(!r.soup)miss.push('soup '+(i+1));if(!photos[p.id+'|'+i])miss.push('photo '+(i+1));if(r.temp==null)miss.push('temp '+(i+1));else if(r.temp<p.min||r.temp>(p.max??1e9))fail=true;});if(fail)need();break;
+  case 'ftemps':s.rows.forEach((r,i)=>{const d=p.rows[i];if(!photos[p.id+'|'+i])miss.push('photo '+(i+1));if(r.temp==null)miss.push('temp '+(i+1));if(d.min==null&&r.ok==null)miss.push('OK? '+(i+1));if(ftBad(d,r))fail=true;});if(fail)need();break;
+  case 'photoAns':if(p.pick&&!s[p.pick.f])miss.push(p.pick.label.toLowerCase());if(!s.ans){miss.push('answer');break;}if(s.ans==='na')return{s:'na',miss};
+    if((p.photo===1||(p.photo==='fail'&&s.ans==='neg'))&&!photos[p.id+'|0'])miss.push('photo');if(s.ans==='neg'){fail=true;need();}break;
+  case 'obs':if(!s.ans){miss.push('answer');break;}if(s.ans==='na')return{s:'na',miss};if(s.ans==='NO'||s.ans==='MIX'){fail=true;if(!s.reason)miss.push('why');if(!s.action)miss.push('action');}break;
+  case 'presence':if(!s.ans){miss.push('answer');break;}if(s.ans==='found'){fail=true;if(!photos[p.id+'|0'])miss.push('photo');if(p.where){if(!s.pst)miss.push('station');if(!s.spot)miss.push('spot');if(s.spot==='Other'&&!(s.spotx||'').trim())miss.push('which spot');if(!s.ptype)miss.push('pest');if(!s.psign)miss.push('sign');if(!s.preason)miss.push('why');if(s.preason==='Other'&&!(s.why||'').trim())miss.push('why: type it');}else if(!(s.why||'').trim())miss.push('why');if(!s.action)miss.push('action');}break;
+  case 'parts':p.parts.forEach((pt,i)=>{const v=s.parts[pt];if(v==null)miss.push(pt);if(v===false)fail=true;if(p.each&&!photos[p.id+'|'+i])miss.push('photo '+pt);});if(!p.each&&!photos[p.id+'|0'])miss.push('photo');if(fail)need();break;
+  case 'tables':{const all=[];s.t.forEach((t,i)=>{['food','svc','place'].forEach(k=>{if(t[k]==null)miss.push(`table ${i+1} ${k==='svc'?'service':k}`);else all.push(t[k]);});});
+    if(all.length===6){const avg=all.reduce((a,b)=>a+b,0)/6;s.avg=Math.round(avg*10)/10;fail=all.some(x=>x===1);}break;}
+  case 'units':{const list=s.rows.map((r,i)=>[r,i]).filter(([r])=>!sta||r.loc===sta);
+    if(sta&&!list.length){if(p.perStation)miss.push('add 1 here');else return{s:'opt',miss};}
+    if(!sta){if(p.perStation){for(const x of p.stations)if(!s.rows.some(r=>r.loc===x))miss.push(x);}else if(!s.rows.length)miss.push('add at least 1');}
+    list.forEach(([r,i])=>{const n=(sta&&p.fixed&&list.length>1)||!sta?(' · '+(r.label||r.loc)):'';if(p.avail){if(!r.avail){miss.push('trap here?'+n);return;}if(r.avail==='no')return;}if(p.checks)ck(p,r).forEach(c=>{if(r.chk?.[c.k]==null)miss.push(c.l.toLowerCase()+n);});if(p.extra&&!(r[p.extra.f]||'').trim())miss.push(p.extra.label.toLowerCase()+n);if(p.kind==='temp'&&!r.kind)miss.push('chiller or freezer'+n);
+      if(needPhoto(p,r)&&!photos[p.id+'|'+i])miss.push('photo'+n);if(p.kind==='temp'&&r.val==null)miss.push('temp'+n);if(p.kind==='ok'&&r.ok==null)miss.push('OK?'+n);
+      if(rowBad(p,r)){fail=true;if(!(r.why||'').trim())miss.push('why'+n);if(!r.action)miss.push('action'+n);}});break;}
+  }
+  miss=[...new Set(miss)];
+  if(miss.length)return{s:null,miss,fail};
+  return{s:fail?'fail':'pass',miss};}
+function scoreOf(list){let y=0,n=0;for(const p of list){const r=status(p);if(r.s==='pass')y++;else if(r.s==='fail')n++;}return y+n?y/(y+n):null}
+const scoreG=g=>scoreOf(P.filter(p=>!g||p.g===g));
+const mustFail=()=>P.filter(p=>p.must&&status(p).s==='fail').length;
+
+// ---------- render ----------
+const sel=(name,opts,val,ph='– pick –')=>`<select data-f="${name}"><option value="">${ph}</option>${opts.map(o=>`<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+const cam=(key,txt='📷 Take photo')=>photos[key]?`<label class="cam done"><img class="thumb" src="${photos[key]}" alt="Photo"> Retake<input type="file" accept="image/*" capture="environment" data-ph="${key}" hidden></label>`:`<label class="cam">${txt}<input type="file" accept="image/*" capture="environment" data-ph="${key}" hidden></label>`;
+const btns=(field,opts,val)=>`<div class="ans">${opts.map(([v,l,c])=>`<button class="${c}" data-set="${field}" data-v="${v}" aria-pressed="${val===v}">${esc(l)}</button>`).join('')}</div>`;
+const okBtns=(p,row)=>`<div><span class="lab2">${esc(p.okQ||'OK?')}</span>${btns('ok',[['1',(p.okL||['OK','Not OK'])[0],'y'],['0',(p.okL||['OK','Not OK'])[1],'n']],row.ok==null?null:row.ok?'1':'0')}</div>`;
+function fixBox(p,s){return `<div class="fix">${p.reasons?`<label>Why did it happen?${sel('reason',p.reasons,s.reason)}</label>`:`<label style="grid-column:1/-1">Why did it happen? <span class="must">(must fill)</span><input data-f="why" value="${esc(s.why||'')}" placeholder="Short reason"></label>`}<label>Action${sel('action',p.acts||A_GEN,s.action)}</label><label style="grid-column:1/-1">Note (optional)<input data-f="note" value="${esc(s.note||'')}"></label></div>`;}
+function badgeHtml(p,sta){const r=status(p,sta);
+  if(r.s==='opt')return '<span class="st na">Optional here · add if there is one</span>';
+  return r.s==='pass'?'<span class="st pass">Pass</span>':r.s==='fail'?'<span class="st fail">Fail</span>':r.s==='na'?`<span class="st na">${r.skip?'Skipped':'N/A'}</span>`:`<span class="st ${r.fail?'fail':'todo'}">${r.fail?'Fail · ':''}To do: ${esc(r.miss.slice(0,3).join(', '))}${r.miss.length>3?'…':''}</span>`;}
+function card(p,sta){const s=st[p.id];let h='';const tag=p.g&&p.g!=='F'?`<span class="tag" style="background:${GC[p.g]}">${p.g}</span>`:'';
+  if(p.cond&&!p.cond())return `<div class="top"><span class="no">${esc(p.no||p.id)}</span><div style="flex:1"><div class="qq">${esc(p.q)}</div><div class="hint2">Skipped: no delivery this session.</div></div></div>`;
+  h+=`<div class="top"><span class="no">${esc(p.no||p.id)}</span><div style="flex:1"><div class="qq">${tag}${esc(p.q)}${p.must?' <span class="must">★</span>':''}</div>${p.ex?`<div class="ex">${esc(p.ex)}</div>`:''}</div></div><div class="bd">${badgeHtml(p,sta)}</div>`;
+  switch(p.type){
+  case 'probe':s.rows.forEach((row,i)=>{const bad=row.temp!=null&&(row.temp<p.min||row.temp>(p.max??1e9));
+      h+=`<div class="row" data-row="${i}"><label>Probe ${i+1} · soup${sel('soup',SOUPS,row.soup)}</label>${cam(p.id+'|'+i)}<label>Temperature °C<input type="number" step="0.1" inputmode="decimal" data-f="temp" value="${row.temp??''}" class="${bad?'bad':row.temp!=null?'okk':''}"></label>
+      <div class="full">${row.ai?`<span class="ai">${esc(row.ai)}</span>`:''}${bad?` <span class="bad2">${p.max==null?`Below ${p.min} °C`:`Out of range (${p.min}–${p.max} °C)`}</span>`:''}</div></div>`;});
+    if(s.rows.some(x=>x.temp!=null&&(x.temp<p.min||x.temp>(p.max??1e9))))h+=fixBox(p,s);break;
+  case 'ftemps':s.rows.forEach((row,i)=>{const d=p.rows[i];const bad=ftBad(d,row);
+      h+=`<div class="row" data-row="${i}"><div class="full" style="font-weight:700">${esc(d.l)} <span class="sid" style="color:var(--c)">${esc(d.std)}</span></div>${cam(p.id+'|'+i)}<label>Temperature °C<input type="number" step="0.1" inputmode="decimal" data-f="temp" value="${row.temp??''}" class="${bad?'bad':row.temp!=null&&d.min!=null?'okk':''}"></label>${d.min==null?okBtns({okQ:'OK?'},row):''}
+      <div class="full">${row.ai?`<span class="ai">${esc(row.ai)}</span>`:''}${bad?' <span class="bad2">Not OK</span>':''}</div></div>`;});
+    if(s.rows.some((x,i)=>ftBad(p.rows[i],x)))h+=fixBox(p,s);break;
+  case 'photoAns':{const L=p.labels||['✓ Comply','✗ Not comply'];if(p.pick)h+=`<div class="row"><label>${esc(p.pick.label)}${sel(p.pick.f,p.pick.opts,s[p.pick.f])}</label></div>`;
+    if(p.photo===1)h+=`<div class="row"><div class="full">${cam(p.id+'|0',p.photoTxt?'📷 '+p.photoTxt:'📷 Take photo')}</div></div>`;
+    h+=btns('ans',[['pos',L[0],'y'],['neg',L[1],'n'],['na','N/A','na']],s.ans);
+    if(s.ans==='neg'){if(p.photo==='fail')h+=`<div class="row"><div class="full">${cam(p.id+'|0','📷 Photo of the issue (must)')}</div></div>`;h+=fixBox(p,s);}break;}
+  case 'obs':h+=btns('ans',[['YES','YES, it happened','y']].concat(p.mix?[['MIX','Not consistent','n']]:[],[['NO','NO','n']],p.mix?[]:[['na','N/A','na']]),s.ans);
+    if(s.ans==='NO'||s.ans==='MIX')h+=`<div class="fix"><label>Why?${sel('reason',RS,s.reason)}</label><label>Action${sel('action',A_GEN,s.action)}</label><label style="grid-column:1/-1">Note (optional)<input data-f="note" value="${esc(s.note||'')}"></label><div style="grid-column:1/-1">${cam(p.id+'|0','📷 Photo (optional)')}</div></div>`;break;
+  case 'presence':h+=btns('ans',[['none',p.labels[0],'y'],['found',p.labels[1],'n']],s.ans);
+    if(s.ans==='found')h+=`<div class="fix"><div style="grid-column:1/-1">${cam(p.id+'|0','📷 Take photo (must)')}</div>${p.where?`<label>1 · Which station?${sel('pst',PEST_ST,s.pst)}</label><label>2 · Where exactly?${sel('spot',PEST_SPOT,s.spot)}</label>${s.spot==='Other'?`<label style="grid-column:1/-1">Which spot?<input data-f="spotx" value="${esc(s.spotx||'')}"></label>`:''}<label>3 · Which pest?${sel('ptype',PEST_TYPE,s.ptype)}</label><label>4 · What sign?${sel('psign',PEST_SIGN,s.psign)}</label>`:''}${p.where?`<label style="grid-column:1/-1">5 · Why did it happen?${sel('preason',PEST_WHY,s.preason)}</label>${s.preason==='Other'?`<label style="grid-column:1/-1">Other reason <span class="must">(must fill)</span><input data-f="why" value="${esc(s.why||'')}"></label>`:''}`:`<label style="grid-column:1/-1">Why did it happen? <span class="must">(must fill)</span><input data-f="why" value="${esc(s.why||'')}"></label>`}<label>Action${sel('action',p.acts,s.action)}</label></div>`;break;
+  case 'units':s.rows.forEach((row,i)=>{if(sta&&row.loc!==sta)return;const bad=rowBad(p,row);
+      h+=`<div class="row" data-row="${i}">${row.label?`<div class="full" style="font-weight:700">${esc(row.label)}${row.std?` <span class="sid" style="color:var(--green)">standard: ${esc(row.std)}</span>`:''}</div>`:''}`;
+      if(p.avail){h+=`<div class="full"><span class="lab2">Is there a trap here?</span>${btns('avail',[['yes','Yes, there is a trap','y'],['no','Not available','na']],row.avail)}</div>`;if(row.avail!=='yes'){h+='</div>';return;}}
+      h+=`${p.extra?(p.extra.opts?`<label>${esc(p.extra.label)}${sel(p.extra.f,p.extra.opts,row[p.extra.f])}</label>`:`<label>${esc(p.extra.label)}<input data-f="${p.extra.f}" value="${esc(row[p.extra.f]||'')}"></label>`):''}${p.kind==='temp'?`<label>Chiller or freezer${sel('kind',['Chiller','Freezer'],row.kind)}</label>`:''}${needPhoto(p,row)?cam(p.id+'|'+i,p.camTxt||'📷 Take photo'):''}
+      ${p.kind==='temp'?`<label>Temperature °C<input type="number" step="0.1" inputmode="decimal" data-f="val" value="${row.val??''}" class="${bad?'bad':row.val!=null&&row.kind?'okk':''}"></label>`:''}${p.kind==='ok'?okBtns(p,row):''}${p.checks?ck(p,row).map(c=>`<div><span class="lab2">${esc(c.l)}</span><div class="ans">${[['1',c.L[0],'y'],['0',c.L[1],'n']].map(([v,l,cl])=>`<button class="${cl}" data-set="chk" data-k="${c.k}" data-v="${v}" aria-pressed="${row.chk?.[c.k]==null?false:(row.chk[c.k]===(v==='1'))}">${esc(l)}</button>`).join('')}</div></div>`).join(''):''}
+      <div class="full">${row.ai?`<span class="ai">${esc(row.ai)}</span>`:''}${bad&&p.kind==='temp'?` <span class="bad2">Out of range (${row.kind==='Freezer'?'−18 to −22':'0–4'} °C)</span>`:''}${!p.fixed?` <button class="rm" data-rm="${i}">Remove</button>`:''}</div>
+      ${bad?`<label class="full">Why did it happen? <span class="must">(must fill)</span><input data-f="why" value="${esc(row.why||'')}"></label><label>Action${sel('action',p.acts,row.action)}</label>`:''}</div>`;});
+    if(!p.fixed&&s.rows.length<(p.max||40))h+=`<button class="add" data-add="1">+ Add ${esc(p.unit||'one')} here</button>`;if(p.maxNote)h+=`<div class="hint2">${esc(p.maxNote)}</div>`;break;
+  case 'parts':if(!p.each)h+=`<div class="row"><div class="full">${cam(p.id+'|0','📷 Take 1 photo of the staff')}</div></div>`;
+    p.parts.forEach((pt,i)=>{const v=s.parts[pt];h+=`<div class="row" data-part="${esc(pt)}"><div class="full" style="font-weight:600">${esc(pt)}</div>${p.each?cam(p.id+'|'+i):''}<div>${btns('part',[['1','OK','y'],['0','Not OK','n']],v==null?null:v?'1':'0')}</div></div>`;});
+    if(Object.values(s.parts).includes(false))h+=fixBox(p,s);break;
+  case 'tables':s.t.forEach((t,i)=>{h+=`<div class="row" data-row="${i}"><div class="full" style="font-weight:700">Table ${i+1}</div>${[['food','Food'],['svc','Service'],['place','Place']].map(([k,l])=>`<div class="full"><span class="lab2">${l}</span><div class="stars">${[[1,'1 Bad'],[2,'2 Average'],[3,'3 Very good']].map(([n,lb])=>`<button data-star="${k}" data-v="${n}" aria-pressed="${t[k]===n}">${lb}</button>`).join('')}</div></div>`).join('')}
+      <label class="full">What did the guest say?<input data-f="comment" value="${esc(t.comment||'')}"></label></div>`;});
+    if(s.avg!=null)h+=`<div class="hint2">Average ${s.avg} of 3${s.t.some(t=>['food','svc','place'].some(k=>t[k]===1))?' · a guest rated Bad':''}</div>`;break;
+  }
+  return h;}
+const domId=(id,sta)=>'p-'+(id+'-'+(sta||'')).replace(/[^A-Za-z0-9_-]/g,'_');
+const isTodo=(p,sta)=>status(p,sta).s==null;
+function renderForm(el,points,sections){let h='';let k=0;
+  for(const sec of sections){const items=points.filter(p=>p.at===sec.st||(p.type==='units'&&!p.at&&(p.stations||[]).includes(sec.st))).sort((a,b)=>(a.order??50)-(b.order??50));
+    if(!items.length)continue;k++;h+=`<div class="sec stn"><span class="sn">${k}</span>${esc(sec.t)}</div>${sec.h?`<p class="hint">${esc(sec.h)}</p>`:''}`;
+    for(const p of items){const sta=p.type==='units'&&!p.at?sec.st:'';h+=`<div class="pt${isTodo(p,sta)?' todo':''}" id="${domId(p.id,sta)}" data-id="${esc(p.id)}" data-st="${esc(sta)}">${card(p,sta)}</div>`;}}
+  el.innerHTML=h;}
+function rerender(id){const p=byId(id);document.querySelectorAll(`.pt[data-id="${CSS.escape(id)}"]`).forEach(el=>{el.innerHTML=card(p,el.dataset.st);el.classList.toggle('todo',isTodo(p,el.dataset.st));});update();}
+function badgeOnly(id){const p=byId(id);document.querySelectorAll(`.pt[data-id="${CSS.escape(id)}"]`).forEach(el=>{const b=el.querySelector('.bd');if(b)b.innerHTML=badgeHtml(p,el.dataset.st);el.classList.toggle('todo',isTodo(p,el.dataset.st));});update();}
+
+// ---------- events ----------
+const ctx=el=>{const c=el.closest('.pt');if(!c)return{};const id=c.dataset.id;const rowEl=el.closest('[data-row]');const partEl=el.closest('[data-part]');return{id,el:c,sta:c.dataset.st,p:byId(id),s:st[id],row:rowEl?Number(rowEl.dataset.row):null,part:partEl?partEl.dataset.part:null};};
+function target(c){if(c.row!=null){return c.p.type==='tables'?c.s.t[c.row]:c.s.rows[c.row];}return c.s;}
+function bindForm(el){
+el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=ctx(b);if(!c.id)return;
+  if(b.dataset.set){const t=target(c);const f=b.dataset.set,v=b.dataset.v;
+    if(f==='part'){c.s.parts[c.part]=c.s.parts[c.part]===(v==='1')?undefined:v==='1';}
+    else if(f==='chk'){const k=b.dataset.k;t.chk=t.chk||{};t.chk[k]=t.chk[k]===(v==='1')?undefined:v==='1';}
+    else if(f==='ok'){t.ok=t.ok===(v==='1')?undefined:v==='1';}
+    else t[f]=t[f]===v?undefined:v;rerender(c.id);return;}
+  if(b.dataset.star){const t=target(c);const k=b.dataset.star,v=Number(b.dataset.v);t[k]=t[k]===v?undefined:v;rerender(c.id);return;}
+  if(b.dataset.add){c.s.rows.push({loc:c.sta});rerender(c.id);return;}
+  if(b.dataset.rm!=null){const i=Number(b.dataset.rm);c.s.rows.splice(i,1);
+    const keys=Object.keys(photos).filter(k=>k.startsWith(c.id+'|')).map(k=>Number(k.split('|')[1])).sort((a,b)=>a-b);const old={...photos};keys.forEach(k=>delete photos[c.id+'|'+k]);keys.forEach(k=>{if(k<i)photos[c.id+'|'+k]=old[c.id+'|'+k];else if(k>i)photos[c.id+'|'+(k-1)]=old[c.id+'|'+k];});rerender(c.id);}
+});
+el.addEventListener('change',async e=>{const t0=e.target;const c=ctx(t0);if(!c.id)return;
+  if(t0.dataset.ph){const f=t0.files[0];t0.value='';if(!f)return;const key=t0.dataset.ph;
+    try{photos[key]=await shrink(f);}catch(err){alert('Could not read this photo. Please try again.');return;}
+    rerender(c.id);const p=c.p;const ri=Number(key.split('|')[1]);
+    if(p.type==='probe'||p.type==='ftemps'||(p.type==='units'&&p.kind==='temp'))readTemp(c.id,ri,f);
+    if(p.type==='units'&&p.ai==='bin')readBin(c.id,ri,f);return;}
+  if(t0.tagName==='SELECT'&&t0.dataset.f){const t=target(c);t[t0.dataset.f]=t0.value||undefined;rerender(c.id);}
+});
+el.addEventListener('input',e=>{const t0=e.target;if(t0.tagName!=='INPUT'||!t0.dataset.f)return;const c=ctx(t0);if(!c.id)return;const t=target(c);const f=t0.dataset.f;
+  if(f==='temp'||f==='val'){t[f]=num(t0.value);t.ai='';clearTimeout(window._rt);const box=c.el.id,row=c.row;
+    window._rt=setTimeout(()=>{rerender(c.id);const n=document.getElementById(box)?.querySelector(`[data-row="${row}"] [data-f="${f}"]`);if(n&&document.activeElement===document.body){n.focus();const L=n.value.length;try{n.setSelectionRange(L,L)}catch(_){}}},800);}
+  else{t[f]=t0.value;badgeOnly(c.id);}});
+}
+
+// ---------- photos ----------
+function shrink(file){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{
+  let q=0.7,max=1000,out;for(let k=0;k<5;k++){const sc=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<180000)break;q-=0.12;max-=150;}
+  URL.revokeObjectURL(u);out.length<240000?ok(out):bad(new Error('big'));};im.onerror=()=>{URL.revokeObjectURL(u);bad(new Error('read'))};im.src=u;});}
+async function readTemp(id,i,file){const p=byId(id);const row=st[id].rows[i];if(!row)return;
+  if(!aiOK){row.ai='Type the number you see in the photo.';rerender(id);return;}
+  row.ai='Reading the temperature…';rerender(id);
+  try{const r=await sample.json('This photo was taken in a restaurant kitchen. It shows a thermometer display: a food probe, a chiller or freezer thermometer, a dishwasher gauge or a fryer thermometer. Read the temperature number shown, in degrees Celsius. Keep the minus sign if there is one. Reply with only JSON like {"temp": 4.5}. Use {"temp": null} if you cannot read it clearly.',{images:[file],modelTier:'quick'});
+    const t=typeof r?.temp==='number'?r.temp:null;const cur=st[id].rows[i];if(!cur)return;
+    if(t==null){cur.ai='Could not read it. Please type the number.';}else{if(p.type==='units')cur.val=t;else cur.temp=t;cur.ai=`Read from photo: ${t} °C. Check it, change if wrong.`;}
+  }catch(e){const cur=st[id].rows[i];if(cur)cur.ai=e&&e.code==='not_granted'?'Photo reading not allowed. Please type the number.':'Could not read the photo. Please type the number.';if(e&&(e.code==='not_granted'||e.code==='images_unavailable'))aiOK=false;}
+  rerender(id);}
+async function readBin(id,i,file){const row=st[id].rows[i];if(!row||!aiOK)return;row.ai='Checking the bin…';rerender(id);
+  try{const r=await sample.json('This photo shows a rubbish bin in a restaurant. Is the bin covered, with its lid closed? Reply with only JSON like {"covered": true}. Use {"covered": null} if you cannot tell.',{images:[file],modelTier:'quick'});
+    const cur=st[id].rows[i];if(!cur)return;if(typeof r?.covered==='boolean'){if(cur.ok==null)cur.ok=r.covered;cur.ai=`From photo: ${r.covered?'covered':'NOT covered'}. Check it, change if wrong.`;}else cur.ai='Could not tell from the photo. Please choose.';}
+  catch(e){const cur=st[id].rows[i];if(cur)cur.ai='Please choose covered or not.';if(e&&(e.code==='not_granted'||e.code==='images_unavailable'))aiOK=false;}
+  rerender(id);}
+
+// ---------- totals ----------
+const todoList=list=>list.filter(p=>status(p).s==null).map(p=>p.no||p.id);
+const todoIds=list=>list.filter(p=>status(p).s==null).map(p=>p.id);
+let confirmG=false,confirmF=false;
+function todoHtml(list,extra){const ids=todoIds(list);const b=(extra||[]).map(t=>`<b>${esc(t)}</b>`).concat(ids.map(id=>{const p=byId(id);return `<button type="button" class="vp" data-jump="${esc(id)}" style="min-height:30px;padding:2px 8px;margin:2px">${esc(p.no||p.id)} ➜</button>`;}));return b.length?'Still to do (tap to go): '+b.join(' '):'';}
+function jumpTo(id){const el=document.querySelector(`.pt.todo[data-id="${CSS.escape(id)}"]`)||document.querySelector(`[data-id="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='4px solid var(--gold)';setTimeout(()=>el.style.outline='',4000);}}
+document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j)jumpTo(j.dataset.jump);});
+function toast(html,which){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:20;width:min(520px,calc(100% - 24px));background:#7A1F12;color:#fff;border-radius:14px;padding:12px 14px;font:600 14px var(--display);box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px';document.body.appendChild(t);}
+ t.innerHTML=html;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>{t.hidden=true;},9000);
+ const sa=t.querySelector('[data-anyway]');if(sa)sa.onclick=()=>{t.hidden=true;if(which==='g'){confirmG=true;$('save').click();}else{confirmF=true;$('fssave').click();}};
+ const x=t.querySelector('[data-close]');if(x)x.onclick=()=>{t.hidden=true;};
+ if(navigator.vibrate)try{navigator.vibrate(200);}catch(e){}}
+function notDone(list,which){const ids=todoIds(list);const p=byId(ids[0]);jumpTo(ids[0]);
+ toast(`<div>⚠️ <b>${ids.length} question${ids.length>1?'s':''} not answered yet.</b><br>Please answer <b>${esc(p.no||p.id)}</b> first (yellow box). ${ids.length>1?`Next: ${ids.slice(1,4).map(i=>esc(byId(i).no||i)).join(', ')}${ids.length>4?'…':''}`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-close style="flex:1;min-height:40px;border:0;border-radius:10px;background:#fff;color:#7A1F12;font:700 14px var(--display)">OK, I will answer</button><button type="button" data-anyway style="flex:1;min-height:40px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;font:600 13px var(--display)">Cannot answer · save anyway</button></div>`,which);}
+function fsCalc(){const fails=[],out=[];let y=0,n=0;
+  for(const p of PF){const r=status(p);if(r.s==='pass')y++;else if(r.s==='fail'){n++;fails.push(`${p.no} ${p.q}`);
+      const s=st[p.id];if(p.type==='units'&&p.kind==='temp')s.rows.filter(x=>rowBad(p,x)).forEach(x=>out.push(`${x.loc} ${x.kind} ${x.val} °C`));
+      if(p.type==='ftemps')s.rows.forEach((x,i)=>{if(ftBad(p.rows[i],x))out.push(`${p.rows[i].l} ${x.temp??''} °C`);});
+      if(p.type==='probe')s.rows.forEach(x=>{if(x.temp!=null&&(x.temp<p.min||x.temp>(p.max??1e9)))out.push(`${x.soup} soup ${x.temp} °C`);});}}
+  return{pct:y+n?y/(y+n):null,fails,out};}
+function update(){
+  for(const g of 'QSC'){const v=scoreG(g);$('b-'+g.toLowerCase()).textContent=`${g} ${pct(v)}`;}
+  const t=scoreG();$('b-t').textContent='Total '+pct(t);$('b-t').className='chip'+(t!=null&&t<0.9?' bad':'');
+  const m=mustFail();$('b-m').textContent='★ fail '+m;$('b-m').className='chip'+(m?' bad':'');
+  const todo=todoList(P);
+  if(offline){$('save').disabled=false;if(todo.length)$('msg').innerHTML=todoHtml(P)+' · then tap Send result';else $('msg').textContent='All done · tap Send result and share in WhatsApp';}
+  else if(db){$('save').disabled=false;$('save').textContent='Save check';if(todo.length){$('msg').innerHTML=todoHtml(P);}else{confirmG=false;$('msg').textContent='All done · ready to save';}}
+  const f=fsCalc();$('fb-p').textContent='Food safety '+pct(f.pct);$('fb-p').className='chip'+(f.pct!=null&&f.pct<1?' bad':'');
+  $('fb-n').textContent='✗ '+f.fails.length;$('fb-n').className='chip'+(f.fails.length?' bad':'');
+  $('fb-t').textContent='Temps out '+f.out.length;$('fb-t').className='chip'+(f.out.length?' bad':'');
+  const ft=todoList(PF);if(!fsMeta.session)ft.unshift('session');if(!fsMeta.deliv)ft.unshift('delivery?');
+  if(offline){$('fssave').disabled=false;const ex0=[];if(!fsMeta.session)ex0.push('session');if(!fsMeta.deliv)ex0.push('delivery?');if(ft.length)$('fsmsg').innerHTML=todoHtml(PF,ex0)+' · then tap Send result';else $('fsmsg').textContent='All done · tap Send result and share in WhatsApp';}
+  else if(db){const ex=[];if(!fsMeta.session)ex.push('session');if(!fsMeta.deliv)ex.push('delivery?');$('fssave').disabled=false;$('fssave').textContent='Save food safety';if(ft.length){$('fsmsg').innerHTML=todoHtml(PF,ex);}else{confirmF=false;$('fsmsg').textContent='All done · ready to save';}}}
+
+// ---------- food safety top: session + delivery ----------
+function drawMeta(){$('fs-sess').innerHTML=btns('session',[['AM','☀️ Morning · 10 am–12 pm','y'],['PM','🌙 Evening · 6–8 pm','y']],fsMeta.session);
+  $('fs-deliv').innerHTML=btns('deliv',[['Yes','Yes, delivery came','y'],['No','No delivery','n']],fsMeta.deliv);$('fs-dtime').hidden=fsMeta.deliv!=='Yes';}
+$('v-fs').addEventListener('click',e=>{const b=e.target.closest('button[data-set]');if(!b||b.closest('.pt'))return;const f=b.dataset.set;if(f!=='session'&&f!=='deliv')return;
+  fsMeta[f]=fsMeta[f]===b.dataset.v?'':b.dataset.v;if(f==='session'&&!fsMeta.deliv&&fsMeta.session==='PM')fsMeta.deliv='No';if(!fsStart)fsStart=Date.now();drawMeta();PF.filter(p=>p.cond).forEach(p=>rerender(p.id));update();});
+
+// ---------- speed: 2 tables ----------
+$('sp-rows').innerHTML=[1,2].map(i=>`<div class="grid sp"><label>Table ${i} · table no.<input id="sp-t${i}" inputmode="numeric"></label>
+<label>Product timed<select id="sp-p${i}"><option value="">– pick –</option>${PRODS.map(x=>`<option>${x}</option>`).join('')}</select></label>
+<label>Order taken<span class="tm"><input id="sp-a${i}" type="time"><button type="button" class="now" data-now="sp-a${i}">Now</button></span></label>
+<label>Food on table<span class="tm"><input id="sp-b${i}" type="time"><button type="button" class="now" data-now="sp-b${i}">Now</button></span></label>
+<label>Minutes<output id="sp-m${i}">–</output></label></div>`).join('');
+const toMin=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+m};
+try{const t=localStorage.getItem('bn-sop-target');if(t)$('sp-target').value=t;}catch(e){}
+function speed(){const mins=[1,2].map(i=>{const a=toMin($('sp-a'+i).value),b=toMin($('sp-b'+i).value);if(a==null||b==null)return null;let d=b-a;if(d<0)d+=1440;return d;});
+  const v=mins.filter(x=>x!=null);const avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null;const target=num($('sp-target').value);
+  return{mins,avg,target,ok:avg!=null&&target!=null?avg<=target:null};}
+function spUpdate(){const sp=speed();sp.mins.forEach((m,i)=>{const o=$('sp-m'+(i+1));o.textContent=m==null?'–':m+' min';o.style.color=m!=null&&sp.target!=null?(m<=sp.target?'var(--ok)':'var(--c)'):'';});
+  $('sp-avg').textContent=sp.avg==null?'–':sp.avg+' min';$('sp-res').textContent=sp.avg==null?'–':`avg ${sp.avg} min`+(sp.ok==null?' · set target':sp.ok?' · within target':' · over target');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-now]');if(!b)return;const d=new Date();$(b.dataset.now).value=`${pad(d.getHours())}:${pad(d.getMinutes())}`;spUpdate();});
+$('sp-target').addEventListener('input',()=>{try{localStorage.setItem('bn-sop-target',$('sp-target').value)}catch(e){}spUpdate();});
+[1,2].forEach(i=>['sp-a','sp-b'].forEach(p=>$(p+i).addEventListener('input',spUpdate)));
+$('f-fault').insertAdjacentHTML('beforeend',FAC.map(([id,t])=>`<option value="${esc(id)}">${esc(id)} · ${esc(t)}</option>`).join(''));
+
+// ---------- dates and time taken ----------
+const ymd=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+['f-date','s-date','d-date'].forEach(k=>$(k).value=ymd);
+$('f-start').value=`${pad(today.getHours())}:${pad(today.getMinutes())}`;
+function minsSince(t){const a=toMin(t);if(a==null)return null;const d=new Date();let m=d.getHours()*60+d.getMinutes()-a;if(m<0)m+=1440;return m;}
+let fsStart=null;$('v-fs').addEventListener('input',()=>{if(!fsStart)fsStart=Date.now();});$('fsPts').addEventListener('click',()=>{if(!fsStart)fsStart=Date.now();});
+function tick(){const m=minsSince($('f-start').value);$('b-time').textContent='⏱ '+(m==null?'–':m+' min');$('b-time').className='chip'+(m!=null&&m>20?' bad':'');
+  $('fb-time').textContent='⏱ '+(fsStart?Math.round((Date.now()-fsStart)/60000)+' min':'–');}
+setInterval(tick,20000);tick();
+
+// ---------- records ----------
+const cidOf=(o,d)=>(o+'_'+d).replace(/[^A-Za-z0-9_-]/g,'-');
+function failInfo(p){const s=st[p.id];let reason=s.reason||s.why||'';if(p.type==='presence'&&p.where&&s.ans==='found')reason=[s.pst,s.spot==='Other'?s.spotx:s.spot,s.ptype,s.psign,s.preason==='Other'?s.why:s.preason].filter(Boolean).join(' · ');if(p.type==='obs'&&s.ans==='MIX')reason='Not consistent · '+reason;let action=s.action||'';
+  if(p.type==='units'){const bad=s.rows.filter(x=>rowBad(p,x));reason=bad.map(x=>{const nm=x.label?`${x.loc} · ${x.label}`:x.loc;const fc=p.checks?ck(p,x).filter(c=>x.chk?.[c.k]===false).map(c=>`${c.l} ${c.L[1].toLowerCase()}`).join(', '):'';const mc=(p.kind==='match'||p.colourStd)&&x[p.extra.f]&&x[p.extra.f]!==x.std?`${x[p.extra.f]} (standard ${x.std})`:'';return `${nm}${x.kind?' '+x.kind:''}${x.val!=null?' '+x.val+' °C':''}${fc?' · '+fc:''}${mc?' · '+mc:''}: ${x.why||''}`;}).join(' · ');action=bad.map(x=>x.action).join(' · ');}
+  if(p.type==='probe'){const bad=s.rows.filter(x=>x.temp!=null&&(x.temp<p.min||x.temp>(p.max??1e9)));reason=bad.map(x=>`${x.soup} ${x.temp} °C`).join(', ')+(s.why?' · '+s.why:'');}
+  if(p.type==='ftemps'){reason=s.rows.map((x,i)=>ftBad(p.rows[i],x)?`${p.rows[i].l} ${x.temp??''} °C`:'').filter(Boolean).join(', ')+(s.why?' · '+s.why:'');}
+  if(p.type==='parts'){reason=p.parts.filter(x=>s.parts[x]===false).join(', ')+(s.why?' · '+s.why:'');}
+  if(p.type==='tables'){reason=`Guest average ${s.avg}/5`;action='Review with team';}
+  return{reason:String(reason).slice(0,400),action:String(action).slice(0,200),note:(s.note||'').slice(0,200),photos:Object.keys(photos).filter(k=>k.startsWith(p.id+'|'))};}
+function pack(list){const answers={},nos={},detail={};for(const p of list){const r=status(p);answers[p.id]=r.s==='pass'?'YES':r.s==='fail'?'NO':r.s==='na'?'N/A':'';detail[p.id]=JSON.parse(JSON.stringify(st[p.id]));if(r.s==='fail')nos[p.id]=failInfo(p);}return{answers,nos,detail};}
+function buildRec(){const outlet=$('f-outlet').value.trim()||'TRX',date=$('f-date').value;const sp=speed();const k=pack(P);
+  return{outlet,date,checker:$('f-checker').value.trim().slice(0,60),start:$('f-start').value,end:`${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`,minutes:minsSince($('f-start').value),
+    ...k,q:scoreG('Q'),s:scoreG('S'),c:scoreG('C'),total:scoreG(),mustNo:mustFail(),
+    rating:num($('f-rating').value),orderToFood:sp.avg,speed:{target:sp.target,avg:sp.avg,orders:[1,2].map(i=>({table:$('sp-t'+i).value.trim().slice(0,10),product:$('sp-p'+i).value,taken:$('sp-a'+i).value,served:$('sp-b'+i).value,min:sp.mins[i-1]}))},
+    magic:$('f-magic').value.trim().slice(0,80),out86:$('f-86').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean).slice(0,20).map(x=>x.slice(0,60)),
+    fault:$('f-fault').value?{item:$('f-fault').value,what:$('f-fdesc').value.trim().slice(0,200),reported:$('f-frep').value}:null,version:'daily-v5-station',savedAt:new Date().toISOString()};}
+async function savePhotos(cid,prefixes,msgEl){let pf=0,i=0;const ks=Object.keys(photos).filter(k=>prefixes.some(p=>k.startsWith(p+'|')));
+  for(const k of ks){i++;$(msgEl).textContent=`Saving photos ${i} of ${ks.length}…`;try{await db.collection('photos').doc(cid+'_'+k.replace(/[|.]/g,'_')).set({check:cid,key:k,img:photos[k],savedAt:new Date().toISOString()});}catch(e){pf++;}}return pf;}
+$('save').onclick=async()=>{
+  if(offline){if(todoIds(P).length&&!confirmG){notDone(P,'g');return;}confirmG=false;shareOut(guestText(),Object.entries(photos).filter(([k])=>!k.startsWith('F')),'msg');return;}
+  if(!db)return;if(todoIds(P).length&&!confirmG){notDone(P,'g');return;}confirmG=false;$('save').disabled=true;$('msg').textContent='Saving…';const rec=buildRec();const cid=cidOf(rec.outlet,rec.date);
+  try{await db.collection('checks').doc(cid).set(rec);const pf=await savePhotos(cid,P.map(p=>p.id),'msg');$('msg').textContent=`Saved: ${rec.outlet}, ${rec.date} · Total ${pct(rec.total)}`+(pf?` · ${pf} photo(s) not saved`:'');}
+  catch(e){if(e&&e.code==='invalid_argument'){viewOnly('g');return;}$('msg').textContent='Not saved ('+(e.code||'error')+'). Try again.';}
+  $('save').disabled=false;};
+$('fssave').onclick=async()=>{
+  if(offline){if(todoIds(PF).length&&!confirmF){notDone(PF,'f');return;}confirmF=false;shareOut(fsText(),Object.entries(photos).filter(([k])=>k.startsWith('F')),'fsmsg');return;}
+  if(!db)return;if(!fsMeta.session){toast('<div>⚠️ <b>Pick Morning or Evening first</b> (top of the page).</div><button type="button" data-close style="min-height:40px;border:0;border-radius:10px;background:#fff;color:#7A1F12;font:700 14px var(--display)">OK</button>','f');window.scrollTo({top:0,behavior:'smooth'});return;}if(todoIds(PF).length&&!confirmF){notDone(PF,'f');return;}confirmF=false;$('fssave').disabled=true;$('fsmsg').textContent='Saving…';const f=fsCalc();const k=pack(PF);
+  const outlet=$('s-outlet').value.trim()||'TRX',date=$('s-date').value;const cid=cidOf(outlet,date)+'_'+fsMeta.session;
+  const rec={outlet,date,session:fsMeta.session,delivery:fsMeta.deliv==='Yes'?($('s-dtime').value||'yes'):'none',by:$('s-by').value.trim().slice(0,60),
+    ...k,pct:f.pct,issues:f.fails,out:f.out,minutes:fsStart?Math.max(1,Math.round((Date.now()-fsStart)/60000)):null,doc:'BNGMP09 Rev01 (app v2)',savedAt:new Date().toISOString()};
+  try{await db.collection('foodsafety').doc(cid).set(rec);const pf=await savePhotos(cid,PF.map(p=>p.id),'fsmsg');$('fsmsg').textContent=`Saved food safety (${fsMeta.session==='AM'?'morning':'evening'}): ${outlet}, ${date} · ${pct(rec.pct)}`+(pf?` · ${pf} photo(s) not saved`:'');}
+  catch(e){if(e&&e.code==='invalid_argument'){viewOnly('f');return;}$('fsmsg').textContent='Not saved ('+(e.code||'error')+'). Try again.';}
+  $('fssave').disabled=false;};
+
+// ---------- no sign-in: send result ----------
+function viewOnly(which){noLogin();$('signin').innerHTML='<b>You have view-only access, so the app cannot save here.</b> Your answers are kept. Tap <b>Send result</b> and share it in the WhatsApp group. To save directly next time, ask Wan to give you edit access.';
+ toast(`<div>⚠️ <b>Not saved: you have view-only access.</b><br>Your answers are still here. Tap <b>Send result</b> to share in WhatsApp, or ask Wan for edit access.</div><div style="display:flex;gap:8px"><button type="button" data-close style="flex:1;min-height:40px;border:0;border-radius:10px;background:#fff;color:#7A1F12;font:700 14px var(--display)">OK</button><button type="button" id="sendnow" style="flex:1;min-height:40px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;font:700 14px var(--display)">Send result now</button></div>`,which);
+ const sn=document.getElementById('sendnow');if(sn)sn.onclick=()=>{document.getElementById('toast').hidden=true;if(which==='g'){confirmG=true;$('save').click();}else{confirmF=true;$('fssave').click();}};}
+function noLogin(){offline=true;$('save').textContent='Send result';$('fssave').textContent='Send result';
+  $('signin').hidden=false;$('signin').innerHTML='<b>No sign-in needed.</b> Fill in as normal. At the end tap <b>Send result</b> and share it in the WhatsApp group. The temperature in a photo is not read automatically here: type the number you see.';update();}
+function guestText(){const rec=buildRec();const sp=speed();const L=[];
+  L.push(`*Daily customer happiness check · ${rec.outlet} · ${rec.date}*`,`Checker: ${rec.checker||'–'} · time taken ${rec.minutes??'–'} min`,
+  `Total ${pct(rec.total)} · Q ${pct(rec.q)} · S ${pct(rec.s)} · C ${pct(rec.c)} · ★ fail ${rec.mustNo}`,
+  `Speed: avg ${sp.avg??'–'} min (target ${sp.target??'–'})`,`Magic word: ${rec.magic||'–'}`,`86 menu: ${rec.out86.join(', ')||'–'}`);
+  const f=Object.entries(rec.nos);L.push(`Fail (${f.length}):`);f.forEach(([k,v])=>L.push(`- ${k} ${v.reason} [${v.action}]`));
+  L.push(`Guests: ${st.S7.t.map((x,i)=>`T${i+1} food ${x.food??'–'} service ${x.svc??'–'} place ${x.place??'–'}${x.comment?' "'+x.comment+'"':''}`).join(' · ')}`);
+  const un=todoList(P);if(un.length)L.push(`Not finished: ${un.join(', ')}`);
+  L.push(`Google ★ ${$('f-rating').value||'–'}`);if($('f-fault').value)L.push(`Equipment fault: ${$('f-fault').value} ${$('f-fdesc').value} · reported to ${$('f-frep').value||'–'}`);
+  return L.join('\n');}
+function fsText(){const f=fsCalc();const L=[`*Daily food safety · ${fsMeta.session==='AM'?'Morning':fsMeta.session==='PM'?'Evening':'?'} · ${$('s-outlet').value} · ${$('s-date').value}*`,`By: ${$('s-by').value||'–'} · Delivery: ${fsMeta.deliv||'–'} · Food safety ${pct(f.pct)} · ✗ ${f.fails.length} · temps out ${f.out.length}`];
+  const b=st.FB.rows.map(r=>`${r.loc} ${r.kind||''} ${r.val??'–'} °C`).join(' · ');if(b)L.push(`Cold holding: ${b}`);
+  for(const p of PF){const r=status(p);if(r.s==='fail'){const i=failInfo(p);L.push(`- ✗ ${p.no} ${p.q} ${i.reason?'· '+i.reason:''} [${i.action}]`);}}
+  const un=todoList(PF);if(un.length)L.push(`Not finished: ${un.join(', ')}`);return L.join('\n');}
+async function shareOut(txt,phs,msgId){
+  try{const files=await Promise.all(phs.map(async([k,u])=>{const b=await (await fetch(u)).blob();return new File([b],`${k.replace(/[|.]/g,'-')}.jpg`,{type:'image/jpeg'});}));
+    if(navigator.canShare&&files.length&&navigator.canShare({files,text:txt})){await navigator.share({files,text:txt});$(msgId).textContent='Shared.';return;}
+    if(navigator.share){await navigator.share({text:txt});$(msgId).textContent='Shared (text only; attach photos in WhatsApp if needed).';return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(txt);$(msgId).textContent='Copied. Paste it in the WhatsApp group.';}
+  catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='width:100%;min-height:200px;margin-top:8px';$(msgId).textContent='Copy this text:';$(msgId).after(ta);ta.select();}}
+
+
+// ---------- cleaning schedule (BN/GMP11/F02) ----------
+const CL_D=['Dine In Table','Dine In Chair (Sofa / Bench / Booth Seat)','Baby Chair','Service Counter','POS Counter Device & Printer Receipt','Working Table','Glass Wall / Glass Window','Floor Surface & Floor Drain','Trash Bin','Dish Collection Trolley','Grease Trap','Sink (Handwashing / Prep / Washing)','Gasket (Chiller / Freezer)','Induction Cooker (Exterior surface)','Wok Burner','Dishwasher (Water tank / Blade / Interior surface)','Rice Cooker','Mall Food Waste Bin (If applicable)','Microwave','Air Fryer','Food Warmer'];
+const CL_W=['Black Pallet','Door (Noodle / Kitchen / Beverage)','Chiller (Interior surface / Motor Compartment)','Freezer (Interior surface / Motor Compartment)','Deep Fryer (Interior & Exterior Surface)','Dish Rack','Weighing Scale','Digital Timer','Storage Shelving Rack','Exhaust Hood Filter','Staff Locker'];
+let cl=null;
+const clId=()=>($('c-outlet').value.trim()||'TRX').replace(/[^\w-]/g,'')+'_'+$('c-month').value;
+const clBlank=()=>({outlet:$('c-outlet').value.trim()||'TRX',month:$('c-month').value,dstaff:{},wstaff:{},d:{},w:{},verify:'',mgr:''});
+function clDay(){const v=$('c-day').value;return v&&v.slice(0,7)===$('c-month').value?Number(v.slice(8)):null;}
+const daysIn=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate();};
+function clWeek(){const d=clDay();return d?Math.min(4,Math.ceil(d/7)):null;}
+async function clLoad(){cl=clBlank();$('c-msg').textContent='';
+  if(db){try{const d=await db.collection('cleaning').doc(clId()).get();const x=d.data();if(x)cl={...clBlank(),...x};}catch(e){}}
+  $('c-mgr').value=cl.mgr||'';drawClean();}
+function drawClean(){if(!cl)return;const day=clDay(),wk=clWeek();
+  $('c-daily').innerHTML=(day?'':'<p class="hint">Pick a day in this month to tick.</p>')+CL_D.map((n,i)=>{const on=day&&(cl.d[i]||[]).includes(day);return `<div class="crow"><span class="nm">${esc(n)}</span><input data-cs="d${i}" value="${esc(cl.dstaff[i]||'')}" placeholder="Assigned staff"><button class="tk" data-cd="${i}" aria-pressed="${!!on}" ${day?'':'disabled'}>${on?'✓ Done':'Not yet'}</button></div>`;}).join('');
+  const dn=day?CL_D.filter((n,i)=>(cl.d[i]||[]).includes(day)).length:0;$('c-dsum').textContent=day?`Day ${day}: ${dn} of ${CL_D.length} done`:'–';
+  const nd=daysIn(cl.month);let g='<table class="cg"><thead><tr><th>Item</th>'+Array.from({length:nd},(_,k)=>`<th class="${k+1===day?'today':''}">${k+1}</th>`).join('')+'</tr></thead><tbody>';
+  CL_D.forEach((n,i)=>{g+=`<tr><td>${esc(n)}</td>`+Array.from({length:nd},(_,k)=>{const on=(cl.d[i]||[]).includes(k+1);return `<td><button class="${on?'on':''}" data-cg="${i}|${k+1}" aria-label="${esc(n)} day ${k+1}">${on?'✓':''}</button></td>`;}).join('')+'</tr>';});
+  $('c-grid').innerHTML=g+'</tbody></table>';
+  $('c-weekly').innerHTML=CL_W.map((n,i)=>`<div class="wrow"><span class="nm" style="font-size:14px;font-weight:600">${esc(n)}</span><input data-cs="w${i}" value="${esc(cl.wstaff[i]||'')}" placeholder="Assigned staff"><div class="wk">${[1,2,3,4].map(w=>{const on=(cl.w[i]||[]).includes(w);return `<button class="tk${w===wk?' now':''}" data-cw="${i}|${w}" aria-pressed="${on}">W${w}${on?' ✓':''}</button>`;}).join('')}</div></div>`).join('');
+  const wn=wk?CL_W.filter((n,i)=>(cl.w[i]||[]).includes(wk)).length:0;$('c-wsum').textContent=wk?`Week ${wk}: ${wn} of ${CL_W.length} done`:'–';
+  $('c-ver').innerHTML=btns('verify',[['Complete','Complete','y'],['Not complete','Not complete','n']],cl.verify);}
+function tog(arr,v){arr=arr||[];return arr.includes(v)?arr.filter(x=>x!==v):arr.concat(v).sort((a,b)=>a-b);}
+$('v-clean').addEventListener('click',e=>{if(!cl)return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cd){const day=clDay();if(!day)return;cl.d[b.dataset.cd]=tog(cl.d[b.dataset.cd],day);}
+  else if(b.dataset.cg){const [i,d]=b.dataset.cg.split('|');cl.d[i]=tog(cl.d[i],Number(d));}
+  else if(b.dataset.cw){const [i,w]=b.dataset.cw.split('|');cl.w[i]=tog(cl.w[i],Number(w));}
+  else if(b.dataset.set==='verify'){cl.verify=cl.verify===b.dataset.v?'':b.dataset.v;}
+  else return;$('c-msg').textContent='Not saved yet.';drawClean();});
+$('v-clean').addEventListener('input',e=>{const t=e.target;if(!cl)return;if(t.dataset.cs){const k=t.dataset.cs;(k[0]==='d'?cl.dstaff:cl.wstaff)[k.slice(1)]=t.value;$('c-msg').textContent='Not saved yet.';}if(t.id==='c-mgr'){cl.mgr=t.value;$('c-msg').textContent='Not saved yet.';}});
+['c-outlet','c-month'].forEach(k=>$(k).addEventListener('change',clLoad));$('c-day').addEventListener('change',()=>{const v=$('c-day').value;if(v&&v.slice(0,7)!==$('c-month').value){$('c-month').value=v.slice(0,7);clLoad();}else drawClean();});
+function clText(){const day=clDay(),wk=clWeek();const L=[`*Cleaning schedule · ${cl.outlet} · ${cl.month}${day?' · day '+day:''}*`];
+  if(day){const not=CL_D.filter((n,i)=>!(cl.d[i]||[]).includes(day));L.push(`Daily: ${CL_D.length-not.length} of ${CL_D.length} done`);if(not.length)L.push('Not done: '+not.join(', '));}
+  if(wk){const not=CL_W.filter((n,i)=>!(cl.w[i]||[]).includes(wk));L.push(`Weekly W${wk}: ${CL_W.length-not.length} of ${CL_W.length} done`);if(not.length)L.push('Not done: '+not.join(', '));}
+  if(cl.verify)L.push(`Manager: ${cl.verify}${cl.mgr?' · '+cl.mgr:''}`);return L.join('\n');}
+$('c-save').onclick=async()=>{if(!cl)return;cl.outlet=$('c-outlet').value.trim()||'TRX';cl.month=$('c-month').value;cl.updatedAt=new Date().toISOString();
+  if(!db||offline){await shareOut(clText(),[],'c-msg');return;}
+  $('c-msg').textContent='Saving…';try{await db.collection('cleaning').doc(clId()).set(cl);$('c-msg').textContent='Saved: '+cl.outlet+' · '+cl.month;}
+  catch(e){if(e&&e.code==='invalid_argument'){$('c-msg').textContent='View-only access: sharing as text instead.';await shareOut(clText(),[],'c-msg');}else $('c-msg').textContent='Not saved ('+(e.code||e.message)+')';}};
+
+// ---------- pre-treatment pest control checklist ----------
+const PP=['Turn down table & chair','Open up all cabinet','Open up all drawer','Flip all pallet','Turn down decoration','Dismantle booth seat','Flip worktop table','Flip induction cooker','Clean hanged poster','Open dishwasher cover','Open & empty up staff locker','Pull equipment / worktop table away from wall','Clean gasket','Wrap all food item','Open front cover water filter dispenser','Empty & clean rubbish bin'];
+let pp={};
+function drawPest(){$('pp-items').innerHTML=PP.map((n,i)=>`<button class="ppi" data-pp="${i}" aria-pressed="${!!pp[i]}"><img src="forms/pt/p${String(i+1).padStart(2,'0')}.jpg" alt="${esc(n)}" loading="lazy"><span><span class="bx">${pp[i]?'☑':'☐'}</span><span>${i+1}) ${esc(n)}</span></span></button>`).join('');
+  const n=PP.filter((x,i)=>pp[i]).length;$('pp-msg').textContent=`${n} of ${PP.length} done`;}
+$('pp-items').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;pp[b.dataset.pp]=!pp[b.dataset.pp];drawPest();});
+$('pp-save').onclick=async()=>{const rec={outlet:$('pp-outlet').value.trim()||'TRX',date:$('pp-date').value,pic:$('pp-pic').value.trim(),done:PP.filter((x,i)=>pp[i]),notDone:PP.filter((x,i)=>!pp[i]),savedAt:new Date().toISOString()};
+  if(!rec.pic){$('pp-msg').textContent='Please write the PIC name first.';$('pp-pic').focus();return;}
+  const txt=[`*Pre-treatment pest control checklist · ${rec.outlet} · ${rec.date}*`,`Done ${rec.done.length} of ${PP.length} · PIC: ${rec.pic}`].concat(rec.notDone.length?['Not done: '+rec.notDone.join(', ')]:[]).join('\n');
+  if(!db||offline){await shareOut(txt,[],'pp-msg');return;}
+  $('pp-msg').textContent='Saving…';try{await db.collection('pestprep').doc(rec.outlet.replace(/[^\w-]/g,'')+'_'+rec.date).set(rec);$('pp-msg').textContent=`Saved: ${rec.done.length} of ${PP.length} done`;}
+  catch(e){if(e&&e.code==='invalid_argument'){await shareOut(txt,[],'pp-msg');}else $('pp-msg').textContent='Not saved ('+(e.code||e.message)+')';}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go);});
+{const t=new Date();const iso=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;$('c-month').value=iso.slice(0,7);$('c-day').value=iso;$('pp-date').value=iso;}
+drawPest();
+// ---------- tabs ----------
+const VIEWS={home:'v-home',form:'v-form',fs:'v-fs',clean:'v-clean',day:'v-day',card:'v-card',pest:'v-pest',lib:'v-lib'};let cur='home';
+function show(t){if(t==='card'&&!isOwner)t='day';cur=t;for(const[k,v]of Object.entries(VIEWS)){$(v).hidden=k!==t;$('tab-'+k)?.setAttribute('aria-selected',String(k===t));}
+  $('bar').hidden=t!=='form';$('fsbar').hidden=t!=='fs';window.scrollTo(0,0);
+  if(t==='clean'&&!cl)clLoad();if(t==='card')drawCard();if(t==='day'){$('d-outlet').value=$('f-outlet').value;drawDay();}}
+for(const k of Object.keys(VIEWS))if($('tab-'+k))$('tab-'+k).onclick=()=>show(k);
+$('go-guest').onclick=()=>show('form');$('go-fs').onclick=()=>show('fs');$('go-clean').onclick=()=>show('clean');$('go-pest').onclick=()=>show('pest');$('go-lib').onclick=()=>show('lib');
+renderForm($('pts'),P,GSEC);renderForm($('fsPts'),PF,FSEC);bindForm($('pts'));bindForm($('fsPts'));drawMeta();spUpdate();update();
+(async()=>{
+  try{sample=await window.claude?.use?.('sample');const lim=sample?await sample.limits().catch(()=>null):null;aiOK=!!lim?.images;}catch(e){aiOK=false}
+  try{db=await window.claude?.use?.('db');}catch(e){db=null}
+  if(!db){noLogin();return;}
+  let owner=false;try{const u=await window.claude.use('user');owner=!!(u&&await u.isOwner());}catch(e){}
+  isOwner=owner;$('tab-card').hidden=!owner;update();
+  db.collection('foodsafety').onSnapshot(s=>{fsDocs=s.docs.map(d=>({id:d.id,...d.data()}));if(cur==='card')drawCard();if(cur==='day')drawDay();},e=>{$('fsmsg').textContent='Could not load food safety: '+e.code;});
+  db.collection('checks').orderBy('date','asc').onSnapshot(s=>{checks=s.docs.map(d=>({id:d.id,...d.data()}));if(cur==='card')drawCard();if(cur==='day')drawDay();},e=>{$('msg').textContent='Could not load results: '+e.code;});
+})();
+
+// ---------- photo viewer (owner) ----------
+$('nos').addEventListener('click',async e=>{const b=e.target.closest('.vp');if(!b||!db)return;b.textContent='Loading…';const keys=JSON.parse(b.dataset.keys||'[]');const box=document.createElement('div');box.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+  for(const k of keys){try{let d=await db.collection('photos').doc(b.dataset.cid+'_'+k.replace(/[|.]/g,'_')).get();if(!d.data())d=await db.collection('photos').doc(b.dataset.cid+'_'+k.replace('|','_')).get();const src=d.data()?.img;if(typeof src==='string'&&src.startsWith('data:image/jpeg;base64,')){const im=document.createElement('img');im.src=src;im.alt='Photo '+k;im.className='thumb';im.style.width=im.style.height='140px';box.appendChild(im);}}catch(err){}}
+  b.replaceWith(box);if(!box.children.length)box.textContent='Photo not found';});
+
+// ---------- today's score ----------
+['d-outlet','d-date'].forEach(k=>$(k).addEventListener('change',drawDay));
+const nameOf=id=>{const p=byId(id);return p?p.q:'';};
+function fsList(f){if(!f)return[];if(f.issues)return [...f.issues,...(f.out||[]).map(x=>'Temp: '+x)];return [...(f.fails||[]).map(id=>{const g=FSA.find(x=>id.startsWith(x[0]+'.'));return `${id} ${g?g[2][Number(id.split('.').pop())-1]:''}`}),...(f.out||[])];}
+function drawDay(){
+  const id=cidOf(($('d-outlet').value.trim()||'TRX'),$('d-date').value);
+  const c=checks.find(x=>x.id===id);const fam=fsDocs.find(x=>x.id===id+'_AM')||fsDocs.find(x=>x.id===id),fpm=fsDocs.find(x=>x.id===id+'_PM');
+  if(!c&&!fam&&!fpm){$('dayout').innerHTML=`<div class="box empty">${db?'Nothing saved for this outlet and date yet.':'Nothing saved for this outlet and date yet.'}</div>`;return;}
+  const tile=(b,s,bad)=>`<div class="kpi"><b style="${bad?'color:var(--c)':''}">${esc(b)}</b><span>${esc(s)}</span></div>`;
+  const sp=c?.speed;let h='';
+  if(c){h+=`<div class="box dayhead"><div><div class="big" style="color:${c.total>=0.9?'var(--ok)':'var(--c)'}">${pct(c.total)}</div><span class="sub">Customer happiness total · goal 90%</span></div>
+   <div class="sub" style="margin:0">${esc(c.outlet)} · ${esc(c.date)} · checker ${esc(c.checker||'–')} · ${esc(c.start||'')}–${esc(c.end||'')}</div></div>`;}
+  h+=`<div class="kpis" style="margin-top:10px">`+
+   (c?tile(pct(c.q),'Quality',c.q!=null&&c.q<0.9)+tile(pct(c.s),'Service',c.s!=null&&c.s<0.9)+tile(pct(c.c),'Cleanliness',c.c!=null&&c.c<0.9)+tile(String(c.mustNo??0),'Must-pass fail (fix today)',c.mustNo>0)
+     +tile(c.orderToFood==null?'–':c.orderToFood+' min','Order ➜ food · avg'+(sp?.target?` · target ${sp.target}`:''),sp?.target&&c.orderToFood>sp.target)
+     +tile(c.minutes==null?'–':c.minutes+' min','Time to finish customer happiness check',false):tile('–','Customer happiness check not saved',true))
+   +tile(fam?pct(fam.pct):'–','Food safety · morning',!fam||(fam.pct!=null&&fam.pct<1))+tile(fpm?pct(fpm.pct):'–','Food safety · evening',!fpm||(fpm.pct!=null&&fpm.pct<1))+`</div>`;
+  const nos=c?Object.entries(c.nos||{}):[];
+  h+=`<div class="two"><div class="box"><b>Customer happiness fails (${nos.length})</b>${nos.length?nos.map(([k,v])=>`<div class="li2"><b>${esc(k)}</b> ${esc(v.reason||'')}<div class="m sub" style="margin:0">Action: ${esc(v.action||'–')}${(v.photos||[]).length?' · 📷 '+v.photos.length:''}</div></div>`).join(''):'<div class="li2 sub">No fails.</div>'}</div>`;
+  for(const[f,nm]of[[fam,'morning'],[fpm,'evening']]){const fl=fsList(f);h+=`<div class="box"><b>Food safety ${nm} issues (${fl.length})</b>${fl.length?fl.map(x=>`<div class="li2">${esc(x)}</div>`).join(''):`<div class="li2 sub">${f?'All comply.':'Not saved yet.'}</div>`}</div>`;}
+  if(c){const d=c.detail||{};const soup=(d.Q1?.rows||[]).map(r=>`${esc(r.soup||'?')} ${r.temp??'–'} °C`).join(' · ');
+   h+=`<div class="box"><b>Temperatures</b><div class="li2">Soup: ${soup||'–'}</div><div class="li2">Chiller/freezer: ${(d.Q5?.rows||[]).map(r=>`${esc(r.loc||'?')} ${esc(r.kind||'')} ${r.val??'–'} °C`).join(' · ')||'–'}</div></div>`;
+   h+=`<div class="box"><b>Briefing and guests</b><div class="li2">Magic word: <b>${esc(c.magic||'–')}</b></div><div class="li2">86 menu: ${Array.isArray(c.out86)&&c.out86.length?esc(c.out86.join(', ')):'–'}</div><div class="li2">Google rating: ${esc(c.rating??'–')}</div><div class="li2">Guest tables: ${(d.S7?.t||[]).map((t,i)=>`T${i+1} ${t.food??'–'}/${t.svc??'–'}/${t.place??'–'}${t.comment?' “'+esc(t.comment)+'”':''}`).join(' · ')||'–'}</div><div class="li2">Equipment fault: ${c.fault?esc(c.fault.item+' · '+(c.fault.what||'')+' · reported to '+(c.fault.reported||'–')):'none'}</div></div>`;}
+  h+=`</div>`;$('dayout').innerHTML=h;}
+
+function drawCard(){
+  const rows=checks.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const n=rows.length, avg=k=>{const v=rows.map(r=>r[k]).filter(x=>typeof x==='number');return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const fsp=k=>{const v=fsDocs.filter(x=>k?x.session===k:true).map(x=>x.pct).filter(x=>typeof x==='number');return v.length?pct(v.reduce((a,b)=>a+b,0)/v.length):'–'};
+  $('kpis').innerHTML=[[`${n} of 10`,'Test days done'],[pct(avg('total')),'Average customer happiness (goal 90%)'],[avg('minutes')==null?'–':Math.round(avg('minutes'))+' min','Average time to finish'],[pct(avg('q')),'Average Q'],[pct(avg('s')),'Average S'],[pct(avg('c')),'Average C'],[String(rows.reduce((a,r)=>a+(r.mustNo||0),0)),'Must-pass fails (all days)'],[fsp('AM'),'Average food safety · morning'],[fsp('PM'),'Average food safety · evening']]
+   .map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const fsOf=(id,k)=>{const f=fsDocs.find(x=>x.id===id+'_'+k)||(k==='AM'?fsDocs.find(x=>x.id===id):null);return f&&f.pct!=null?pct(f.pct):'–'};
+  $('rows').innerHTML=n?rows.slice().reverse().map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.checker)}</td><td>${r.minutes==null?'–':esc(r.minutes)+' min'}</td><td>${pct(r.q)}</td><td>${pct(r.s)}</td><td>${pct(r.c)}</td><td><span class="pill ${r.total>=0.9?'good':'warn'}">${pct(r.total)}</span></td><td>${esc(r.mustNo??'–')}</td><td>${esc(r.magic||'–')}</td><td style="white-space:normal;min-width:140px">${Array.isArray(r.out86)&&r.out86.length?esc(r.out86.join(', ')):'–'}</td><td>${esc(r.rating??'–')}</td><td>${r.orderToFood==null?'–':esc(r.orderToFood)+' min'}</td><td>${fsOf(r.id,'AM')} / ${fsOf(r.id,'PM')}</td><td>${r.fault?esc(r.fault.item+' · '+(r.fault.reported||'–')):'–'}</td></tr>`).join(''):`<tr><td colspan="14" class="empty">No customer happiness checks saved yet.</td></tr>`;
+  const cnt={};rows.forEach(r=>Object.entries(r.answers||{}).forEach(([k,v])=>{if(v==='NO')cnt[k]=(cnt[k]||0)+1}));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('miss').innerHTML=top.length?top.map(([k,c])=>`<div class="miss"><span><b>${esc(k)}</b> ${esc(nameOf(k))}</span><b>${c}× fail</b></div>`).join(''):'<div class="empty">No fails yet.</div>';
+  const nd=[];rows.slice().reverse().forEach(r=>Object.entries(r.nos||{}).forEach(([k,v])=>nd.push([r,k,v])));
+  fsDocs.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(f=>Object.entries(f.nos||{}).forEach(([k,v])=>nd.push([{id:f.id,date:f.date+' '+(f.session==='PM'?'evening':'morning')},(byId(k)?.no||k)+' (food safety)',v])));
+  $('nos').innerHTML=nd.length?nd.map(([r,k,v])=>`<div class="nd"><b>${esc(r.date)} · ${esc(k)}</b> ${esc(v.reason||'(no reason)')}<div class="m">Action: ${esc(v.action||'–')}${v.note?' · '+esc(v.note):''}</div>${(v.photos||[]).length?`<button class="vp" data-cid="${esc(r.id)}" data-keys="${esc(JSON.stringify(v.photos))}">📷 View ${v.photos.length} photo(s)</button>`:''}</div>`).join(''):'<div class="empty">No fails yet.</div>';
+  const W=780,H=220,L=44,R=12,T=14,B=30;const xs=i=>L+(n<=1?(W-L-R)/2:i*(W-L-R)/(n-1));const ys=v=>T+(1-v)*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Customer happiness total by day">`;
+  for(const v of [0,0.5,1])s+=`<line x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${L-6}" y="${ys(v)+4}" font-size="11" text-anchor="end">${v*100}%</text>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${ys(.9)}" y2="${ys(.9)}" stroke="var(--green2)" stroke-dasharray="6 5" stroke-width="2"/>`;
+  const pts=rows.map((r,i)=>typeof r.total==='number'?[xs(i),ys(r.total),r]:null).filter(Boolean);
+  if(pts.length>1)s+=`<polyline fill="none" stroke="var(--green)" stroke-width="3" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>`;
+  pts.forEach(([x,y,r])=>{s+=`<circle cx="${x}" cy="${y}" r="5" fill="${r.total>=0.9?'var(--ok)':'var(--c)'}"/><text x="${x}" y="${H-10}" font-size="11" text-anchor="middle">${esc(String(r.date).slice(5))}</text>`});
+  if(!pts.length)s+=`<text x="${W/2}" y="${H/2}" font-size="14" text-anchor="middle">Scores appear here after the first saved check</text>`;
+  $('chart').innerHTML=s+'</svg>';}
+
+</script>
+
+<script>
+// ---------- language: English / Bahasa Melayu (display only; saved data stays English) ----------
+const BM={"Lights (no dirt or dust)":"Lampu (tiada kotoran atau habuk)","Fan":"Kipas","Sofa / seat":"Sofa / tempat duduk","Guest touch points clean and ready? Take a photo of each (entrance, dining table, cashier, decoration, lights, fan, sofa).":"Tempat sentuhan pelanggan bersih dan sedia? Ambil gambar setiap satu (pintu masuk, meja makan, kaunter bayaran, hiasan, lampu, kipas, sofa).","photo Lights (no dirt or dust)":"gambar Lampu (tiada kotoran atau habuk)","Decoration": "Hiasan", "Customer table": "Meja pelanggan", "Report to QA": "Lapor ke QA", "Not in range? Report to QA, then follow the action.": "Tidak dalam julat? Lapor ke QA, kemudian ikut tindakan.", "Guest touch points clean and ready? Take a photo of each (entrance, dining table, cashier, decoration).": "Tempat sentuhan pelanggan bersih dan sedia? Ambil gambar setiap satu (pintu masuk, meja makan, kaunter bayaran, hiasan).", "Clean As You Go: take a photo of the floor and the working table (Service: also 1 customer table), then OK or not.": "Clean As You Go: ambil gambar lantai dan meja kerja (Servis: juga 1 meja pelanggan), kemudian OK atau tidak.", "Green bin: lid closed, not overflowing, bin and floor around it clean, no bad smell or leaking?": "Tong hijau: penutup tertutup, tidak melimpah, tong dan lantai sekeliling bersih, tiada bau busuk atau bocor?", "Photo of the green bin and the bin area": "Gambar tong hijau dan kawasan tong", "📷 Photo of the green bin and the bin area": "📷 Gambar tong hijau dan kawasan tong", "📘 Food Safety Training Module": "📘 Modul Latihan Keselamatan Makanan", "BN/TRN-FS01 · v1.2 draft · 17 chapters, quizzes, ILUO. Opens the module.": "BN/TRN-FS01 · draf v1.2 · 17 bab, kuiz, ILUO. Buka modul.", "78 pages · tap to open": "78 muka surat · tekan untuk buka", "📑 Chapters and QA documents": "📑 Bab dan dokumen QA", "Jump to one chapter of the module, or open an original QA document.": "Terus ke satu bab modul, atau buka dokumen asal QA.", "17 chapters · 26 QA documents": "17 bab · 26 dokumen QA", "📘 Food Safety Training Module (v1.2 draft)": "📘 Modul Latihan Keselamatan Makanan (draf v1.2)", "📘 Open the whole module (78 pages)": "📘 Buka seluruh modul (78 muka surat)", "Original QA documents": "Dokumen asal QA", "Safe food, safe guests": "Makanan selamat, pelanggan selamat", "Our uniform": "Pakaian seragam kita", "Grooming": "Dandanan", "Hand hygiene": "Kebersihan tangan", "Gloves, glove changing and health": "Sarung tangan, tukar sarung tangan dan kesihatan", "Hygiene habits at work": "Tabiat kebersihan di tempat kerja", "Our food safety system": "Sistem keselamatan makanan kita", "Malaysian food law and MOH rules": "Undang-undang makanan Malaysia dan peraturan KKM", "HACCP in our kitchen": "HACCP di dapur kita", "GMP and GHP": "GMP dan GHP", "Records, audits and corrective action": "Rekod, audit dan tindakan pembetulan", "Receive, store and label": "Terima, simpan dan label", "Thaw, cook, cool and hold": "Cair, masak, sejuk dan simpan", "Colour code and cloths": "Kod warna dan kain", "Chemical handling": "Pengendalian bahan kimia", "Cleaning and sanitation": "Pembersihan dan sanitasi", "Allergens and halal": "Alergen dan halal", "ILUO skill levels and exams": "Tahap kemahiran ILUO dan peperiksaan","✅ Daily checks": "✅ Semakan harian", "📝 Forms": "📝 Borang", "📚 Quick guides for training": "📚 Panduan ringkas untuk latihan", "🧽 Cleaning schedule": "🧽 Jadual pembersihan", "Tick today's cleaning and plan who cleans what, daily and weekly.": "Tanda pembersihan hari ini dan rancang siapa bersihkan apa, harian dan mingguan.", "BN/GMP11/F02 · 21 daily + 11 weekly items": "BN/GMP11/F02 · 21 item harian + 11 item mingguan", "🐜 Before pest control treatment": "🐜 Sebelum rawatan kawalan perosak", "16 steps to prepare the outlet before spraying and misting.": "16 langkah menyediakan outlet sebelum semburan dan kabus.", "Pre-Treatment Checklist · QSCA · tick + PIC": "Senarai semak pra-rawatan · QSCA · tanda + PIC", "📄 Cleaning Schedule (print form)": "📄 Jadual Pembersihan (borang cetak)", "📄 Pre-Treatment Pest Control Checklist (print form)": "📄 Senarai Semak Pra-Rawatan Kawalan Perosak (borang cetak)", "📚 Food safety quick guides": "📚 Panduan ringkas keselamatan makanan", "Open a guide to train staff on the spot: handwashing, cleaning, chemicals, colour codes, temperatures, pests, uniform.": "Buka panduan untuk melatih staf di tempat: basuh tangan, pembersihan, bahan kimia, kod warna, suhu, perosak, pakaian seragam.", "26 guides · tap to open": "26 panduan · tekan untuk buka", "🧽 Cleaning": "🧽 Pembersihan", "← Start": "← Mula", "Tap a guide to open it. Use it to train staff on the spot.": "Tekan panduan untuk membukanya. Gunakan untuk melatih staf di tempat.", "🧼 Hygiene and people": "🧼 Kebersihan dan staf", "🧽 Cleaning and chemicals": "🧽 Pembersihan dan bahan kimia", "🌡️ Food handling and temperature": "🌡️ Pengendalian makanan dan suhu", "🐜 Pest control": "🐜 Kawalan perosak", "🎓 Training packs": "🎓 Pek latihan", "Month": "Bulan", "Day to tick": "Hari untuk ditanda", "Cleaning Schedule · BN/GMP11/F02. Write who cleans each item (plan), then tick when it is done.": "Jadual Pembersihan · BN/GMP11/F02. Tulis siapa bersihkan setiap item (rancang), kemudian tanda bila siap.", "📄 Print form": "📄 Borang cetak", "📅 Daily routine": "📅 Rutin harian", "📆 Weekly routine": "📆 Rutin mingguan", "🗓️ Whole month view (planning)": "🗓️ Paparan sebulan (perancangan)", "✍️ Manager verification": "✍️ Pengesahan pengurus", "Manager name": "Nama pengurus", "Save cleaning": "Simpan pembersihan", "Complete": "Lengkap", "Not complete": "Tidak lengkap", "Assigned staff": "Staf ditugaskan", "Not yet": "Belum", "✓ Done": "✓ Siap", "Item": "Item", "Pick a day in this month to tick.": "Pilih hari dalam bulan ini untuk ditanda.", "Pre-Treatment Pest Control Preparation Checklist (spraying and misting) · QSCA. Do all 16 before the pest control team starts.": "Senarai Semak Persediaan Pra-Rawatan Kawalan Perosak (semburan dan kabus) · QSCA. Buat semua 16 sebelum pasukan kawalan perosak mula.", "Treatment date": "Tarikh rawatan", "Verified by (PIC)": "Disahkan oleh (PIC)", "Save checklist": "Simpan senarai semak", "Please write the PIC name first.": "Sila tulis nama PIC dahulu.", "Turn down table & chair": "Terbalikkan meja & kerusi", "Open up all cabinet": "Buka semua kabinet", "Open up all drawer": "Buka semua laci", "Flip all pallet": "Terbalikkan semua palet", "Turn down decoration": "Turunkan hiasan", "Dismantle booth seat": "Buka tempat duduk booth", "Flip worktop table": "Terbalikkan meja kerja", "Flip induction cooker": "Terbalikkan dapur induksi", "Clean hanged poster": "Bersihkan poster tergantung", "Open dishwasher cover": "Buka penutup mesin basuh pinggan", "Open & empty up staff locker": "Buka & kosongkan loker staf", "Pull equipment / worktop table away from wall": "Tarik peralatan / meja kerja jauh dari dinding", "Clean gasket": "Bersihkan getah pintu", "Wrap all food item": "Balut semua makanan", "Open front cover water filter dispenser": "Buka penutup depan dispenser penapis air", "Empty & clean rubbish bin": "Kosongkan & bersihkan tong sampah", "Back door / corridor": "Pintu belakang / koridor", "View-only access: sharing as text instead.": "Akses lihat sahaja: dikongsi sebagai teks.","· then tap Send result":"· kemudian tekan Hantar keputusan","and share it in the WhatsApp group. The temperature in a photo is not read automatically here: type the number you see.": "dan kongsi dalam kumpulan WhatsApp. Suhu dalam gambar tidak dibaca secara automatik di sini: taip nombor yang anda lihat.", "Time 2 tables. Tap": "Ukur masa 2 meja. Tekan", "when the order is taken and again when the food reaches the table.": "bila pesanan diambil dan sekali lagi bila makanan sampai di meja.", "Handwash sinks, lockers: broken (tap, hot water)": "Sinki basuh tangan, loker: rosak (paip, air panas)", "Supplies: not from approved supplier (HQ Purchasing)": "Bekalan: bukan dari pembekal diluluskan (Pembelian HQ)", "session": "sesi", "delivery?": "penghantaran?", "then tap Send result": "kemudian tekan Hantar keputusan", "Outlet": "Outlet", "Signed in? Tap": "Log masuk? Tekan", "and it goes to the scorecard.": "dan ia masuk ke kad markah.","(must fill)": "(wajib isi)", "+ Add chiller or freezer here": "+ Tambah chiller atau freezer di sini", "+ Add product here": "+ Tambah produk di sini", "1 Bad": "1 Teruk", "2 Average": "2 Sederhana", "3 Very good": "3 Sangat baik", "1 · Which station?": "1 · Stesen mana?", "2 · Where exactly?": "2 · Di mana tepatnya?", "3 · Which pest?": "3 · Perosak apa?", "4 · What sign?": "4 · Tanda apa?", "5 · Why did it happen?": "5 · Kenapa ia berlaku?", "15 points · station by station · photos · about 20 min": "15 perkara · stesen demi stesen · gambar · lebih kurang 20 minit", "70 °C or above": "70 °C atau lebih", "86 menu": "Menu 86", "86 menu today (sold out)": "Menu 86 hari ini (habis)", "ASD team": "Pasukan ASD", "Action": "Tindakan", "Adjust the setting": "Laraskan tetapan", "Air fryer · Ayam Legend": "Air fryer · Ayam Legend", "Aircon, fans, exhaust: not working or service overdue": "Penghawa dingin, kipas, ekzos: rosak atau servis lewat", "All comply.": "Semua patuh.", "All done · ready to save": "Semua siap · sedia untuk simpan", "All done · tap Send result and share in WhatsApp": "Semua siap · tekan Hantar keputusan dan kongsi di WhatsApp", "All items stored 20 cm off floor, 15 cm from wall": "Semua barang disimpan 20 cm dari lantai, 15 cm dari dinding", "All items stored by FIFO / FEFO": "Semua barang disimpan ikut FIFO / FEFO", "All items stored by FIFO / FEFO (first in or first expiry, first out).": "Semua barang disimpan ikut FIFO / FEFO (masuk dulu atau luput dulu, keluar dulu).", "All staff fit to work, no illness symptoms.": "Semua staf sihat untuk bekerja, tiada tanda sakit.", "All staff fit to work, no visible illness symptoms": "Semua staf sihat untuk bekerja, tiada tanda sakit", "All visitors recorded before entering the food production area": "Semua pelawat direkod sebelum masuk kawasan penyediaan makanan", "All visitors recorded before entering the food production area.": "Semua pelawat direkod sebelum masuk kawasan penyediaan makanan.", "Ant": "Semut", "Any delivery this session? (usually morning)": "Ada penghantaran sesi ini? (biasanya pagi)", "Any pest sign in the outlet during your walk?": "Ada tanda perosak dalam outlet semasa anda berjalan?", "Approved chemicals available, labelled and used correctly": "Bahan kimia diluluskan ada, berlabel dan digunakan dengan betul", "Approved chemicals available, labelled and used correctly.": "Bahan kimia diluluskan ada, berlabel dan digunakan dengan betul.", "Apron": "Apron", "Ask 2 tables: how is the food, the service and the place?": "Tanya 2 meja: bagaimana makanan, servis dan tempat?", "Ask politely and rate each: 1 Bad · 2 Average · 3 Very good. Write what the guest said. Pass when no \"Bad\" (proposal).": "Tanya dengan sopan dan beri markah: 1 Teruk · 2 Sederhana · 3 Sangat baik. Tulis apa pelanggan kata. Lulus jika tiada \"Teruk\" (cadangan).", "At TRX, Wok and Side share one chiller, so they are one stop.": "Di TRX, Wok dan Side berkongsi satu chiller, jadi ia satu hentian.", "Available": "Ada", "Average today": "Purata hari ini", "Average time to finish": "Purata masa siap", "Average food safety · evening": "Purata keselamatan makanan · petang", "Average food safety · morning": "Purata keselamatan makanan · pagi", "Bad": "Teruk", "Blue": "Biru", "Buddy with a trained staff": "Pasangkan dengan staf terlatih", "Busy / peak hour": "Sibuk / waktu puncak", "CAYG: wipe spills, clean with M-1, wipe with a wet cloth, then spray S-4 on the surface and let it air dry. Do not spray S-4 on the cloth. Need 1 S-4 spray bottle at the floor and 1 in the kitchen. Cloth standard: Floor Green · Noodle Red · Pantry (beverage) Blue · Kitchen Red.": "CAYG: lap tumpahan, cuci dengan M-1, lap dengan kain basah, kemudian sembur S-4 pada permukaan dan biar kering sendiri. Jangan sembur S-4 pada kain. Perlu 1 botol sembur S-4 di lantai dan 1 di dapur. Warna kain: Lantai Hijau · Mi Merah · Pantri (minuman) Biru · Dapur Merah.", "CC (Chief Cook)": "CC (Ketua Tukang Masak)", "Cabinet / cabinet door": "Kabinet / pintu kabinet", "Call pest control": "Panggil kawalan perosak", "Cashier area": "Kawasan kaunter bayaran", "Cashier counter": "Kaunter bayaran", "Ceiling / roof gap": "Siling / celah bumbung", "Ceiling or roof gap": "Celah siling atau bumbung", "Change needed": "Perlu tukar", "Check food, discard if unsafe": "Periksa makanan, buang jika tidak selamat", "Check nearby food, discard if exposed": "Periksa makanan berdekatan, buang jika terdedah", "Check these while you are in the kitchen, before you leave.": "Periksa ini semasa anda di dapur, sebelum keluar.", "Checked by (outlet manager)": "Diperiksa oleh (pengurus outlet)", "Checker": "Pemeriksa", "Checking the bin…": "Memeriksa tong sampah…", "Chemicals available and connected": "Bahan kimia ada dan disambung", "Chilled item (below 10 °C)": "Barang sejuk (bawah 10 °C)", "Chiller or freezer": "Chiller atau freezer", "Chiller / freezer gasket": "Getah pintu chiller / freezer", "Chillers, freezers, racks: not cooling or seals broken": "Chiller, freezer, rak: tidak sejuk atau getah rosak", "Clean": "Bersih", "Clean As You Go tools: right-colour cloth at this station. Floor and Kitchen: also 1 S-4 spray bottle each.": "Alat Clean As You Go: kain warna betul di stesen ini. Lantai dan Dapur: juga 1 botol sembur S-4 setiap satu.", "Clean As You Go: take a photo of the floor and the working table, then OK or not.": "Clean As You Go: ambil gambar lantai dan meja kerja, kemudian OK atau tidak.", "Clean now": "Bersihkan sekarang", "Clean the area now": "Bersihkan kawasan sekarang", "Cleaning cloths used as required and sanitized": "Kain pembersih digunakan seperti ditetapkan dan disanitasi", "Cleaning tools clean, in good condition and well organised": "Alat pembersih bersih, elok dan tersusun", "Cleaning tools: clean and organised": "Alat pembersih: bersih dan tersusun", "Cleanliness": "Kebersihan", "Cloth colour in use": "Warna kain yang digunakan", "Coach on the spot": "Bimbing di tempat", "Coach staff": "Bimbing staf", "Coach staff on storage": "Bimbing staf tentang penyimpanan", "Cockroach": "Lipas", "Coffee machine": "Mesin kopi", "Cold holding: chiller and freezer temperature at this station": "Simpanan sejuk: suhu chiller dan freezer di stesen ini", "Condition": "Keadaan", "Cooking equipment, tools, containers: broken or not working": "Peralatan memasak, alat, bekas: rosak atau tidak berfungsi", "Copied. Paste it in the WhatsApp group.": "Disalin. Tampal dalam kumpulan WhatsApp.", "Copy this text:": "Salin teks ini:", "Could not read it. Please type the number.": "Tidak dapat baca. Sila taip nombor.", "Could not read the photo. Please type the number.": "Tidak dapat baca gambar. Sila taip nombor.", "Could not read this photo. Please try again.": "Tidak dapat baca gambar ini. Sila cuba lagi.", "Could not tell from the photo. Please choose.": "Tidak pasti dari gambar. Sila pilih.", "Cover and label the food": "Tutup dan labelkan makanan", "Cover or store food properly": "Tutup atau simpan makanan dengan betul", "Cover the bin now": "Tutup tong sampah sekarang", "Cross-contamination risk": "Risiko pencemaran silang", "Customer happiness": "Kegembiraan pelanggan", "😊 Customer happiness": "😊 Kegembiraan pelanggan", "Customer happiness check not saved": "Semakan kegembiraan pelanggan belum disimpan", "Customer happiness total by day": "Jumlah kegembiraan pelanggan ikut hari", "Customer happiness total by day (dashed line = 90%)": "Jumlah kegembiraan pelanggan ikut hari (garis putus = 90%)", "DC (District Coach)": "DC (Jurulatih Daerah)", "Daily Food Safety Checklist (BNGMP09), before opening and in the evening.": "Senarai Semak Keselamatan Makanan Harian (BNGMP09), sebelum buka dan waktu petang.", "Daily Food Safety Checklist · BNGMP09 · Rev 01. Walk station by station. ✓ = comply, ✗ = not comply.": "Senarai Semak Keselamatan Makanan Harian · BNGMP09 · Rev 01. Jalan stesen demi stesen. ✓ = patuh, ✗ = tidak patuh.", "Daily check · TRX": "Semakan harian · TRX", "Date": "Tarikh", "Dead pest": "Perosak mati", "Dead pest not removed": "Perosak mati tidak dibuang", "Deep fryer oil": "Minyak deep fryer", "Deep fryer · fried item": "Deep fryer · makanan goreng", "Deep fryer: oil condition (colour, smell, no heavy foam).": "Deep fryer: keadaan minyak (warna, bau, tiada buih banyak).", "Deep fryer: oil temperature. Take a photo, then OK or not.": "Deep fryer: suhu minyak. Ambil gambar, kemudian OK atau tidak.", "Delivered with no dirt, damage or expired item.": "Dihantar tanpa kotoran, rosak atau barang luput.", "Delivered without any dirt, damaged or expired item": "Dihantar tanpa kotoran, rosak atau barang luput", "Delivery time": "Masa penghantaran", "Delivery: pick 1 chilled and 1 frozen item, write the item, take a photo.": "Penghantaran: pilih 1 barang sejuk dan 1 barang beku, tulis nama barang, ambil gambar.", "Dessert": "Pencuci mulut", "Digital timer working and in good condition": "Pemasa digital berfungsi dan elok", "Digital timer: working": "Pemasa digital: berfungsi", "Dining table": "Meja makan", "Dining table and chair": "Meja dan kerusi makan", "Discard if contaminated": "Buang jika tercemar", "Discard the item": "Buang barang", "Dishwash": "Cuci pinggan", "Dishwasher / piping": "Mesin basuh pinggan / paip", "Dishwasher chemicals available and connected.": "Bahan kimia mesin basuh pinggan ada dan disambung.", "Dishwasher temperature: take a photo of each.": "Suhu mesin basuh pinggan: ambil gambar setiap satu.", "Dishwasher: machine fault": "Mesin basuh pinggan: rosak", "Dishwashing setup": "Susunan basuh pinggan", "Door base gap": "Celah bawah pintu", "Door base gap (no rubber strip)": "Celah bawah pintu (tiada jalur getah)", "Doors, walls, gaps: not sealed against pests": "Pintu, dinding, celah: tidak ditutup daripada perosak", "Drainage system clean and working": "Sistem longkang bersih dan berfungsi", "Drainage system clean and working.": "Sistem longkang bersih dan berfungsi.", "Drains, grease traps, sewage: blocked or flowing back": "Longkang, perangkap gris, kumbahan: tersumbat atau aliran balik", "Drinking water supply available and visually clean.": "Bekalan air minuman ada dan nampak bersih.", "Drinking-quality water supply available and visually clean": "Bekalan air minuman ada dan nampak bersih", "Drinks": "Minuman", "Droppings / fecal stain": "Najis / kesan najis", "Dry storage: all items 20 cm off the floor and 15 cm from the wall.": "Stor kering: semua barang 20 cm dari lantai dan 15 cm dari dinding.", "Egg case": "Kantung telur", "Empty bin, close the lid": "Kosongkan tong, tutup penutup", "Empty the bin": "Kosongkan tong sampah", "Entrance": "Pintu masuk", "Equipment fault ➜ ASD": "Kerosakan peralatan ➜ ASD", "Evening": "Petang", "Every customer happiness check": "Setiap semakan kegembiraan pelanggan", "Every fail: reason, action and photo": "Setiap gagal: sebab, tindakan dan gambar", "Fail": "Gagal", "Fault item": "Barang rosak", "Fill in as normal. At the end tap": "Isi seperti biasa. Di akhir tekan", "Fire extinguishers and blankets: service overdue": "Alat pemadam dan selimut api: servis lewat", "Fix now": "Baiki sekarang", "Fix now (change, tie hair, trim nails)": "Betulkan sekarang (tukar, ikat rambut, potong kuku)", "Floor": "Lantai", "Floor drain / pipe": "Longkang lantai / paip", "Floor drain or pipe without cover or cap": "Longkang lantai atau paip tanpa penutup", "Floor: S-4 spray bottle + cloth": "Lantai: botol sembur S-4 + kain", "Floors, walls, ceilings, pipes, serving window: damage or leaks": "Lantai, dinding, siling, paip, tingkap hidang: rosak atau bocor", "Fly / drain fly": "Lalat / lalat longkang", "Food": "Makanan", "Food contact and non-food contact surfaces cleaned and sanitized": "Permukaan sentuh makanan dan bukan sentuh makanan dibersih dan disanitasi", "Food debris or residue not cleaned": "Sisa makanan tidak dibersihkan", "Food left open or uncovered": "Makanan dibiar terbuka atau tidak bertutup", "Food on table": "Makanan sampai di meja", "Food safety": "Keselamatan makanan", "🛡️ Food safety": "🛡️ Keselamatan makanan", "Food safety · evening": "Keselamatan makanan · petang", "Food safety · morning": "Keselamatan makanan · pagi", "Food safety –": "Keselamatan makanan –", "Food safety:": "Keselamatan makanan:", "Food temperature: probe 1 cooked item from each.": "Suhu makanan: cucuk probe 1 makanan masak dari setiap satu.", "Freezer": "Freezer", "Frozen food thawed to standard": "Makanan beku dicairkan ikut standard", "Frozen food thawed to standard.": "Makanan beku dicairkan ikut standard.", "Frozen item (below 0 °C)": "Barang beku (bawah 0 °C)", "Gap, hole or crack not sealed": "Celah, lubang atau retak tidak ditutup", "Gas stove, fryer, metal backsplash": "Dapur gas, penggoreng, dinding logam", "Gas, fire safety and electrical systems: unsafe or faulty": "Sistem gas, keselamatan kebakaran dan elektrik: tidak selamat atau rosak", "Glove rules followed": "Peraturan sarung tangan dipatuhi", "Gloves": "Sarung tangan", "Gnaw marks / bitten food": "Kesan gigitan / makanan digigit", "Goggles": "Cermin mata keselamatan", "Good": "Bagus", "Good condition?": "Keadaan baik?", "Google rating (stars)": "Rating Google (bintang)", "Grease trap clean; used oil collection properly managed.": "Perangkap gris bersih; minyak terpakai diurus dengan betul.", "Green": "Hijau", "Guest touch points clean and ready? Take a photo of each.": "Tempat sentuhan pelanggan bersih dan sedia? Ambil gambar setiap satu.", "Hand soap": "Sabun tangan", "Hand soap, hand sanitizer, tissue paper available and stocked up": "Sabun tangan, sanitizer tangan, tisu ada dan cukup stok", "Handwash poster": "Poster basuh tangan", "Handwash sink": "Sinki basuh tangan", "Handwash sink at this station: take a photo, then check each item.": "Sinki basuh tangan di stesen ini: ambil gambar, kemudian semak setiap barang.", "Handwash station fully working and kept clean": "Stesen basuh tangan berfungsi dan bersih", "Handwashing and glove practices followed": "Amalan basuh tangan dan sarung tangan dipatuhi", "Handwashing station and glove management": "Stesen basuh tangan dan pengurusan sarung tangan", "Handwashing steps posted and followed": "Langkah basuh tangan ditampal dan diikuti", "Hoy Hoy trap": "Perangkap Hoy Hoy", "Ice machine: not working": "Mesin ais: tidak berfungsi", "In chiller": "Dalam chiller", "Inform Purchasing": "Maklumkan Pembelian", "Inform manager / DC": "Maklumkan pengurus / DC", "Ingredients and products within expiry date, covered and labelled properly": "Bahan dan produk belum luput, bertutup dan berlabel dengan betul", "Insect light trap": "Perangkap lampu serangga", "Is there a trap here?": "Ada perangkap di sini?", "Item name": "Nama barang", "Items stacked to the ceiling or store cluttered": "Barang disusun hingga siling atau stor bersepah", "Kitchen line (Wok + Side)": "Barisan dapur (Wok + Side)", "Kitchen line (Wok + Side, fryer)": "Barisan dapur (Wok + Side, penggoreng)", "Kitchen: S-4 spray bottle + cloth": "Dapur: botol sembur S-4 + kain", "Kitchen: while you are inside": "Dapur: semasa anda di dalam", "Kitchenware stacked properly": "Peralatan dapur disusun dengan betul", "LED strip light / light cover": "Lampu jalur LED / penutup lampu", "Labelling: take a photo of 1 product at this station. Covered, labelled, within expiry?": "Label: ambil gambar 1 produk di stesen ini. Bertutup, berlabel, belum luput?", "Lights: not working or covers missing": "Lampu: rosak atau penutup tiada", "Live pest": "Perosak hidup", "Lizard": "Cicak", "Loading…": "Memuatkan…", "Look for live or dead pests, droppings, egg cases, gnaw marks, smell. Check walls, plug points, drains, under sinks, cabinets, door gaps. Found one? Take a photo, then pick the station, the spot, the pest and the sign.": "Cari perosak hidup atau mati, najis, kantung telur, kesan gigitan, bau. Periksa dinding, soket plag, longkang, bawah sinki, kabinet, celah pintu. Jumpa? Ambil gambar, kemudian pilih stesen, tempat, perosak dan tanda.", "Magic word": "Kata ajaib", "Minutes": "Minit", "Morning": "Pagi", "Morning or evening · station by station · photos": "Pagi atau petang · stesen demi stesen · gambar", "Most failed points": "Perkara paling banyak gagal", "Moulted skin": "Kulit salinan", "Move chemical away now": "Alihkan bahan kimia sekarang", "Move food to another chiller": "Pindahkan makanan ke chiller lain", "Must-pass fail": "Gagal wajib lulus", "NO": "TIDAK", "NOT covered": "TIDAK bertutup", "Nest": "Sarang", "No": "Tidak", "No biological contamination seen": "Tiada pencemaran biologi dilihat", "No biological contamination seen.": "Tiada pencemaran biologi dilihat.", "No chemical contamination seen": "Tiada pencemaran kimia dilihat", "No chemical contamination seen.": "Tiada pencemaran kimia dilihat.", "No cross-contamination risk in storage, preparation and service.": "Tiada risiko pencemaran silang dalam simpanan, penyediaan dan servis.", "No cross-contamination risk seen in storage, preparation and service": "Tiada risiko pencemaran silang dalam simpanan, penyediaan dan servis", "No delivery": "Tiada penghantaran", "No fault today": "Tiada kerosakan hari ini", "No fly screen or pest proofing": "Tiada jaring lalat atau kalis perosak", "No pest sign · OK": "Tiada tanda perosak · OK", "No physical contamination seen": "Tiada pencemaran fizikal dilihat", "No physical contamination seen.": "Tiada pencemaran fizikal dilihat.", "No sign of pest activity or pest evidence in outlet": "Tiada tanda aktiviti atau bukti perosak dalam outlet", "No sign-in needed.": "Tidak perlu log masuk.", "Non-food handler / visitor": "Bukan pengendali makanan / pelawat", "Noodle": "Mi", "Noodle cloth": "Kain Mi", "Noodle station": "Stesen Mi", "Noodle station: soup temperature, probe all 3 soups (Pathumthani, Ayutthaya, Khao Soi).": "Stesen Mi: suhu sup, cucuk probe ketiga-tiga sup (Pathumthani, Ayutthaya, Khao Soi).", "Not OK": "Tidak OK", "Not available": "Tiada", "Not checked daily (pest logbook not updated)": "Tidak diperiksa setiap hari (buku log perosak tidak dikemas kini)", "Not clean": "Tidak bersih", "Not consistent": "Tidak konsisten", "Not good": "Tidak bagus", "Not reported yet": "Belum dilaporkan", "Not saved yet.": "Belum disimpan.", "Not signed in? At the end tap": "Tidak log masuk? Di akhir tekan", "Not trained yet": "Belum dilatih", "Note (optional)": "Nota (pilihan)", "Nothing saved for this outlet and date yet.": "Belum ada yang disimpan untuk outlet dan tarikh ini.", "Now": "Sekarang", "OK?": "OK?", "Observe": "Perhati", "Observe: cashier and hostess thank the guest and invite them to come back?": "Perhati: juruwang dan hostes ucap terima kasih dan jemput pelanggan datang lagi?", "Observe: every guest greeted and welcomed with eye contact and a real smile?": "Perhati: setiap pelanggan disambut dengan pandangan mata dan senyuman ikhlas?", "Observe: staff check back at the table after the food arrives?": "Perhati: staf kembali bertanya di meja selepas makanan sampai?", "Observe: staff explain the product and suggest a hero item or add-on?": "Perhati: staf terangkan produk dan cadangkan menu utama atau tambahan?", "Observe: staff repeat the order back to the guest to double-check it?": "Perhati: staf ulang pesanan kepada pelanggan untuk pastikan betul?", "Observe: staff set the table clean, with condiments and cutlery ready?": "Perhati: staf sediakan meja bersih, dengan perasa dan sudu garpu sedia?", "Observe: staff use gloves correctly (change after raw food, not touching money or phone)?": "Perhati: staf guna sarung tangan dengan betul (tukar selepas makanan mentah, tidak sentuh duit atau telefon)?", "Observe: staff wash hands properly (soap, rub 20 seconds, rinse, dry)?": "Perhati: staf basuh tangan dengan betul (sabun, gosok 20 saat, bilas, keringkan)?", "Observe: staff watch the tables and are aware of guests? Guests never need to wave; a call is answered at once.": "Perhati: staf perhati meja dan peka pada pelanggan? Pelanggan tidak perlu melambai; panggilan dijawab segera.", "Observe: the manager follows up with tables (walks the floor, talks to guests)?": "Perhati: pengurus menyantuni meja (berjalan di lantai, bercakap dengan pelanggan)?", "One item per line, or write: none": "Satu item satu baris, atau tulis: tiada", "Only approved raw materials available for use": "Hanya bahan mentah diluluskan ada untuk digunakan", "Only approved raw materials in use.": "Hanya bahan mentah diluluskan digunakan.", "Only approved raw materials received": "Hanya bahan mentah diluluskan diterima", "Only approved raw materials received.": "Hanya bahan mentah diluluskan diterima.", "Optional here · add if there is one": "Pilihan di sini · tambah jika ada", "Order more stock": "Pesan stok lagi", "Order taken": "Pesanan diambil", "Order ➜ food (avg)": "Pesanan ➜ makanan (purata)", "Order ➜ food · avg": "Pesanan ➜ makanan · purata", "Other": "Lain-lain", "Other reason": "Sebab lain", "Outlet": "Outlet", "Outlet manager": "Pengurus outlet", "POS, QR ordering, payment terminal: not working": "POS, pesanan QR, terminal bayaran: tidak berfungsi", "PPE (protective equipment): enough and used? Take a photo of each.": "PPE (peralatan pelindung): cukup dan digunakan? Ambil gambar setiap satu.", "Pantry": "Pantri", "Pantry (beverage) cloth": "Kain Pantri (minuman)", "Pantry (drinks)": "Pantri (minuman)", "Pass": "Lulus", "Personal hygiene and grooming": "Kebersihan diri dan dandanan", "Pest control contractor: visit missed": "Kontraktor kawalan perosak: lawatan terlepas", "Pest control layout available and updated": "Pelan kawalan perosak ada dan dikemas kini", "Pest control layout available and updated.": "Pelan kawalan perosak ada dan dikemas kini.", "Pest control management": "Pengurusan kawalan perosak", "Pest control service missed or not done right": "Servis kawalan perosak terlepas atau tidak betul", "Pest entry points sealed and in good condition": "Laluan masuk perosak ditutup dan elok", "Pest trap": "Perangkap perosak", "Pest trap at this station? If there is one, take a photo and check the condition.": "Ada perangkap perosak di stesen ini? Jika ada, ambil gambar dan periksa keadaan.", "Pest trap missing, moved or not working": "Perangkap perosak tiada, dialih atau tidak berfungsi", "Photo": "Gambar", "Photo not found": "Gambar tidak dijumpai", "Photo of 1 staff": "Gambar 1 staf", "Photo of the dish to confirm": "Gambar hidangan untuk sahkan", "Photo of the drink to confirm": "Gambar minuman untuk sahkan", "Photo of the dry storage": "Gambar stor kering", "Photo of the locker area": "Gambar kawasan loker", "Photo of the oil": "Gambar minyak", "Photo of the thawing item": "Gambar barang yang dicairkan", "Photo of the water": "Gambar air", "Photo reading not allowed. Please type the number.": "Bacaan gambar tidak dibenarkan. Sila taip nombor.", "Pick 1 staff: grooming and uniform acceptable.": "Pilih 1 staf: dandanan dan pakaian seragam memuaskan.", "Pick the soup. Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a photo of the display. Minimum 80 °C.": "Pilih sup. Guna termometer probe: cucuk probe lebih kurang 2 cm ke dalam makanan, tunggu sehingga nombor berhenti berubah, kemudian ambil gambar paparan. Minimum 80 °C.", "Place": "Tempat", "Please choose covered or not.": "Sila pilih bertutup atau tidak.", "Plug point / wiring": "Soket plag / pendawaian", "Product": "Produk", "Product timed": "Produk diukur masa", "Quality": "Kualiti", "Rat / mouse": "Tikus", "Re-check in 30 min": "Periksa semula dalam 30 minit", "Re-label / re-store": "Label semula / simpan semula", "Reading the temperature…": "Membaca suhu…", "Receiving raw materials": "Penerimaan bahan mentah", "Receiving, dry store, store chillers, back door, staff locker.": "Penerimaan, stor kering, chiller stor, pintu belakang, loker staf.", "Record in Pest Logbook and inform QA": "Rekod dalam Buku Log Perosak dan maklumkan QA", "Red": "Merah", "Refresher class": "Kelas ulang kaji", "Reject the item": "Tolak barang", "Remove": "Buang", "Remove dead pest and droppings": "Buang perosak mati dan najis", "Replace lid, report to ASD if broken": "Ganti penutup, lapor ASD jika rosak", "Report to ASD (equipment)": "Lapor ke ASD (peralatan)", "Report to manager / DC": "Lapor ke pengurus / DC", "Reported to": "Dilaporkan kepada", "Retrain": "Latih semula", "Return to supplier": "Pulangkan ke pembekal", "Review with team": "Semak dengan pasukan", "Right temperature?": "Suhu betul?", "Rinse water": "Air bilasan", "Rodent glue board": "Papan gam tikus", "Rubbish bin area": "Kawasan tong sampah", "Rubbish bin full, not emptied or no lid": "Tong sampah penuh, tidak dikosongkan atau tiada penutup", "S-4 spray bottle": "Botol sembur S-4", "SOP target (minutes)": "Sasaran SOP (minit)", "Sanitation and chemical management": "Sanitasi dan pengurusan bahan kimia", "Sanitizer": "Sanitizer", "Save": "Simpan", "Save check": "Simpan semakan", "Save food safety": "Simpan keselamatan makanan", "Nothing saved for this outlet and date yet.": "Keputusan disimpan hanya dipaparkan di sini jika log masuk ke Claude. Tanpa log masuk, keputusan dikongsi di WhatsApp.", "Saving…": "Menyimpan…", "Score = pass ÷ (pass + fail). N/A does not count. Customer happiness and food safety are scored separately. Same date and outlet saved again replaces that day's check.": "Markah = lulus ÷ (lulus + gagal). N/A tidak dikira. Kegembiraan pelanggan dan keselamatan makanan dimarkah berasingan. Simpan semula tarikh dan outlet yang sama akan menggantikan semakan hari itu.", "Seal gap, report to ASD": "Tutup celah, lapor ASD", "Semi-processed and ready-to-serve food stored to standard.": "Makanan separa siap dan sedia hidang disimpan ikut standard.", "Semi-processed and ready-to-serve products stored to standard": "Produk separa siap dan sedia hidang disimpan ikut standard", "Send result": "Hantar keputusan", "Send staff home if unwell": "Hantar staf pulang jika tidak sihat", "Separate now: raw below, cooked above": "Asingkan sekarang: mentah di bawah, masak di atas", "Service": "Servis", "Service (dining, entrance, cashier)": "Servis (ruang makan, pintu masuk, kaunter bayaran)", "Service counter": "Kaunter servis", "Service: dining, entrance, cashier": "Servis: ruang makan, pintu masuk, kaunter bayaran", "Service: dining, front, cashier": "Servis: ruang makan, depan, kaunter bayaran", "Set a chemical-only shelf": "Sediakan rak khas bahan kimia", "Shared.": "Dikongsi.", "Short of staff": "Kurang staf", "Short reason": "Sebab ringkas", "Side": "Side", "Signature noodle: photo of 1 bowl, then taste it. Good taste, same as always, right portion and toppings?": "Mi istimewa: gambar 1 mangkuk, kemudian rasa. Sedap, sama seperti biasa, sukatan dan topping betul?", "Sink clean": "Sinki bersih", "Skipped": "Dilangkau", "Skipped: no delivery this session.": "Dilangkau: tiada penghantaran sesi ini.", "Smell": "Bau", "Soap dispenser": "Dispenser sabun", "Soup station cabinet": "Kabinet stesen sup", "Staff don't know the standard": "Staf tidak tahu standard", "Staff grooming and uniform acceptable": "Dandanan dan pakaian seragam staf memuaskan", "Staff know but did not do it": "Staf tahu tetapi tidak buat", "Staff personal belongings kept in staff locker or area": "Barang peribadi staf disimpan di loker atau kawasan staf", "Staff personal belongings kept in the locker area.": "Barang peribadi staf disimpan di kawasan loker.", "Start as a guest. Observe the floor. Ask 2 tables.": "Mula sebagai pelanggan. Perhati lantai. Tanya 2 meja.", "Start time": "Masa mula", "Steamer · Sangkaya": "Pengukus · Sangkaya", "Steamer: food temperature of Sangkaya.": "Pengukus: suhu makanan Sangkaya.", "Step bin": "Tong sampah pedal", "Still to do (tap to go):": "Belum siap (tekan untuk pergi):", "Store and back area": "Stor dan kawasan belakang", "Store rack / boxes": "Rak stor / kotak", "Stored raw materials · ingredient handling · shelf life": "Simpanan bahan mentah · pengendalian bahan · jangka hayat", "Table 1": "Meja 1", "Table 1 · table no.": "Meja 1 · no. meja", "Table 2": "Meja 2", "Table 2 · table no.": "Meja 2 · no. meja", "Tables, chairs, counters, sinks: broken or wobbly": "Meja, kerusi, kaunter, sinki: rosak atau goyang", "Tap Add, pick chiller or freezer, take a photo of the thermometer. Chiller 0–4 °C · Freezer −18 to −22 °C.": "Tekan Tambah, pilih chiller atau freezer, ambil gambar termometer. Chiller 0–4 °C · Freezer −18 hingga −22 °C.", "Temperature °C": "Suhu °C", "Test days done": "Hari ujian selesai", "Thawed where?": "Dicairkan di mana?", "Thermometer available, working and calibrated": "Termometer ada, berfungsi dan ditentukur", "Thermometer: working and calibrated": "Termometer: berfungsi dan ditentukur", "Thermometers: missing or not accurate": "Termometer: tiada atau tidak tepat", "Time taken": "Masa diambil", "Time to finish customer happiness check": "Masa siap semakan kegembiraan pelanggan", "Tissue": "Tisu", "To do": "Belum siap", "To fill in": "Untuk diisi", "Today's magic word": "Kata ajaib hari ini", "Toilet / corridor": "Tandas / koridor", "Tools and devices": "Alat dan peranti", "Tools and devices: take a photo of each, OK or not.": "Alat dan peranti: ambil gambar setiap satu, OK atau tidak.", "Topping": "Topping", "Total": "Jumlah", "Trap type": "Jenis perangkap", "Two separate checks. Do one or both: each is complete on its own. QSC = Quality · Service · Cleanliness.": "Dua semakan berasingan. Buat satu atau kedua-duanya: setiap satu lengkap sendiri. QSC = Kualiti · Servis · Kebersihan.", "Type the number you see in the photo.": "Taip nombor yang anda lihat dalam gambar.", "Under running water": "Bawah air mengalir", "Under sink": "Bawah sinki", "Up to 5 chillers and 5 freezers in total. A shared chiller is recorded once, at the stop where it stands.": "Sehingga 5 chiller dan 5 freezer semuanya. Chiller yang dikongsi direkod sekali, di hentian tempat ia berada.", "Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a photo of the display. Minimum 70 °C.": "Guna termometer probe: cucuk probe lebih kurang 2 cm ke dalam makanan, tunggu sehingga nombor berhenti berubah, kemudian ambil gambar paparan. Minimum 70 °C.", "Visitor movement monitored and supervised": "Pergerakan pelawat dipantau dan diselia", "Visitor movement monitored and supervised.": "Pergerakan pelawat dipantau dan diselia.", "Visitors fit and free from illness": "Pelawat sihat dan bebas penyakit", "Visitors fit and free from illness.": "Pelawat sihat dan bebas penyakit.", "Visitors follow PPE and hygiene rules before entry": "Pelawat ikut peraturan PPE dan kebersihan sebelum masuk", "Visitors follow PPE and hygiene rules before entry.": "Pelawat ikut peraturan PPE dan kebersihan sebelum masuk.", "Walk the outlet as a customer: quality, service, cleanliness. Are our customers happy?": "Jalan di outlet sebagai pelanggan: kualiti, servis, kebersihan. Adakah pelanggan kita gembira?", "Wall / wooden wall": "Dinding / dinding kayu", "Wash temperature 60–65 °C and rinse temperature ≥ 80 °C": "Suhu basuhan 60–65 °C dan suhu bilasan ≥ 80 °C", "Wash water": "Air basuhan", "Waste bins clean, covered and managed properly": "Tong sampah bersih, bertutup dan diurus dengan betul", "Waste disposed safely: no sewage backflow or contamination risk": "Sisa dibuang dengan selamat: tiada aliran balik kumbahan atau risiko pencemaran", "Waste disposed safely: no sewage backflow or contamination risk.": "Sisa dibuang dengan selamat: tiada aliran balik kumbahan atau risiko pencemaran.", "Waste management": "Pengurusan sisa", "Watch 1 drink being made: right process and recipe; ice clean?": "Perhati 1 minuman dibuat: proses dan resipi betul; ais bersih?", "Watch 1 wok or side dish being made: right process; looks like the SOP photo?": "Perhati 1 hidangan wok atau side dibuat: proses betul; sama seperti gambar SOP?", "Watch 3 guests come in: was each one greeted and welcomed with eye contact and a smile? All 3 = YES · 1 or 2 = Not consistent · none = NO.": "Perhati 3 pelanggan masuk: adakah setiap seorang disambut dengan pandangan mata dan senyuman? Ketiga-tiga = YA · 1 atau 2 = Tidak konsisten · tiada = TIDAK.", "Watch 3 guests leave: was each one thanked and invited to come back? All 3 = YES · 1 or 2 = Not consistent · none = NO.": "Perhati 3 pelanggan keluar: adakah setiap seorang diucap terima kasih dan dijemput datang lagi? Ketiga-tiga = YA · 1 atau 2 = Tidak konsisten · tiada = TIDAK.", "Watch 3 orders: did staff repeat each order back to the guest? All 3 = YES · 1 or 2 = Not consistent · none = NO.": "Perhati 3 pesanan: adakah staf ulang setiap pesanan kepada pelanggan? Ketiga-tiga = YA · 1 atau 2 = Tidak konsisten · tiada = TIDAK.", "Watch 3 tables after the food arrives: did staff check back at each? All 3 = YES · 1 or 2 = Not consistent · none = NO.": "Perhati 3 meja selepas makanan sampai: adakah staf kembali bertanya di setiap meja? Ketiga-tiga = YA · 1 atau 2 = Tidak konsisten · tiada = TIDAK.", "Watch 3 tables order: did staff explain and suggest a hero item or add-on at each? All 3 = YES · 1 or 2 = Not consistent · none = NO.": "Perhati 3 meja membuat pesanan: adakah staf terangkan dan cadangkan menu utama atau tambahan di setiap meja? Ketiga-tiga = YA · 1 atau 2 = Tidak konsisten · tiada = TIDAK.", "Watch 3 tables: did the manager talk to or check on each? All 3 = YES · 1 or 2 = Not consistent · none = NO.": "Perhati 3 meja: adakah pengurus bercakap atau bertanya khabar di setiap meja? Ketiga-tiga = YA · 1 atau 2 = Tidak konsisten · tiada = TIDAK.", "Watch 3 tables: none of them had to wave, and every call was answered at once? All 3 = YES · 1 or 2 = Not consistent · none = NO.": "Perhati 3 meja: tiada yang perlu melambai, dan setiap panggilan dijawab segera? Ketiga-tiga = YA · 1 atau 2 = Tidak konsisten · tiada = TIDAK.", "Water filter dispenser clean and in good condition": "Dispenser penapis air bersih dan elok", "Water filter unit clean and in good condition": "Unit penapis air bersih dan elok", "Water filters: service overdue": "Penapis air: servis lewat", "Water or food spill left (wet area)": "Tumpahan air atau makanan dibiar (kawasan basah)", "Water supply": "Bekalan air", "Water tank clean, changed at least twice a day": "Tangki air bersih, ditukar sekurang-kurangnya dua kali sehari", "Water tank clean, changed at least twice a day.": "Tangki air bersih, ditukar sekurang-kurangnya dua kali sehari.", "Weighing scale working and in good condition": "Penimbang berfungsi dan elok", "Weighing scale: working": "Penimbang: berfungsi", "What did the guest say?": "Apa pelanggan kata?", "What do you want to check today?": "Apa yang anda mahu semak hari ini?", "What is wrong": "Apa yang rosak", "Which session are you checking?": "Sesi mana yang anda semak?", "Which spot?": "Tempat mana?", "White": "Putih", "Whole outlet": "Seluruh outlet", "Whole outlet: records and people": "Seluruh outlet: rekod dan orang", "Why did it happen?": "Kenapa ia berlaku?", "Why?": "Kenapa?", "Wok": "Wok", "Wok · Krapow": "Wok · Krapow", "Working table": "Meja kerja", "YES": "YA", "YES, it happened": "YA, ia berlaku", "Yellow": "Kuning", "Yes": "Ya", "Yes, delivery came": "Ya, ada penghantaran", "Yes, pest sign found": "Ya, ada tanda perosak", "Yes, there is a trap": "Ya, ada perangkap", "Yesterday's issues checked and shared at today's briefing?": "Isu semalam disemak dan dikongsi dalam taklimat hari ini?", "Your name": "Nama anda", "e.g. Smile first": "cth. Senyum dulu", "e.g. aircon not cold": "cth. aircond tidak sejuk", "not in the score": "tidak dikira dalam markah", "standard to confirm with QA": "standard untuk disahkan dengan QA", "– pick –": "– pilih –", "⏱️ Speed: how fast is food served?": "⏱️ Kepantasan: berapa cepat makanan dihidang?", "☀️ Morning · 10 am–12 pm": "☀️ Pagi · 10 pagi–12 tengah hari", "🌙 Evening · 6–8 pm": "🌙 Petang · 6–8 malam", "✓ Comply": "✓ Patuh", "✗ Not comply": "✗ Tidak patuh", "🏠 Start": "🏠 Mula", "📅 Today's score": "📅 Markah hari ini", "📈 Guest data today": "📈 Data pelanggan hari ini", "📊 All days · owner": "📊 Semua hari · pemilik", "📖 How to fill in (read first)": "📖 Cara mengisi (baca dulu)", "📣 Today's briefing": "📣 Taklimat hari ini", "🔧 Equipment fault today?": "🔧 Ada kerosakan peralatan hari ini?", "📷 Photo (optional)": "📷 Gambar (pilihan)", "📷 Take photo": "📷 Ambil gambar", "📷 Take photo (must)": "📷 Ambil gambar (wajib)", "📷 Photo of the issue (must)": "📷 Gambar masalah (wajib)", "📷 Take 1 photo of the staff": "📷 Ambil 1 gambar staf", "📷 Photo of the sink area": "📷 Gambar kawasan sinki", "📷 Photo of the cloth (and S-4 spray bottle)": "📷 Gambar kain (dan botol sembur S-4)", "📷 Photo:": "📷 Gambar:", "Retake": "Ambil semula", "Add": "Tambah", "N/A": "N/A", "photo": "gambar", "temp": "suhu", "answer": "jawapan", "why": "kenapa", "action": "tindakan", "station": "stesen", "spot": "tempat", "which spot": "tempat mana", "pest": "perosak", "sign": "tanda", "why: type it": "kenapa: taip", "soup": "sup", "trap here?": "perangkap di sini?", "add 1 here": "tambah 1 di sini", "add at least 1": "tambah sekurang-kurangnya 1", "chiller or freezer": "chiller atau freezer", "thawed where?": "dicairkan di mana?", "cloth colour in use": "warna kain yang digunakan", "s-4 spray bottle": "botol sembur S-4", "sink clean": "sinki bersih", "step bin": "tong sampah pedal", "hand soap": "sabun tangan", "handwash poster": "poster basuh tangan", "sanitizer": "sanitizer", "tissue": "tisu", "item name": "nama barang", "product": "produk", "trap type": "jenis perangkap", "colour in use": "warna digunakan", "To do:": "Belum siap:", "standard:": "standard:", "Below": "Bawah", "Out of range": "Di luar julat", "Not OK ": "Tidak OK "};
+let LANG='en';try{LANG=localStorage.getItem('dc-lang')||'en'}catch(e){}
+const TD={food:'makanan',service:'servis',place:'tempat'};
+function trp(t){if(BM[t]!=null)return BM[t];let m;
+ if(t.endsWith('…'))return trp(t.slice(0,-1))+'…';
+ if(t.startsWith('To do: '))return 'Belum siap: '+t.slice(7).split(', ').map(trp).join(', ');
+ if(t.includes(' · '))return t.split(' · ').map(trp).join(' · ');
+ if(m=t.match(/^(photo|temp|OK\?|soup|why|action|trap here\?) (.+)$/))return trp(m[1])+' '+trp(m[2]);
+ if(m=t.match(/^Day (\d+): (\d+) of (\d+) done$/))return 'Hari '+m[1]+': '+m[2]+' daripada '+m[3]+' siap';
+ if(m=t.match(/^Week (\d+): (\d+) of (\d+) done$/))return 'Minggu '+m[1]+': '+m[2]+' daripada '+m[3]+' siap';
+ if(m=t.match(/^(\d+) · (.+) · p\.(\d+)$/))return m[1]+' · '+trp(m[2])+' · m/s '+m[3];
+ if(m=t.match(/^(\d+) of (\d+) done$/))return m[1]+' daripada '+m[2]+' siap';
+ if(m=t.match(/^(\d+)\) (.+)$/))return m[1]+') '+trp(m[2]);
+ if(m=t.match(/^★ fail (.+)$/))return '★ gagal '+m[1];
+ if(m=t.match(/^Food safety (.+)$/))return 'Keselamatan makanan '+m[1];
+ if(m=t.match(/^Temps out (.+)$/))return 'Suhu luar julat '+m[1];
+ if(m=t.match(/^Total (.+)$/))return 'Jumlah '+m[1];
+ if(m=t.match(/^avg (.+)$/))return 'purata '+m[1];
+ if(m=t.match(/^table (\d) (food|service|place)$/))return 'meja '+m[1]+' '+TD[m[2]];
+ if(m=t.match(/^Probe (\d)$/))return 'Probe '+m[1];
+ if(m=t.match(/^Below (.+)$/))return 'Bawah '+m[1];
+ if(m=t.match(/^Out of range \((.+)\)$/))return 'Di luar julat ('+m[1]+')';
+ if(m=t.match(/^standard: (.+)$/))return 'standard: '+trp(m[1]);
+ if((m=t.match(/^(\S+) (.+)$/u))&&/\p{Extended_Pictographic}/u.test(m[1])){const r=trp(m[2]);if(r!==m[2])return m[1]+' '+r;}
+ return t;}
+function tr(x){const t=x.trim();if(!t)return x;const r=trp(t);return r===t?x:x.replace(t,r);}
+const orig=new WeakMap(),last=new WeakMap();
+function applyLang(){const ms=LANG==='ms';document.querySelectorAll('option:not([value])').forEach(o=>o.setAttribute('value',o.textContent));const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const pe=n.parentElement;if(!pe||pe.closest('script,style,[data-noi18n],textarea,[data-bm]'))continue;
+  if(n.nodeValue!==last.get(n))orig.set(n,n.nodeValue);const en=orig.get(n);const v=ms?tr(en):en;if(n.nodeValue!==v)n.nodeValue=v;last.set(n,n.nodeValue);}
+ document.querySelectorAll('[placeholder]').forEach(e=>{if(!e.dataset.phen)e.dataset.phen=e.placeholder;const v=ms?tr(e.dataset.phen):e.dataset.phen;if(e.placeholder!==v)e.placeholder=v;});
+ document.querySelectorAll('[data-bm]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.innerHTML;const v=ms?e.dataset.bm:e.dataset.en;if(e.innerHTML!==v)e.innerHTML=v;});
+ document.documentElement.lang=ms?'ms':'en';
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
+ const t=document.getElementById('langt');if(t)t.textContent=ms?'EN':'BM';}
+function setLang(l){LANG=l;try{localStorage.setItem('dc-lang',l)}catch(e){}applyLang();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){setLang(b.dataset.lang);return;}if(e.target.closest('#langt'))setLang(LANG==='ms'?'en':'ms');});
+let langQ=0;new MutationObserver(()=>{if(langQ)return;langQ=requestAnimationFrame(()=>{langQ=0;applyLang();});}).observe(document.body,{childList:true,subtree:true,characterData:true});
+applyLang();
+</script>
+</body></html>

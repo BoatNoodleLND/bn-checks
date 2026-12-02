@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boat Noodle Check Reports</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script><script src="js/store.js"></script><script src="js/aroi-items.js"></script>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font:700 26px var(--head);color:var(--green);font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--soft)}
+.hb{display:grid;grid-template-columns:minmax(90px,170px) 1fr 52px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.hb .t{height:14px;background:var(--tint);border-radius:7px;overflow:hidden}.hb .t i{display:block;height:100%;border-radius:7px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+</head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>📊 Reports</h1><p class="sub">AROI Walk target: 80% Good, 90% Excellent. Pick an outlet and a month.</p></header>
+<div class="box grid2"><label>Outlet<select id="o"><option value="">All outlets</option></select></label><label>Month<input id="m" type="month"></label></div>
+<div class="kpis" id="kpis"></div>
+<section class="box"><div class="row"><h2>🚶 AROI Walk</h2><button class="btn ghost" data-csv="walk">Download CSV</button></div><div id="walk" class="scroll"></div><div id="walksec"></div><div id="walklow"></div></section>
+<section class="box"><div class="row"><h2>😊 Daily customer happiness</h2><button class="btn ghost" data-csv="guest">Download CSV</button></div><div id="guest" class="scroll"></div></section>
+<section class="box"><div class="row"><h2>🛡️ Daily food safety</h2><button class="btn ghost" data-csv="fs">Download CSV</button></div><div id="fs" class="scroll"></div><div id="fsissues"></div></section>
+<p class="note">Data refreshes every minute. New results from other people appear after OneDrive syncs.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);const S=window.BN_STORE;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=x=>x==null||isNaN(x)?'–':Math.round(x*100)+'%';const cls=x=>x==null?'':x>=.9?'g':x>=.8?'y':'r';
+const avg=a=>{a=a.filter(x=>typeof x==='number');return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const SEC=(window.AROI||{}).sections||[];const IT=(window.AROI||{}).items||[];
+let D={aroiwalk:[],checks:[],foodsafety:[]};const CSV={};
+$('m').value=new Date().toISOString().slice(0,7);
+['aroiwalk','checks','foodsafety'].forEach(c=>S.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>({id:d.id,...d.data()}));fillOutlets();draw();}));
+function fillOutlets(){const set=new Set([...(BN_CONFIG.OUTLETS||[]),...Object.values(D).flat().map(x=>x.outlet).filter(Boolean)]);const cur=$('o').value;
+  $('o').innerHTML='<option value="">All outlets</option>'+[...set].sort().map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('');}
+['o','m'].forEach(k=>$(k).addEventListener('change',draw));
+const pick=a=>a.filter(x=>(!$('o').value||x.outlet===$('o').value)&&(!$('m').value||String(x.date||'').startsWith($('m').value)));
+function table(id,head,rows){CSV[id]=[head,...rows.map(r=>r.map(c=>typeof c==='object'&&c?c.v:c))];
+  $(id).innerHTML=rows.length?`<table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>typeof c==='object'&&c?`<td class="${c.c||''}">${esc(c.t)}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="note">No results for this outlet and month yet.</p>';}
+const P=x=>({t:pc(x),v:x==null?'':Math.round(x*100),c:cls(x)});
+function bars(list){return list.map(([l,v])=>`<div class="hb"><span>${esc(l)}</span><span class="t"><i style="width:${Math.round((v||0)*100)}%;background:${v>=.9?'var(--ok)':v>=.8?'var(--gold)':'var(--bad)'}"></i></span><b class="${cls(v)}">${pc(v)}</b></div>`).join('');}
+function draw(){
+  const W=pick(D.aroiwalk).sort((a,b)=>String(b.date).localeCompare(a.date)),G=pick(D.checks),F=pick(D.foodsafety);
+  $('kpis').innerHTML=[[pc(avg(W.map(x=>x.total))),'AROI Walk score (average)'],[W.reduce((s,x)=>s+(x.critCount||0),0),'★ critical scored 1'],[pc(avg(G.map(x=>x.total))),'Customer happiness (average)'],[G.length,'Customer happiness checks'],[pc(avg(F.map(x=>x.pct))),'Food safety (average)'],[F.length,'Food safety checks']]
+    .map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  table('walk',['Date','Outlet','DC','Score','Q','S','E','★ to fix','Checks scored'],W.map(x=>[x.date,x.outlet,x.dc,P(x.total),P(x.Q),P(x.S),P(x.E),x.critCount||0,x.answered]));
+  $('walksec').innerHTML=W.length?'<h3 style="margin:14px 0 6px">Score by section (average)</h3>'+bars(SEC.map(s=>[s.code+' · '+s.name,avg(W.map(x=>(x.sections||{})[s.code]))])):'';
+  const low={};W.forEach(w=>Object.entries(w.answers||{}).forEach(([no,a])=>{if(a.s==='1'||a.s==='2'){(low[no]=low[no]||{n:0,ones:0}).n++;if(a.s==='1')low[no].ones++;}}));
+  const lw=Object.entries(low).sort((a,b)=>b[1].ones-a[1].ones||b[1].n-a[1].n).slice(0,10);
+  $('walklow').innerHTML=lw.length?'<h3 style="margin:14px 0 6px">Top checks to fix (scored 1 or 2)</h3><div class="scroll"><table><tr><th>Check</th><th>Times 1</th><th>Times 2</th></tr>'+lw.map(([no,v])=>{const i=IT.find(x=>x.no===no)||{};return `<tr><td><b>${esc(no)}</b> ${esc(i.cp||'')}</td><td class="r">${v.ones}</td><td class="y">${v.n-v.ones}</td></tr>`}).join('')+'</table></div>':'';
+  const byO=(arr,f)=>{const m={};arr.forEach(x=>{(m[x.outlet||'?']=m[x.outlet||'?']||[]).push(x)});return Object.entries(m).sort().map(([o,a])=>f(o,a));};
+  table('guest',['Outlet','Days checked','Average','Lowest','Latest date'],byO(G,(o,a)=>{const t=a.map(x=>x.total).filter(x=>typeof x==='number');return [o,new Set(a.map(x=>x.date)).size,P(avg(t)),P(t.length?Math.min(...t):null),a.map(x=>x.date).sort().pop()]}));
+  table('fs',['Outlet','Checks (AM + PM)','Average','Issues','Temps out','Latest date'],byO(F,(o,a)=>[o,a.length,P(avg(a.map(x=>x.pct))),a.reduce((s,x)=>s+((x.issues||[]).length),0),a.reduce((s,x)=>s+((x.out||[]).length),0),a.map(x=>x.date).sort().pop()]));
+  const iss={};F.forEach(f=>[...(f.issues||[]),...(f.out||[]).map(x=>'Temp: '+x)].forEach(t=>{const k=String(typeof t==='object'?JSON.stringify(t):t).slice(0,120);iss[k]=(iss[k]||0)+1}));
+  const it=Object.entries(iss).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $('fsissues').innerHTML=it.length?'<h3 style="margin:14px 0 6px">Most common food safety issues</h3><div class="scroll"><table><tr><th>Issue</th><th>Times</th></tr>'+it.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')+'</table></div>':'';
+}
+let DL=null;if(document.documentElement.classList.contains('bn-online'))window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-csv]');if(!b)return;const rows=CSV[b.dataset.csv]||[];
+  const txt=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const name=`boat-noodle-${b.dataset.csv}-${$('o').value||'all'}-${$('m').value||'all'}.csv`.replace(/[^\w.-]+/g,'-');
+  if(DL){try{await DL.save({filename:name,data:new Blob(['﻿'+txt],{type:'text/csv'})});}catch(err){}return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv'}));a.download=name;a.click();});
+draw();
+</script>
+</body></html>
