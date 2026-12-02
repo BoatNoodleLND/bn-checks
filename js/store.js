@@ -6,55 +6,7 @@
 // OneDrive then syncs the files to everyone. No server, no login.
 // Before the folder is connected, results are kept in this browser and written to the folder later.
 (function () {
-  // ---- Online: opened from the Claude artifact link. Save to the artifact's shared online store. ----
-  const REAL = window.claude && typeof window.claude.use === "function" ? window.claude : null;
-  if (REAL) {
-    document.documentElement.classList.add("bn-online");
-    const dbP = REAL.use("db").catch(() => null);
-    const sid = id => String(id).replace(/[^A-Za-z0-9_.~:@+-]/g, "-").replace(/^\.+$/, "_");
-    const snapOf = s => { const docs = s.docs.map(d => ({ id: d.id, data: () => d.data() })); return { docs, size: docs.length, empty: !docs.length }; };
-    const NOSIGN = "Please sign in to Claude to save (or ask Wan for edit access).";
-    let ok = null;
-    const S = {
-      get connected() { return ok !== false; }, online: true, get state() { return ok === false ? "signed-out" : "online"; },
-      pending() { return 0; }, connect() { }, async flush() { return 0; }, onChange() { return () => { }; },
-      collection(col) {
-        const c = {
-          orderBy() { return c; }, where() { return c; }, limit() { return c; },
-          doc(id) {
-            return {
-              async set(data) { const db = await dbP; if (!db) throw new Error(NOSIGN); await db.collection(col).doc(sid(id)).set(JSON.parse(JSON.stringify(data))); },
-              async update(data) { const old = (await this.get()).data() || {}; return this.set(Object.assign({}, old, data)); },
-              async get() { const db = await dbP; if (!db) return { id, exists: false, data: () => undefined }; const s = await db.collection(col).doc(sid(id)).get(); return { id: s.id, exists: s.exists, data: () => s.data() }; }
-            };
-          },
-          async get() { const db = await dbP; if (!db) return { docs: [], size: 0, empty: true }; return snapOf(await db.collection(col).get()); },
-          onSnapshot(cb, err) {
-            let stop = false, un = null;
-            dbP.then(db => { if (stop) return; if (!db) { cb({ docs: [], size: 0, empty: true }); return; } un = db.collection(col).onSnapshot(s => cb(snapOf(s)), e => err && err(e)); });
-            return () => { stop = true; if (un) un(); };
-          }
-        };
-        return c;
-      }
-    };
-    function chips() {
-      document.querySelectorAll(".bn-chip").forEach(el => {
-        el.innerHTML = ""; const b = document.createElement("span"); b.className = "bn-chip-btn " + (ok ? "ready" : ok === false ? "needs-click" : "");
-        b.textContent = ok ? "🟢 Online: results go to the shared record" : ok === false ? "🟡 Sign in to Claude to save results" : "Connecting…";
-        el.appendChild(b);
-      });
-    }
-    const css = document.createElement("style");
-    css.textContent = ".bn-chip{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bn-chip-btn{font:600 13px Inter,Arial,sans-serif;border-radius:999px;padding:7px 12px;border:1.5px solid #D9E6DD;background:#fff;color:#1F2A24;min-height:36px;display:inline-flex;align-items:center}.bn-chip-btn.ready{background:#D8F0DF;border-color:#1E7A4F}.bn-chip-btn.needs-click{background:#FFF6DE;border-color:#F5B82E}"
-      + "html.bn-online a[href*='.pdf'],html.bn-online #go-lib,html.bn-online .tile-manual{display:none!important}";
-    document.head.appendChild(css);
-    document.addEventListener("DOMContentLoaded", chips);
-    dbP.then(db => { ok = !!db; chips(); });
-    window.BN_STORE = S;
-    return;
-  }
-  const API =((window.BN_CONFIG || {}).API_URL || "").trim(); // phones: web service link (see README)
+  const API = ((window.BN_CONFIG || {}).API_URL || "").trim(); // phones: web service link (see README)
   async function post(body) { const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || "save failed"); return j; }
   async function getJSON(p) { const r = await fetch(API + "?" + new URLSearchParams(p).toString()); const j = await r.json(); if (!j.ok) throw new Error(j.error || "load failed"); return j; }
   const QKEY = "bn-queue", LKEY = "bn-local";
@@ -194,7 +146,7 @@
       const b = document.createElement("button"); b.type = "button"; b.className = "bn-chip-btn " + state; b.textContent = txt;
       if (state === "none" || state === "needs-click") { b.onclick = connect; }
       el.appendChild(b);
-      if (state === "none" && supported) { const t = document.createElement("button"); t.type = "button"; t.className = "bn-chip-btn go"; t.textContent = API ? "PC: connect OneDrive folder" : "Connect shared folder"; t.onclick = connect; el.appendChild(t); }
+      if (state === "none" && supported && !API) { const t = document.createElement("button"); t.type = "button"; t.className = "bn-chip-btn go"; t.textContent = API ? "PC: connect OneDrive folder" : "Connect shared folder"; t.onclick = connect; el.appendChild(t); }
       const m = document.createElement("span"); m.className = "bn-chip-msg"; el.appendChild(m);
     });
   }
