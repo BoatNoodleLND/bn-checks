@@ -33,7 +33,9 @@ iframe{border:0;width:100%;flex:1;background:#fff}
 aside.ask{border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;background:#fff}
 .askh{padding:16px 16px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .askh h2{font:700 17px var(--head);color:var(--green);margin:0}.askh .cat{font-size:12px;background:var(--tint);color:var(--green);padding:3px 10px;border-radius:999px;font-weight:600}
-.askh .x{display:none;border:0;background:none;font-size:22px;cursor:pointer}
+.askh .x{display:none;border:0;background:none;font-size:22px;cursor:pointer;min-width:44px;min-height:44px}
+.askh h2 small{display:block;font:500 11px var(--body);color:var(--soft)}
+.askh .back{display:none;border:1.5px solid var(--line);background:#fff;color:var(--green);font:600 14px var(--body);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
 .msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .me{align-self:flex-end;background:var(--green);color:#fff;padding:9px 13px;border-radius:16px 16px 4px 16px;max-width:85%}
 .bot{align-self:stretch;display:flex;flex-direction:column;gap:8px}
@@ -61,7 +63,7 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
  .topbar{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:0;background:var(--side);color:#fff}
  .topbar button{border:0;background:none;color:#fff;font-size:24px;min-width:44px;min-height:44px;cursor:pointer}.topbar img{height:34px}
  .topbar .t{font:600 15px var(--head);color:#fff}
- aside.ask{position:fixed;inset:0;z-index:30;display:none}body.asking aside.ask{display:flex}.askh .x{display:block}
+ aside.ask{position:fixed;inset:0;z-index:30;display:none}body.asking aside.ask{display:flex;flex-direction:column;height:100vh;height:100dvh}.askh .x{display:block}.askh .back{display:block}.askh{position:sticky;top:0;z-index:2;background:#fff;padding-top:max(12px,env(safe-area-inset-top))}aside.ask .msgs{flex:1;min-height:0;overflow-y:auto}
  .fab{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;border:0;background:var(--green);color:#fff;border-radius:999px;padding:12px 18px;font:600 15px var(--body);box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer}
  .home{padding:20px 16px 90px}
 }
@@ -97,11 +99,11 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
 <iframe id="frame" title="Check" hidden></iframe>
 </main>
 <aside class="ask" id="ask">
-<div class="askh"><h2>💬 Ask Boat Noodle</h2><span class="cat" id="cat">All topics</span><button class="x" id="closeAsk" aria-label="Close">✕</button></div>
+<div class="askh"><button class="back" id="backAsk" type="button">← Back</button><h2>💬 Tham Noi <small>ถามหน่อย · ask me</small></h2><span class="cat" id="cat">All topics</span><button class="x" id="closeAsk" aria-label="Close">✕</button></div>
 <div class="msgs" id="msgs" aria-live="polite"></div>
 <form class="box" id="box"><input id="q" placeholder="Ask anything, e.g. chiller temperature" autocomplete="off" aria-label="Your question"><button aria-label="Ask">➤</button></form>
 </aside>
-<button class="fab" id="fab">💬 Ask</button>
+<button class="fab" id="fab">💬 Tham Noi</button>
 <script>
 const BUILD='20261202g';
 const PAGES={home:{t:'Home'},daily:{t:'Daily Check',src:'daily-check.html',cat:'daily'},aroi:{t:'AROI Walk',src:'aroi-walk.html',cat:'aroi'},manual:{t:'Food Safety Manual',src:'manual.html',cat:'food'},reports:{t:'Reports',src:'report.html',cat:'reports'},sopP:{t:'Product Quick Guide',src:'sop.html#product',cat:'sop'},sopF:{t:'Floor Service SOP',src:'sop.html#floor',cat:'sop'}};
@@ -118,7 +120,10 @@ function go(p){if(!PAGES[p])p='home';cur=p;const P=PAGES[p];
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);});
 $('frame').addEventListener('load',()=>{try{const d=$('frame').contentDocument;const s=d.createElement('style');s.textContent='a.home,a[href="index.html"]{display:none!important}';d.head.appendChild(s);}catch(e){}});
 $('burger').onclick=()=>document.body.classList.toggle('menu');
-$('fab').onclick=()=>{document.body.classList.add('asking');$('q').focus();};$('closeAsk').onclick=()=>document.body.classList.remove('asking');
+function openAsk(){if(!document.body.classList.contains('asking')){document.body.classList.add('asking');try{history.pushState({ask:1},'',location.href)}catch(e){}}}
+function closeAsk(){if(!document.body.classList.contains('asking'))return;try{$('q').blur()}catch(e){}document.body.classList.remove('asking');if(history.state&&history.state.ask)history.back();}
+$('fab').onclick=openAsk;$('closeAsk').onclick=closeAsk;$('backAsk').onclick=closeAsk;
+window.addEventListener('popstate',()=>{document.body.classList.remove('asking');});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 // ---------- smart search ----------
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -140,7 +145,7 @@ function search(q){let w=words(q);w=w.concat(...w.map(x=>SYN[x]?SYN[x].split(' '
   .filter(r=>r.s>2).sort((a,b)=>b.s-a.s).slice(0,4).map(r=>r.e);}
 function add(html,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=html;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d;}
 function greet(){$('msgs').innerHTML='';add(`<p class="hi">Hi! Ask me about <b>${esc(CATNAME[cat])}</b>. Try one of these:</p><div class="chips">${SUGG[cat].map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('')}</div>`,'bot');}
-$('msgs').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)ask(c.textContent);const g=e.target.closest('[data-page]');if(g){go(g.dataset.page);document.body.classList.remove('asking');}});
+$('msgs').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)ask(c.textContent);const g=e.target.closest('[data-page]');if(g){document.body.classList.remove('asking');if(history.state&&history.state.ask)history.replaceState(null,'',location.href);go(g.dataset.page);}});
 function ask(q){q=q.trim();if(!q)return;add(esc(q),'me');const r=search(q);
  if(!r.length){add(`<div class="ans"><p>I could not find that yet. Try other words (e.g. "chiller", "complaint", "score"), or ask your Outlet Manager or L&amp;D.</p></div>`,'bot');return;}
  add(r.map(e=>`<div class="ans"><span class="k">${esc(e.k)}</span><b>${esc(e.t)}</b><p>${esc(e.a)}</p>${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">Open guide ↗</a>`:''}${e.page?`<button class="go" type="button" data-page="${e.page}">Go to ${esc(PAGES[e.page].t)} →</button>`:''}</div>`).join(''),'bot');}
