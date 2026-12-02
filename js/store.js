@@ -160,4 +160,6 @@
   window.claude = { use: async (name) => name === "db" ? STORE : name === "user" ? { isOwner: async () => true, canEdit: async () => true } : null };
   window.addEventListener("online", () => flush());
   restore();
+  // Phones: send any results that were saved while there was no link or no signal.
+  if (API) setTimeout(() => flush(), 500);
 })();
