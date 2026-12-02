@@ -26,19 +26,20 @@
 .legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
 .legend span{padding:4px 10px;border-radius:8px}
 </style>
-</head><body>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style></head><body>
 <div class="wrap">
 <div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
-<header><h1>🚶 AROI Walk</h1><p class="sub">Monthly QSE check by the DC with the Outlet Manager. AROI = delicious. Coach, not police: celebrate what is good, fix what is not.</p></header>
+<header><h1>🚶 AROI Walk</h1><p class="sub">Monthly QSE check with the Outlet Manager. DC (Ops): A, B, G · Chief Cook: C, D, E · F together. AROI = delicious. Coach, not police: celebrate what is good, fix what is not.</p></header>
 <div class="box grid2">
 <label>Outlet<select id="outlet"></select></label>
 <label>Date<input id="date" type="date"></label>
 <label>DC name<input id="dc" autocomplete="name"></label>
+<label>Chief Cook<input id="cc"></label>
 <label>Outlet Manager<input id="om"></label>
 <label>Time in<input id="tin" type="time"></label>
 <label>Time out<input id="tout" type="time"></label>
 </div>
-<div class="legend"><span style="background:var(--okt)">3 Good · meets the standard</span><span style="background:var(--midt)">2 Small gap · fix the same day</span><span style="background:var(--badt)">1 Not good · action plan + date</span><span style="background:var(--tint)">N/A · not possible today</span><span style="background:var(--badt);color:var(--bad)">★ critical: a 1 is fixed before the DC leaves</span></div>
+<div class="legend"><span style="background:var(--okt)">3 Good · meets the standard</span><span style="background:var(--midt)">2 Small gap · fix the same day</span><span style="background:var(--badt)">1 Not good · action plan + date</span><span style="background:var(--tint)">N/A · not possible today</span><span style="background:var(--tint)">Issues found: 0 = 3 · 1 to 2 = 2 · 3 or more = 1</span><span style="background:var(--tint)">Weight: D 22.5% · E 22.5% · C 20% · A 10% · B 10% · F 7.5% · G 7.5%</span><span style="background:var(--badt);color:var(--bad)">★ critical: a 1 is fixed before the DC leaves</span></div>
 <div id="secs"></div>
 <div class="box" style="display:flex;flex-direction:column;gap:10px">
 <h2>🎉 Celebrate + fix with the Outlet Manager</h2>
@@ -48,7 +49,7 @@
 <div class="box" id="prev"><h2>Earlier walks for this outlet</h2><p class="note">Loading…</p></div>
 </div>
 <div class="bar"><div class="in">
-<span class="chip" id="b-score">Score –</span><span class="chip" id="b-done">0 of 70</span><span class="chip" id="b-crit">★ 0</span>
+<span class="chip" id="b-score">Score –</span><span class="chip" id="b-done">0 of 83</span><span class="chip" id="b-crit">★ 0</span>
 <button class="btn" id="save">Save walk</button><span class="msg" id="msg"></span></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -56,11 +57,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const {sections:SEC,items:IT}=window.AROI;const S=window.BN_STORE;const db=S;
 let ans={};
 (BN_CONFIG.OUTLETS||['TRX']).forEach(o=>{const op=document.createElement('option');op.value=op.textContent=o;$('outlet').appendChild(op)});
-if(window.BN_OUTLET)$('outlet').value=BN_OUTLET.get();
 $('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 try{$('dc').value=localStorage.getItem('aroi-dc')||''}catch(e){}
 function render(){
-  $('secs').innerHTML=SEC.map(s=>{const its=IT.filter(i=>i.sec===s.code);return `<details class="sec" open><summary><h2>${s.code} · ${esc(s.name)}</h2><span class="note">${s.pillar} · ${its.length} checks · about ${s.min} min · <span class="secscore" id="ss-${s.code}">–</span></span></summary><p class="how">${esc(s.how)}</p>`+
+  $('secs').innerHTML=SEC.map(s=>{const its=IT.filter(i=>i.sec===s.code);return `<details class="sec" open><summary><h2>${s.code} · ${esc(s.name)}</h2><span class="note">${s.pillar} · weight ${s.weight}% · ${esc(s.owner)} · ${its.length} checks · about ${s.min} min · <span class="secscore" id="ss-${s.code}">–</span></span></summary><p class="how">${esc(s.how)}</p>`+
   its.map(i=>`<div class="it" data-no="${i.no}"><div class="q"><span class="no">${i.no}${i.crit?' ★':''}</span>${esc(i.cp)}</div>
   <div class="meta"><span class="pill">${esc(i.value)}</span><span class="pill">happy: ${i.who.replace('C+S','customer + staff').replace('C','customer').replace('S','staff')}</span>${i.crit?'<span class="pill c">critical</span>':''}</div>
   <p class="why"><b>Why:</b> ${esc(i.why)} · <b>How:</b> ${esc(i.how)}</p>
@@ -77,7 +77,7 @@ function calc(){const r={pts:0,max:0,done:0,crit:[],sec:{},pil:{Q:[0,0],S:[0,0],
   SEC.forEach(s=>r.sec[s.code]=[0,0]);
   IT.forEach(i=>{const a=ans[i.no];if(!a||!a.s)return;r.done++;if(a.s==='NA')return;const v=+a.s;r.pts+=v;r.max+=3;r.sec[i.sec][0]+=v;r.sec[i.sec][1]+=3;
     const p=SEC.find(s=>s.code===i.sec).pillar;r.pil[p][0]+=v;r.pil[p][1]+=3;if(i.crit&&v===1)r.crit.push(i.no);});
-  r.total=r.max?r.pts/r.max:null;return r;}
+  let wp=0,ww=0;SEC.forEach(s=>{const x=r.sec[s.code];if(x[1]){wp+=x[0]/x[1]*s.weight;ww+=s.weight;}});r.total=ww?wp/ww:null;return r;}
 const pc=x=>x==null?'–':Math.round(x*100)+'%';
 const cls=x=>x==null?'':x>=.9?'g':x>=.8?'y':'r';
 function update(){const r=calc();$('b-score').textContent='Score '+pc(r.total);$('b-done').textContent=r.done+' of '+IT.length;$('b-crit').textContent='★ '+r.crit.length+(r.crit.length?' to fix now':'');
@@ -87,7 +87,7 @@ $('save').onclick=async()=>{
   if(!$('dc').value.trim()){$('msg').textContent='Please write the DC name at the top.';$('dc').focus();return;}
   const r=calc();if(!r.done){$('msg').textContent='Score at least one check first.';return;}
   try{localStorage.setItem('aroi-dc',$('dc').value.trim())}catch(e){}
-  const rec={outlet:$('outlet').value,date:$('date').value,month:$('date').value.slice(0,7),dc:$('dc').value.trim(),om:$('om').value.trim(),timeIn:$('tin').value,timeOut:$('tout').value,
+  const rec={outlet:$('outlet').value,date:$('date').value,month:$('date').value.slice(0,7),dc:$('dc').value.trim(),cc:$('cc').value.trim(),om:$('om').value.trim(),timeIn:$('tin').value,timeOut:$('tout').value,
     total:r.total==null?null:+r.total.toFixed(4),Q:r.pil.Q[1]?+(r.pil.Q[0]/r.pil.Q[1]).toFixed(4):null,S:r.pil.S[1]?+(r.pil.S[0]/r.pil.S[1]).toFixed(4):null,E:r.pil.E[1]?+(r.pil.E[0]/r.pil.E[1]).toFixed(4):null,
     critFails:r.crit.join(' '),critCount:r.crit.length,answered:r.done,good:$('good').value,tofix:$('tofix').value,version:'v0.1',
     sections:Object.fromEntries(SEC.map(s=>[s.code,r.sec[s.code][1]?+(r.sec[s.code][0]/r.sec[s.code][1]).toFixed(4):null])),answers:ans};
@@ -101,6 +101,6 @@ async function loadPrev(){const snap=await db.collection('aroiwalk').get();const
 $('prev').addEventListener('click',async e=>{const b=e.target.closest('[data-open]');if(!b)return;const d=(await db.collection('aroiwalk').doc(b.dataset.open).get()).data();if(!d)return;
   ans=d.answers||{};['dc','om'].forEach(k=>$(k).value=d[k]||'');$('date').value=d.date;$('tin').value=d.timeIn||'';$('tout').value=d.timeOut||'';$('good').value=d.good||'';$('tofix').value=d.tofix||'';
   document.querySelectorAll('.it').forEach(paint);update();window.scrollTo(0,0);$('msg').textContent='Opened the walk of '+d.date+'. Change and save again to update it.';});
-$('outlet').onchange=()=>{if(window.BN_OUTLET)BN_OUTLET.set($('outlet').value);loadPrev();};update();loadPrev();
+$('outlet').onchange=loadPrev;update();loadPrev();
 </script>
 </body></html>
