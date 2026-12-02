@@ -67,18 +67,18 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
 </style></head><body>
 <aside class="side" id="side">
 <img class="logo" src="img/logo-white.png" alt="Boat Noodle"><p class="tag">Serving stacks of<br>Thai happiness since 2014</p><svg class='sw' viewBox='0 0 120 10' aria-hidden='true'><path d='M4 8 Q60 0 116 4' stroke='#E8622A' stroke-width='3' fill='none' stroke-linecap='round'/></svg>
-<button class="nav" data-go="home"><span class="e">🏠</span>Home</button>
+<button class="nav" data-go="home">Home</button>
 <div class="lbl">Daily</div>
-<button class="nav" data-go="daily"><span class="e">✅</span>Daily Check</button>
+<button class="nav" data-go="daily">Daily Check</button>
 <div class="lbl">Monthly</div>
-<button class="nav" data-go="aroi"><span class="e">🚶</span>AROI Walk</button>
+<button class="nav" data-go="aroi">AROI Walk</button>
 <div class="lbl">Learn</div>
-<button class="nav" data-go="manual"><span class="e">📘</span>Food Safety Manual</button>
+<button class="nav" data-go="manual">Food Safety Manual</button>
 <div class="lbl">SOP</div>
-<button class="nav" data-go="sopP"><span class="e">🍜</span>Product Quick Guide</button>
-<button class="nav" data-go="sopF"><span class="e">🛎️</span>Floor Service SOP</button>
+<button class="nav" data-go="sopP">Product Quick Guide</button>
+<button class="nav" data-go="sopF">Floor Service SOP</button>
 <div class="lbl">Results</div>
-<button class="nav" data-go="reports"><span class="e">📊</span>Reports</button>
+<button class="nav" data-go="reports">Reports</button>
 <div class="grow"></div>
 <div class="bn-chip"></div>
 <div class="meta" id="ver"></div>
@@ -87,7 +87,7 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
 <div class="topbar"><button id="burger" aria-label="Menu">☰</button><img src="img/logo-white.png" alt="Boat Noodle"><span class="t" id="ttl">Home</span></div>
 <div class="home" id="home">
 <h1>Sawasdee! 🙏</h1><p class="sub">Happy customers, happy staff. This is our compass: BOAT AROI.</p>
-<div class="vision"><span class="e">🏆</span><div><small>Our vision</small><b>To be the No.1 Thai Noodle Experience Brand in the World</b></div></div>
+<div class="vision"><div><small>Our vision</small><b>To be the No.1 Thai Noodle Experience Brand in the World</b></div></div>
 <div class="values"><div class="vrow "><div class="vh"><b>BOAT</b><span>how we work</span></div><div class="vl"><span class="lt">B</span><span class="lw">Bring Happiness First</span></div><div class="vl"><span class="lt">O</span><span class="lw">Own the Experience</span></div><div class="vl"><span class="lt">A</span><span class="lw">Always Learn and Improve</span></div><div class="vl"><span class="lt">T</span><span class="lw">Team Up for Success</span></div></div><div class="vrow aroi"><div class="vh"><b>AROI</b><span>how we behave</span></div><div class="vl"><span class="lt">A</span><span class="lw">Attention</span></div><div class="vl"><span class="lt">R</span><span class="lw">Responsibility</span></div><div class="vl"><span class="lt">O</span><span class="lw">Open Mind</span></div><div class="vl"><span class="lt">I</span><span class="lw">Improve Every Day</span></div></div></div>
 <p class="hint2">Pick a menu on the left to start · ask any question on the right</p></div>
 </div>
@@ -100,6 +100,7 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
 </aside>
 <button class="fab" id="fab">💬 Ask</button>
 <script>
+const BUILD='20261202c';
 const PAGES={home:{t:'Home'},daily:{t:'Daily Check',src:'daily-check.html',cat:'daily'},aroi:{t:'AROI Walk',src:'aroi-walk.html',cat:'aroi'},manual:{t:'Food Safety Manual',src:'manual.html',cat:'food'},reports:{t:'Reports',src:'report.html',cat:'reports'},sopP:{t:'Product Quick Guide',src:'sop.html#product',cat:'sop'},sopF:{t:'Floor Service SOP',src:'sop.html#floor',cat:'sop'}};
 const CATNAME={all:'All topics',daily:'Daily Check',aroi:'AROI Walk',food:'Food safety',reports:'Reports',sop:'SOP'};
 const SUGG={all:['Chiller temperature?','How to handle a complaint?','What is the AROI Walk?','Pest sign, what now?'],daily:['How do I judge consistent?','Handwash sink: what to check?','Cloth colour code','Cleaning schedule'],aroi:['How is it scored?','What is a critical check?','Speed of service','Our target?'],food:['Soup temperature?','Dry storage rule','Hand washing steps','Food safety law'],reports:['How do I see results?','Download CSV'],sop:['Cha Yen','Pad Thai','Table setup','Guest journey']};
@@ -108,7 +109,7 @@ document.getElementById('ver').textContent=BN_CONFIG.VERSION;
 function go(p){if(!PAGES[p])p='home';cur=p;const P=PAGES[p];
  document.querySelectorAll('.nav').forEach(b=>b.setAttribute('aria-current',b.dataset.go===p?'page':'false'));
  $('ttl').textContent=P.t;const f=$('frame');
- if(p==='home'){$('home').hidden=false;f.hidden=true;}else{$('home').hidden=true;f.hidden=false;if(f.dataset.src!==P.src){f.src=P.src;f.dataset.src=P.src;}}
+ if(p==='home'){$('home').hidden=false;f.hidden=true;}else{$('home').hidden=true;f.hidden=false;if(f.dataset.src!==P.src){const [u,h]=P.src.split('#');f.src=u+'?v='+BUILD+(h?'#'+h:'');f.dataset.src=P.src;}}
  cat=P.cat||'all';$('cat').textContent=CATNAME[cat];document.body.classList.remove('menu');
  if(location.hash.slice(1)!==p)history.replaceState(null,'','#'+p);greet();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);});
