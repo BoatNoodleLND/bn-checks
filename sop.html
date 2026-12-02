@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boat Noodle SOP</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<script src="js/sop-data.js"></script>
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:600 15px var(--body);padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:44px}
+.tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cats button{font:500 13px var(--body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.cats button[aria-pressed="true"]{border-color:var(--green);color:var(--green);background:var(--tint);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:#fff}
+.card:hover,.card:focus-visible{border-color:var(--green);background:var(--tint);outline:none}
+.card .c{font:700 12px var(--body);color:var(--green)}.card b{font-size:15px}.card span{font-size:12px;color:var(--soft)}
+h2.sec{font-size:16px;margin:10px 0 6px}
+.ch{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.ch:hover{background:var(--tint)}.ch .n{width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:700}
+.ch span.p{font-size:12px;color:var(--soft)}
+.big{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px;border-radius:14px;background:var(--green);color:#fff;text-decoration:none}
+.big b{font:700 17px var(--head)}.big span{font-size:13px;opacity:.85}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a></div>
+<header><h1>📚 SOP</h1><p class="sub">Look up the standard any time. Tap a card to open the guide.</p></header>
+<div class="tabs"><button data-tab="product">Product Quick Guide</button><button data-tab="floor">Floor Service SOP</button></div>
+<input id="q" type="search" placeholder="Search, e.g. Cha Yen, Pad Thai, table setup" aria-label="Search SOP">
+<div id="out"></div>
+</div>
+<script>
+const D=window.BN_SOP,$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=['All','Noodle','Wok','Fried and snacks','Bento','Salad, curry and hotpot','Drinks','Dessert'];
+let tab=(location.hash.slice(1)==='floor')?'floor':'product',cat='All';
+function draw(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
+ const w=$('q').value.trim().toLowerCase();
+ if(tab==='product'){
+  const L=D.product.filter(p=>(cat==='All'||p.cat===cat)&&(!w||(p.code+' '+p.t+' '+p.cat).toLowerCase().includes(w))).sort((a,b)=>(a.code||'Z').localeCompare(b.code||'Z')||a.t.localeCompare(b.t));
+  $('out').innerHTML=`<div class="cats">${CATS.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</div><p class="note">${L.length} quick guides</p><div class="grid">${L.map(p=>`<a class="card" href="${encodeURI(p.f)}" target="_blank" rel="noopener"><span class="c">${esc(p.code||p.cat)}</span><b>${esc(p.t)}</b><span>${esc(p.cat)} · v${esc(p.v)}</span></a>`).join('')}</div>`;
+ }else{
+  const C=D.floor.filter(c=>!w||c.t.toLowerCase().includes(w)),G=D.floorGuides.filter(g=>!w||g.t.toLowerCase().includes(w));
+  $('out').innerHTML=`<a class="big" href="${D.floorModule}" target="_blank" rel="noopener"><div><b>Floor Service Training Module</b><br><span>v1.2 draft · 83 pages · Hostess, Server, Runner, Cashier, MOD</span></div><span>Open ↗</span></a>
+  <h2 class="sec">Quick guides</h2><div class="grid">${G.map(g=>`<a class="card" href="${encodeURI(g.f)}" target="_blank" rel="noopener"><span class="c">Floor</span><b>${esc(g.t)}</b><span>${esc(g.v||'')}</span></a>`).join('')}</div>
+  <h2 class="sec">Chapters</h2><div class="box" style="padding:0">${C.map(c=>`<a class="ch" href="${c.f}" target="_blank" rel="noopener"><span class="n">${esc(c.n)}</span><b>${esc(c.t)}</b><span class="p">p.${c.p}</span></a>`).join('')}</div>`;
+ }}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;history.replaceState(null,'','#'+tab);draw();}const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;draw();}});
+$('q').addEventListener('input',draw);window.addEventListener('hashchange',()=>{tab=location.hash.slice(1)==='floor'?'floor':'product';draw();});draw();
+</script></body></html>

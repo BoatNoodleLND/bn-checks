@@ -1,19 +1,146 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boat Noodle Checks</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/site.css">
-<script src="js/config.js"></script><script src="js/store.js"></script>
-</head><body>
-<div class="wrap">
-<header><h1>Boat Noodle Checks</h1><p class="sub">Happy customers, happy staff. Pick what you want to do today.</p></header>
-<div class="tiles">
-<a class="tile" href="daily-check.html"><span class="i">✅</span><b>Daily Check</b><span>Outlet Manager or shift leader · every day: customer happiness, food safety, cleaning schedule, pest prep</span></a>
-<a class="tile" href="aroi-walk.html"><span class="i">🚶</span><b>AROI Walk</b><span>DC with the Outlet Manager · once a month · 70 checks, about 3 hours · coach, not police</span></a>
-<a class="tile tile-manual" href="manual.html"><span class="i">📘</span><b>Food Safety Manual</b><span>Training module by chapter, QA work instructions, posters and forms</span></a>
-<a class="tile" href="report.html"><span class="i">📊</span><b>Reports</b><span>Scores by outlet and month, trends, top issues to fix. Download CSV</span></a>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<script src="js/config.js"></script><script src="js/store.js"></script><script src="js/aroi-items.js"></script><script src="js/kb.js"></script><script src="js/sop-data.js"></script>
+<style>
+/* layout: left sidebar (logo + menu) · centre (the chosen check) · right (Ask panel), like a chat app */
+:root{--bg:#FFFFFF;--side:#0F5C3A;--ink:#1F2A24;--soft:#5A6B62;--green:#0F5C3A;--tint:#EEF5F0;--line:#DCE7E0;--brown:#3E2618;--gold:#F5B82E;
+--head:'Poppins',Arial,sans-serif;--body:'Inter',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);display:grid;grid-template-columns:260px 1fr 360px;height:100%;overflow:hidden}
+aside.side{background:var(--side);border-right:0;color:#fff;display:flex;flex-direction:column;padding:18px 12px;padding-top:max(18px,env(safe-area-inset-top));gap:6px;overflow-y:auto}
+.logo{display:block;width:150px;margin:0 8px 14px}
+.tag{font:600 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:#fff;text-align:center;margin:0;line-height:1.5}.sw{display:block;width:110px;height:10px;flex:none;margin:2px auto 8px}
+.vision{display:flex;align-items:center;gap:14px;max-width:900px;margin:0 0 22px;padding:16px 20px;border-radius:16px;background:var(--green);color:#fff}.vision .e{font-size:30px}.vision small{display:block;font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#BFD8CA}.vision b{font:700 19px var(--head);color:#fff}
+.lbl{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#BFD8CA;margin:12px 10px 4px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;font:500 15px var(--body);color:#fff;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px}
+.nav:hover{background:rgba(255,255,255,.12)}.nav[aria-current="page"]{background:#fff;color:var(--green);font-weight:600}
+.nav .e{font-size:18px;width:24px;text-align:center}
+.side .grow{flex:1}.side .meta{font-size:12px;color:#BFD8CA;padding:8px 10px}
+main{position:relative;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.topbar{display:none}
+iframe{border:0;width:100%;flex:1;background:#fff}
+.home{overflow-y:auto;flex:1;padding:32px max(24px,env(safe-area-inset-right)) 40px max(24px,env(safe-area-inset-left))}
+.home h1{font:700 28px var(--head);color:var(--green);margin:0}.home p.sub{color:var(--soft);margin:4px 0 22px}
+.values{display:flex;flex-direction:column;gap:14px;max-width:900px}.vrow{display:grid;grid-template-columns:150px repeat(4,1fr);gap:10px}.vh{display:flex;flex-direction:column;justify-content:center;padding:0 6px}.vh b{font:700 30px var(--head);color:var(--green);letter-spacing:.05em}.vh span{color:var(--soft);font-size:13px}
+.vl{border:1.5px solid var(--line);border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;gap:6px;background:#fff;min-width:0}.vl .lt{width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font:700 22px var(--head)}.vl .lw{font:600 15px var(--head);color:var(--ink)}.aroi .vl .lt{background:var(--gold);color:var(--brown)}.hint2{color:var(--soft);font-size:14px;margin-top:20px}
+@media (max-width:1100px){.vrow{grid-template-columns:repeat(2,1fr)}.vh{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:10px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;max-width:900px}
+.tile{display:flex;flex-direction:column;gap:6px;padding:20px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tile:hover,.tile:focus-visible{border-color:var(--green);background:var(--tint);outline:none}
+.tile .i{font-size:32px}.tile b{font:700 18px var(--head);color:var(--green)}.tile span{color:var(--soft);font-size:14px}
+aside.ask{border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;background:#fff}
+.askh{padding:16px 16px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.askh h2{font:700 17px var(--head);color:var(--green);margin:0}.askh .cat{font-size:12px;background:var(--tint);color:var(--green);padding:3px 10px;border-radius:999px;font-weight:600}
+.askh .x{display:none;border:0;background:none;font-size:22px;cursor:pointer}
+.msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.me{align-self:flex-end;background:var(--green);color:#fff;padding:9px 13px;border-radius:16px 16px 4px 16px;max-width:85%}
+.bot{align-self:stretch;display:flex;flex-direction:column;gap:8px}
+.ans{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:#F4F9F6}
+.ans b{display:block;color:var(--green);font-size:14px;margin-bottom:3px}.ans p{margin:0;font-size:14px}
+.ans .k{display:inline-block;font-size:11px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.ans a,.ans button.go{display:inline-block;margin-top:6px;font:600 13px var(--body);color:var(--green);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.hi{font-size:14px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--body);border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--green);color:var(--green)}
+form.box{display:flex;gap:8px;padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+form.box input{flex:1;font:inherit;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
+form.box input:focus{outline:2px solid var(--green);outline-offset:1px}
+form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer}
+.fab{display:none}
+.bn-chip{padding:4px 6px}.side .bn-chip-btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+@media (max-width:1100px){body{grid-template-columns:240px 1fr 320px}}
+@media (max-width:860px){
+ body{display:flex;flex-direction:column}
+ aside.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:20;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+ body.menu aside.side{transform:none}
+ .topbar{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:0;background:var(--side);color:#fff}
+ .topbar button{border:0;background:none;color:#fff;font-size:24px;min-width:44px;min-height:44px;cursor:pointer}.topbar img{height:34px}
+ .topbar .t{font:600 15px var(--head);color:#fff}
+ aside.ask{position:fixed;inset:0;z-index:30;display:none}body.asking aside.ask{display:flex}.askh .x{display:block}
+ .fab{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;border:0;background:var(--green);color:#fff;border-radius:999px;padding:12px 18px;font:600 15px var(--body);box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer}
+ .home{padding:20px 16px 90px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<aside class="side" id="side">
+<img class="logo" src="img/logo-white.png" alt="Boat Noodle"><p class="tag">Serving stacks of<br>Thai happiness since 2014</p><svg class='sw' viewBox='0 0 120 10' aria-hidden='true'><path d='M4 8 Q60 0 116 4' stroke='#E8622A' stroke-width='3' fill='none' stroke-linecap='round'/></svg>
+<button class="nav" data-go="home"><span class="e">🏠</span>Home</button>
+<div class="lbl">Daily</div>
+<button class="nav" data-go="daily"><span class="e">✅</span>Daily Check</button>
+<div class="lbl">Monthly</div>
+<button class="nav" data-go="aroi"><span class="e">🚶</span>AROI Walk</button>
+<div class="lbl">Learn</div>
+<button class="nav" data-go="manual"><span class="e">📘</span>Food Safety Manual</button>
+<div class="lbl">SOP</div>
+<button class="nav" data-go="sopP"><span class="e">🍜</span>Product Quick Guide</button>
+<button class="nav" data-go="sopF"><span class="e">🛎️</span>Floor Service SOP</button>
+<div class="lbl">Results</div>
+<button class="nav" data-go="reports"><span class="e">📊</span>Reports</button>
+<div class="grow"></div>
+<div class="bn-chip"></div>
+<div class="meta" id="ver"></div>
+</aside>
+<main>
+<div class="topbar"><button id="burger" aria-label="Menu">☰</button><img src="img/logo-white.png" alt="Boat Noodle"><span class="t" id="ttl">Home</span></div>
+<div class="home" id="home">
+<h1>Sawasdee! 🙏</h1><p class="sub">Happy customers, happy staff. This is our compass: BOAT AROI.</p>
+<div class="vision"><span class="e">🏆</span><div><small>Our vision</small><b>To be the No.1 Thai Noodle Experience Brand in the World</b></div></div>
+<div class="values"><div class="vrow "><div class="vh"><b>BOAT</b><span>how we work</span></div><div class="vl"><span class="lt">B</span><span class="lw">Bring Happiness First</span></div><div class="vl"><span class="lt">O</span><span class="lw">Own the Experience</span></div><div class="vl"><span class="lt">A</span><span class="lw">Always Learn and Improve</span></div><div class="vl"><span class="lt">T</span><span class="lw">Team Up for Success</span></div></div><div class="vrow aroi"><div class="vh"><b>AROI</b><span>how we behave</span></div><div class="vl"><span class="lt">A</span><span class="lw">Attention</span></div><div class="vl"><span class="lt">R</span><span class="lw">Responsibility</span></div><div class="vl"><span class="lt">O</span><span class="lw">Open Mind</span></div><div class="vl"><span class="lt">I</span><span class="lw">Improve Every Day</span></div></div></div>
+<p class="hint2">Pick a menu on the left to start · ask any question on the right</p></div>
 </div>
-<div class="bn-chip"></div><p class="note" id="ver"></p>
-</div>
-<script>document.getElementById('ver').textContent=BN_CONFIG.VERSION;</script>
+<iframe id="frame" title="Check" hidden></iframe>
+</main>
+<aside class="ask" id="ask">
+<div class="askh"><h2>💬 Ask Boat Noodle</h2><span class="cat" id="cat">All topics</span><button class="x" id="closeAsk" aria-label="Close">✕</button></div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<form class="box" id="box"><input id="q" placeholder="Ask anything, e.g. chiller temperature" autocomplete="off" aria-label="Your question"><button aria-label="Ask">➤</button></form>
+</aside>
+<button class="fab" id="fab">💬 Ask</button>
+<script>
+const PAGES={home:{t:'Home'},daily:{t:'Daily Check',src:'daily-check.html',cat:'daily'},aroi:{t:'AROI Walk',src:'aroi-walk.html',cat:'aroi'},manual:{t:'Food Safety Manual',src:'manual.html',cat:'food'},reports:{t:'Reports',src:'report.html',cat:'reports'},sopP:{t:'Product Quick Guide',src:'sop.html#product',cat:'sop'},sopF:{t:'Floor Service SOP',src:'sop.html#floor',cat:'sop'}};
+const CATNAME={all:'All topics',daily:'Daily Check',aroi:'AROI Walk',food:'Food safety',reports:'Reports',sop:'SOP'};
+const SUGG={all:['Chiller temperature?','How to handle a complaint?','What is the AROI Walk?','Pest sign, what now?'],daily:['How do I judge consistent?','Handwash sink: what to check?','Cloth colour code','Cleaning schedule'],aroi:['How is it scored?','What is a critical check?','Speed of service','Our target?'],food:['Soup temperature?','Dry storage rule','Hand washing steps','Food safety law'],reports:['How do I see results?','Download CSV'],sop:['Cha Yen','Pad Thai','Table setup','Guest journey']};
+const $=id=>document.getElementById(id);let cur='home',cat='all';
+document.getElementById('ver').textContent=BN_CONFIG.VERSION;
+function go(p){if(!PAGES[p])p='home';cur=p;const P=PAGES[p];
+ document.querySelectorAll('.nav').forEach(b=>b.setAttribute('aria-current',b.dataset.go===p?'page':'false'));
+ $('ttl').textContent=P.t;const f=$('frame');
+ if(p==='home'){$('home').hidden=false;f.hidden=true;}else{$('home').hidden=true;f.hidden=false;if(f.dataset.src!==P.src){f.src=P.src;f.dataset.src=P.src;}}
+ cat=P.cat||'all';$('cat').textContent=CATNAME[cat];document.body.classList.remove('menu');
+ if(location.hash.slice(1)!==p)history.replaceState(null,'','#'+p);greet();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);});
+$('frame').addEventListener('load',()=>{try{const d=$('frame').contentDocument;const s=d.createElement('style');s.textContent='a.home,a[href="index.html"]{display:none!important}';d.head.appendChild(s);}catch(e){}});
+$('burger').onclick=()=>document.body.classList.toggle('menu');
+$('fab').onclick=()=>{document.body.classList.add('asking');$('q').focus();};$('closeAsk').onclick=()=>document.body.classList.remove('asking');
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+// ---------- smart search ----------
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYN={temp:'temperature suhu',suhu:'temperature',fridge:'chiller',peti:'chiller',sup:'soup',aduan:'complaint',komplen:'complaint',lipas:'pest cockroach',tikus:'pest rat',cuci:'wash clean',tangan:'hand',kain:'cloth',markah:'score',sasaran:'target',kritikal:'critical',laju:'speed',cepat:'speed',lambat:'speed slow'};
+const STOP=new Set('the a an is are what how do i to of for in on at and or my we our should when who which can does with be it this that'.split(' '));
+const KB=[];
+BN_KB.facts.forEach(f=>KB.push({cat:f.cat,k:CATNAME[f.cat]||'',t:f.q,a:f.a,x:f.tags,link:f.link}));
+BN_KB.daily.forEach(d=>KB.push({cat:d.cat==='Food safety'?'food':'daily',k:'Daily Check · '+d.cat,t:d.q,a:d.ex||'Part of the daily '+d.cat.toLowerCase()+' check.',x:d.id,page:'daily'}));
+BN_KB.docs.forEach(d=>KB.push({cat:'food',k:'Food Safety Manual',t:d.t.replace(/^[^\w\d]+/,''),a:'Open the guide.',x:'guide manual chapter',link:d.href}));
+(window.BN_SOP?BN_SOP.product:[]).forEach(p=>KB.push({cat:'sop',k:'Product Quick Guide · '+(p.code||p.cat),t:p.t,a:p.cat+' · version '+p.v,x:'recipe resepi quick guide product '+p.cat,link:p.f}));
+(window.BN_SOP?BN_SOP.floor:[]).forEach(c=>KB.push({cat:'sop',k:'Floor Service SOP · chapter '+c.n,t:c.t,a:'Floor Service Training Module, page '+c.p,x:'floor service sop server hostess',link:c.f}));
+(window.BN_SOP?BN_SOP.floorGuides:[]).forEach(g=>KB.push({cat:'sop',k:'Floor Service SOP · quick guide',t:g.t,a:'Floor quick guide '+(g.v||''),x:'floor service quick guide',link:g.f}));
+(window.AROI?AROI.items:[]).forEach(i=>KB.push({cat:'aroi',k:'AROI Walk · '+i.no+(i.crit?' ★':''),t:i.cp,a:'Why: '+i.why+' · How: '+i.how,x:i.value,page:'aroi'}));
+function words(s){return String(s).toLowerCase().replace(/[^a-z0-9°\s]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w));}
+function search(q){let w=words(q);w=w.concat(...w.map(x=>SYN[x]?SYN[x].split(' '):[]));if(!w.length)return[];
+ return KB.map(e=>{const t=words(e.t).join(' '),body=(words(e.a).join(' ')+' '+String(e.x).toLowerCase());let s=0;
+  w.forEach(x=>{if(x.length<3&&!/\d/.test(x))return;if(t.includes(x))s+=3;else if(body.includes(x))s+=1;});
+  if(s&&cat!=='all'&&e.cat===cat)s+=2;if(s&&e.cat==='aroi'&&cat!=='aroi')s-=1;return {e,s};})
+  .filter(r=>r.s>2).sort((a,b)=>b.s-a.s).slice(0,4).map(r=>r.e);}
+function add(html,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=html;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d;}
+function greet(){$('msgs').innerHTML='';add(`<p class="hi">Hi! Ask me about <b>${esc(CATNAME[cat])}</b>. Try one of these:</p><div class="chips">${SUGG[cat].map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('')}</div>`,'bot');}
+$('msgs').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)ask(c.textContent);const g=e.target.closest('[data-page]');if(g){go(g.dataset.page);document.body.classList.remove('asking');}});
+function ask(q){q=q.trim();if(!q)return;add(esc(q),'me');const r=search(q);
+ if(!r.length){add(`<div class="ans"><p>I could not find that yet. Try other words (e.g. "chiller", "complaint", "score"), or ask your Outlet Manager or L&amp;D.</p></div>`,'bot');return;}
+ add(r.map(e=>`<div class="ans"><span class="k">${esc(e.k)}</span><b>${esc(e.t)}</b><p>${esc(e.a)}</p>${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">Open guide ↗</a>`:''}${e.page?`<button class="go" type="button" data-page="${e.page}">Go to ${esc(PAGES[e.page].t)} →</button>`:''}</div>`).join(''),'bot');}
+$('box').addEventListener('submit',e=>{e.preventDefault();ask($('q').value);$('q').value='';});
+go(location.hash.slice(1)||'home');
+</script>
 </body></html>
