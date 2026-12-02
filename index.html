@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boat Noodle Checks</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap">
-<script src="js/config.js"></script><script src="js/store.js"></script><script src="js/aroi-items.js"></script><script src="js/kb.js"></script><script src="js/sop-data.js"></script>
+<script src="js/config.js?v=20261202e"></script><script src="js/store.js?v=20261202e"></script><script src="js/aroi-items.js?v=20261202e"></script><script src="js/kb.js?v=20261202e"></script><script src="js/sop-data.js?v=20261202e"></script>
 <style>
 /* layout: left sidebar (logo + menu) · centre (the chosen check) · right (Ask panel), like a chat app */
 :root{--bg:#FFFFFF;--side:#0F5C3A;--ink:#1F2A24;--soft:#5A6B62;--green:#0F5C3A;--tint:#EEF5F0;--line:#DCE7E0;--brown:#3E2618;--gold:#F5B82E;
@@ -50,6 +50,7 @@ form.box input{flex:1;font:inherit;border:1.5px solid var(--line);border-radius:
 form.box input:focus{outline:2px solid var(--green);outline-offset:1px}
 form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer}
 .fab{display:none}
+.net{margin-left:auto;font:600 12px var(--body);background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:5px 10px;white-space:nowrap}
 .bn-chip{padding:4px 6px}.side .bn-chip-btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
 @media (max-width:1100px){body{grid-template-columns:240px 1fr 320px}}
 @media (max-width:860px){
@@ -84,7 +85,8 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
 <div class="meta" id="ver"></div>
 </aside>
 <main>
-<div class="topbar"><button id="burger" aria-label="Menu">☰</button><img src="img/logo-white.png" alt="Boat Noodle"><span class="t" id="ttl">Home</span></div>
+<div class="topbar"><button id="burger" aria-label="Menu">☰</button><img src="img/logo-white.png" alt="Boat Noodle"><span class="t" id="ttl">Home</span><span class="net" id="net"></span></div>
+<script>(function(){function d(){var S=window.BN_STORE,e=document.getElementById("net");if(!S||!e)return;var p=S.pending();e.textContent=S.online?(p?"🟡 Sending "+p:"🟢 Online"):"⚪ Not linked"+(p?" · "+p+" waiting":"");}document.addEventListener("DOMContentLoaded",function(){d();if(window.BN_STORE)BN_STORE.onChange(d);setInterval(d,5000);});})();</script>
 <div class="home" id="home">
 <h1>Sawasdee! 🙏</h1><p class="sub">Happy customers, happy staff. This is our compass: BOAT AROI.</p>
 <div class="vision"><div><small>Our vision</small><b>To be the No.1 Thai Noodle Experience Brand in the World</b></div></div>
@@ -100,7 +102,7 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
 </aside>
 <button class="fab" id="fab">💬 Ask</button>
 <script>
-const BUILD='20261202c';
+const BUILD='20261202e';
 const PAGES={home:{t:'Home'},daily:{t:'Daily Check',src:'daily-check.html',cat:'daily'},aroi:{t:'AROI Walk',src:'aroi-walk.html',cat:'aroi'},manual:{t:'Food Safety Manual',src:'manual.html',cat:'food'},reports:{t:'Reports',src:'report.html',cat:'reports'},sopP:{t:'Product Quick Guide',src:'sop.html#product',cat:'sop'},sopF:{t:'Floor Service SOP',src:'sop.html#floor',cat:'sop'}};
 const CATNAME={all:'All topics',daily:'Daily Check',aroi:'AROI Walk',food:'Food safety',reports:'Reports',sop:'SOP'};
 const SUGG={all:['Chiller temperature?','How to handle a complaint?','What is the AROI Walk?','Pest sign, what now?'],daily:['How do I judge consistent?','Handwash sink: what to check?','Cloth colour code','Cleaning schedule'],aroi:['How is it scored?','What is a critical check?','Speed of service','Our target?'],food:['Soup temperature?','Dry storage rule','Hand washing steps','Food safety law'],reports:['How do I see results?','Download CSV'],sop:['Cha Yen','Pad Thai','Table setup','Guest journey']};

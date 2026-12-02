@@ -15,7 +15,7 @@
 @media (max-width:480px){.crow{grid-template-columns:1fr 96px 84px}.wrow{grid-template-columns:1fr 110px}}
 .startlink{text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:18px;text-decoration:none;font:600 15px var(--display);display:flex;flex-direction:column;gap:6px;min-height:120px}.startlink b{font-size:20px;color:var(--green)}.startlink span{color:var(--soft);font-weight:500;font-size:13px}
 </style></head><body>
-<script src="js/config.js"></script><script src="js/store.js"></script>
+<script src="js/config.js?v=20261202e"></script><script src="js/store.js?v=20261202e"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style><title>TRX Daily Check</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
@@ -633,7 +633,7 @@ async function savePhotos(cid,prefixes,msgEl){let pf=0,i=0;const ks=Object.keys(
 $('save').onclick=async()=>{
   if(offline){if(todoIds(P).length&&!confirmG){notDone(P,'g');return;}confirmG=false;shareOut(guestText(),Object.entries(photos).filter(([k])=>!k.startsWith('F')),'msg');return;}
   if(!db)return;if(todoIds(P).length&&!confirmG){notDone(P,'g');return;}confirmG=false;$('save').disabled=true;$('msg').textContent='Saving…';const rec=buildRec();const cid=cidOf(rec.outlet,rec.date);
-  try{await db.collection('checks').doc(cid).set(rec);const pf=await savePhotos(cid,P.map(p=>p.id),'msg');$('msg').textContent=`Saved: ${rec.outlet}, ${rec.date} · Total ${pct(rec.total)}`+(pf?` · ${pf} photo(s) not saved`:'');}
+  try{await db.collection('checks').doc(cid).set(rec);const pf=await savePhotos(cid,P.map(p=>p.id),'msg');$('msg').textContent=`Saved: ${rec.outlet}, ${rec.date} · Total ${pct(rec.total)}`+(pf?` · ${pf} photo(s) not saved`:'')+(window.BN_STORE&&BN_STORE.pending()?` · ⚠️ NOT SENT YET: kept on this phone (${BN_STORE.pending()} waiting). Keep this page open with internet; it sends by itself.`:(window.BN_STORE&&BN_STORE.online?' · ✅ sent to the shared record':''));}
   catch(e){if(e&&e.code==='invalid_argument'){viewOnly('g');return;}$('msg').textContent='Not saved ('+(e.code||'error')+'). Try again.';}
   $('save').disabled=false;};
 $('fssave').onclick=async()=>{
@@ -642,7 +642,7 @@ $('fssave').onclick=async()=>{
   const outlet=$('s-outlet').value.trim()||'TRX',date=$('s-date').value;const cid=cidOf(outlet,date)+'_'+fsMeta.session;
   const rec={outlet,date,session:fsMeta.session,delivery:fsMeta.deliv==='Yes'?($('s-dtime').value||'yes'):'none',by:$('s-by').value.trim().slice(0,60),
     ...k,pct:f.pct,issues:f.fails,out:f.out,minutes:fsStart?Math.max(1,Math.round((Date.now()-fsStart)/60000)):null,doc:'BNGMP09 Rev01 (app v2)',savedAt:new Date().toISOString()};
-  try{await db.collection('foodsafety').doc(cid).set(rec);const pf=await savePhotos(cid,PF.map(p=>p.id),'fsmsg');$('fsmsg').textContent=`Saved food safety (${fsMeta.session==='AM'?'morning':'evening'}): ${outlet}, ${date} · ${pct(rec.pct)}`+(pf?` · ${pf} photo(s) not saved`:'');}
+  try{await db.collection('foodsafety').doc(cid).set(rec);const pf=await savePhotos(cid,PF.map(p=>p.id),'fsmsg');$('fsmsg').textContent=`Saved food safety (${fsMeta.session==='AM'?'morning':'evening'}): ${outlet}, ${date} · ${pct(rec.pct)}`+(pf?` · ${pf} photo(s) not saved`:'')+(window.BN_STORE&&BN_STORE.pending()?` · ⚠️ NOT SENT YET: kept on this phone (${BN_STORE.pending()} waiting). Keep this page open with internet; it sends by itself.`:(window.BN_STORE&&BN_STORE.online?' · ✅ sent to the shared record':''));}
   catch(e){if(e&&e.code==='invalid_argument'){viewOnly('f');return;}$('fsmsg').textContent='Not saved ('+(e.code||'error')+'). Try again.';}
   $('fssave').disabled=false;};
 

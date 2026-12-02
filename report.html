@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boat Noodle Check Reports</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/site.css">
-<script src="js/config.js"></script><script src="js/store.js"></script><script src="js/aroi-items.js"></script>
+<link rel="stylesheet" href="css/site.css?v=20261202e">
+<script src="js/config.js?v=20261202e"></script><script src="js/store.js?v=20261202e"></script><script src="js/aroi-items.js?v=20261202e"></script>
 <style>
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi{border:1.5px solid var(--line);border-radius:12px;padding:12px}
@@ -13,7 +13,7 @@
 .hb .t{height:14px;background:var(--tint);border-radius:7px;overflow:hidden}.hb .t i{display:block;height:100%;border-radius:7px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
-</head><body>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style></head><body>
 <div class="wrap">
 <div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
 <header><h1>📊 Reports</h1><p class="sub">AROI Walk target: 80% Good, 90% Excellent. Pick an outlet and a month.</p></header>
@@ -57,12 +57,9 @@ function draw(){
   const it=Object.entries(iss).sort((a,b)=>b[1]-a[1]).slice(0,8);
   $('fsissues').innerHTML=it.length?'<h3 style="margin:14px 0 6px">Most common food safety issues</h3><div class="scroll"><table><tr><th>Issue</th><th>Times</th></tr>'+it.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')+'</table></div>':'';
 }
-let DL=null;if(document.documentElement.classList.contains('bn-online'))window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-csv]');if(!b)return;const rows=CSV[b.dataset.csv]||[];
+document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(!b)return;const rows=CSV[b.dataset.csv]||[];
   const txt=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
-  const name=`boat-noodle-${b.dataset.csv}-${$('o').value||'all'}-${$('m').value||'all'}.csv`.replace(/[^\w.-]+/g,'-');
-  if(DL){try{await DL.save({filename:name,data:new Blob(['﻿'+txt],{type:'text/csv'})});}catch(err){}return;}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv'}));a.download=name;a.click();});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv'}));a.download=`boat-noodle-${b.dataset.csv}-${$('o').value||'all'}-${$('m').value||'all'}.csv`;a.click();});
 draw();
 </script>
 </body></html>
