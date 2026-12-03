@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Outlet Check Status</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261203d">
+<script src="js/config.js?v=20261203d"></script><script src="js/store.js?v=20261203d"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.kpi b{display:block;font:700 26px var(--head);color:var(--green);font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--soft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);align-items:center}
+.dot{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:999px;font:700 14px var(--body);color:#fff}
+.dot.g{background:#1E7A4F}.dot.r{background:#C62828}.dot.w{background:#E0E6E2;color:#5A6B62}
+table.st{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+table.st th{font:600 12px var(--body);color:var(--soft);text-align:center;padding:8px 6px;border-bottom:1.5px solid var(--line);position:sticky;top:0;background:#fff}
+table.st th:first-child,table.st td:first-child{text-align:left}
+table.st td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+table.st td small{display:block;font-size:11px;color:var(--soft);margin-top:2px}
+tr.all td:first-child b{color:#1E7A4F}tr.none td:first-child b{color:#C62828}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar2 button{font:600 14px var(--body);min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.bar2 button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>Outlet check status</h1><p class="sub">Every outlet does 3 checks a day: Food safety morning, Food safety evening, Customer happiness. Green = done. Red = not done yet.</p></header>
+<div class="box grid2"><label>Date<input id="d" type="date"></label><div><span class="lab2" style="display:block;font-size:13px;color:var(--soft);margin-bottom:4px">Show</span><div class="bar2"><button type="button" data-f="all" aria-pressed="true">All outlets</button><button type="button" data-f="miss" aria-pressed="false">Not done only</button></div></div></div>
+<div class="kpis" id="kpis"></div>
+<div class="legend" style="margin:10px 0"><span><span class="dot g">✓</span> Done</span><span><span class="dot r">✗</span> Not done</span><span><span class="dot w">·</span> Not due yet (evening opens 6 pm)</span></div>
+<div class="box scroll" style="padding:0"><table class="st" id="t"></table></div>
+<p class="note">Updates every minute. Food safety morning 10 am–12 pm · evening 6–8 pm · customer happiness once a day.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);const S=window.BN_STORE;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OUT=(BN_CONFIG.OUTLETS||[]).slice();
+const norm=s=>String(s||'').toLowerCase().replace(/^bn\s+|^boat noodle\s+/,'').replace(/the-exchange-trx|the exchange trx|trx exchange/,'trx').replace(/[^a-z0-9]/g,'');
+const pad=n=>String(n).padStart(2,'0');const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+$('d').value=today();let F='all';let D={foodsafety:[],checks:[]};
+['foodsafety','checks'].forEach(c=>S.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>({id:d.id,...d.data()}));draw();}));
+$('d').addEventListener('change',draw);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw();});
+const tm=x=>{const t=x._saved||x.savedAt||x.updatedAt||'';const d=t?new Date(t):null;return d&&!isNaN(d)?`${pad(d.getHours())}:${pad(d.getMinutes())}`:''};
+function draw(){const day=$('d').value,isToday=day===today(),hr=new Date().getHours();
+ const names=[...OUT];[...D.foodsafety,...D.checks].forEach(x=>{if(x.outlet&&!names.some(n=>norm(n)===norm(x.outlet)))names.push(x.outlet)});
+ const rows=names.map(o=>{const fs=D.foodsafety.filter(x=>norm(x.outlet)===norm(o)&&x.date===day),ch=D.checks.filter(x=>norm(x.outlet)===norm(o)&&x.date===day);
+  const am=fs.find(x=>x.session==='AM'),pm=fs.find(x=>x.session==='PM'),gh=ch[0];
+  const pmDue=!isToday||hr>=18;const amDue=!isToday||hr>=10;
+  const cell=(rec,due,score)=>rec?`<span class="dot g">✓</span><small>${esc(tm(rec))}${score!=null?' · '+score:''}</small>`:due?'<span class="dot r">✗</span>':'<span class="dot w">·</span><small>not due</small>';
+  const pc=v=>typeof v==='number'?Math.round(v*(v<=1?100:1))+'%':null;
+  const n=[am,pm,gh].filter(Boolean).length;
+  return {o,n,html:`<tr class="${n===3?'all':n===0?'none':''}"><td><b>${esc(o)}</b><small>${n} of 3 done</small></td><td>${cell(am,amDue,pc(am&&am.pct))}</td><td>${cell(pm,pmDue,pc(pm&&pm.pct))}</td><td>${cell(gh,true,pc(gh&&gh.total))}</td></tr>`};});
+ const done=rows.reduce((s,r)=>s+r.n,0),full=rows.filter(r=>r.n===3).length,zero=rows.filter(r=>r.n===0).length;
+ $('kpis').innerHTML=[[`${done} of ${rows.length*3}`,'Checks done'],[full,'Outlets with all 3 done'],[zero,'Outlets with nothing yet'],[rows.length,'Outlets']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ const show=rows.filter(r=>F==='all'||r.n<3).sort((a,b)=>a.n-b.n||a.o.localeCompare(b.o));
+ $('t').innerHTML=`<tr><th>Outlet</th><th>Food safety<br>morning</th><th>Food safety<br>evening</th><th>Customer<br>happiness</th></tr>`+(show.length?show.map(r=>r.html).join(''):'<tr><td colspan="4">All outlets have done all 3 checks. 🎉</td></tr>');}
+draw();
+</script></body></html>

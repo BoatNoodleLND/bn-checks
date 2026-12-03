@@ -3,6 +3,6 @@
 // Phones: need a web service link here (see README.md, step 3). Empty = phones keep results on the phone only.
 window.BN_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbyZz0arD3q35Ptwqbvvw6xY6BjBS74AM8CKSv6ZrMLKqwDjfR9tTzjNmqBnSamkgR5t/exec",
-  OUTLETS: ["TRX"],          // add the other outlet codes, e.g. "OU", "MV", ...
+  OUTLETS: ["Aeon AU2", "Aeon Bandar Dato Onn", "Aeon Bandaraya Melaka", "Aeon Bukit Tinggi", "Aeon Kota Bharu", "Aeon Nilai", "Aeon Shah Alam", "Aman Central", "Berjaya Times Square", "East Coast Mall", "I-City", "Ikano Power Centre", "IOI City Mall", "IOI Puchong", "Ipoh Parade", "Mahkota Parade", "Mayang Mall", "Melawati Mall", "MyTown", "Nibong Tebal", "Nu Sentral", "One Utama", "Queensbay Mall", "Setapak Central", "Setia City Mall", "Sunway Carnival", "Sunway Putra", "Sunway Pyramid", "The Gardens", "TRX"],  // Boat Noodle COCO outlets (store list, Dec 2026)
   VERSION: "v1.0 · 1 Dec 2026 · L&D (Wan)"
 };
