@@ -16,6 +16,8 @@
 .startlink{text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:18px;text-decoration:none;font:600 15px var(--display);display:flex;flex-direction:column;gap:6px;min-height:120px}.startlink b{font-size:20px;color:var(--green)}.startlink span{color:var(--soft);font-weight:500;font-size:13px}
 </style><style>#camModal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:12px}#camModal .cm-box{background:#fff;border-radius:16px;width:100%;max-width:520px;min-width:0;overflow:hidden;max-height:100%;padding:12px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}#camModal .cm-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}#camModal .cm-top span{color:#B3261E;font-weight:600}#camModal video{display:block;width:100%;min-width:0;max-width:100%;height:auto;border-radius:10px;background:#000;flex:1;min-height:0;max-height:60vh;object-fit:contain}#camModal .cm-msg{margin:0;font-size:14px}#camModal .cm-btns{display:flex;gap:10px}#camModal button{flex:1;min-height:48px;border-radius:12px;font:700 16px var(--display,Arial);border:2px solid var(--green,#0F5C3A);background:#fff;color:var(--green,#0F5C3A)}#camModal .cm-go{background:var(--green,#0F5C3A);color:#fff}#camModal .cm-go:disabled{opacity:.5}button.cam{width:100%;font-family:inherit}.tin{display:flex;gap:6px;align-items:stretch}.tin input{flex:1;min-width:0}.tin .pm{min-width:48px;border-radius:10px;border:1.5px solid var(--line,#D9E6DD);background:#fff;font:700 20px Arial;color:var(--green,#0F5C3A)}</style>
 <style>html,body{max-width:100%;overflow-x:hidden}.st{white-space:normal!important;max-width:100%;overflow-wrap:anywhere;display:inline-block}.bar .in{flex-wrap:wrap;min-width:0}.bar .msg{min-width:0;overflow-wrap:anywhere;white-space:normal}.vp{white-space:normal}</style>
+<style>.bar .msg{max-height:none!important;overflow:visible!important}.todo1{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.todo1 .vp,.todoall .vp{min-height:36px!important;padding:4px 10px!important;margin:0!important}.todo1 .nx{background:var(--green,#0F5C3A)!important;color:#fff!important;border-color:var(--green,#0F5C3A)!important}.todoall{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:22vh;overflow-y:auto;padding:2px}.wrap{padding-bottom:180px!important}</style>
+<style>@media (max-width:600px){.bar{padding-top:6px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important}.bar .in{gap:6px!important}.bar .chip{font-size:12px!important;padding:3px 7px!important}#fb-t,#fb-time,#b-q,#b-s,#b-c,#b-time{display:none!important}.bar .btn{padding:8px 14px!important;min-height:40px!important;font-size:14px!important}.todo1{font-size:13px}.todoall{max-height:30vh}}</style>
 </head><body>
 <script src="js/config.js?v=20261202e"></script><script src="js/store.js?v=20261202e"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style><title>TRX Daily Check</title>
@@ -279,7 +281,7 @@ const coldOk=(u,v)=>u.startsWith('Chiller')?(v>=0&&v<=4):(v>=-22&&v<=-18);
 const HEAT=[['h1','Noodle Station · Induction 1',v=>v>=80,'≥ 80 °C'],['h2','Noodle Station · Induction 2',v=>v>=80,'≥ 80 °C'],['h3','Wok Station · Wok Burner',v=>v>=70,'≥ 70 °C'],['h4','Air Fryer',v=>v>=70,'≥ 70 °C'],['h5','Deep Fryer (chicken only)',v=>v>=70,'≥ 70 °C'],['h6','Steamer',v=>v>60,'> 60 °C']];
 
 // ---------- lists ----------
-const SOUPS=['Pathumthani','Ayutthaya','Khao Soi'];
+const SOUPS=['Pathumthani','Ayutthaya','Khao Soi','Namsai'];
 const PRODS=['Drinks','Noodle','Wok','Side','Topping','Dessert'];
 const RS=['Busy / peak hour','Short of staff','Not trained yet',"Staff don't know the standard",'Staff know but did not do it','Other'];
 const A_GEN=['Coach on the spot','Buddy with a trained staff','Retrain','Refresher class','Report to manager / DC'];
@@ -348,17 +350,17 @@ const PF=[
 {id:'F1.3.1',no:'1.3.1',type:'units',kind:'checks',fixed:perSt([SV,KL,DW],()=>({l:'Handwash sink'})),photoAlways:1,camTxt:'📷 Photo of the sink area',checks:[{k:'clean',l:'Sink clean',L:['Clean','Not clean']},{k:'bin',l:'Step bin',L:AVL},{k:'soap',l:'Hand soap',L:AVL},{k:'poster',l:'Handwash poster',L:AVL},{k:'san',l:'Sanitizer',L:AVL},{k:'tissue',l:'Tissue',L:AVL}],q:'Handwash sink at this station: take a photo, then check each item.',acts:A_FS},
 {id:'F1.3.2a',no:'1.3.2',type:'units',kind:'ok',avail:1,availQ:'S-4 sanitizer spray bottle at this station?',availY:'Yes, it is here',availN:'N/A · shared with another station',fixed:perSt([SV,ND,PT,KL],()=>({l:'S-4 sanitizer spray bottle'})),okQ:'Filled, labelled and working?',okL:['OK','Not OK'],camTxt:'📷 Photo of the S-4 spray bottle',q:'Sanitizer: S-4 spray bottle at this station. Take a photo.',ex:'Example: Floor shares 1 bottle with the Noodle station, so the Noodle station answers N/A. Need at least 1 S-4 bottle at the floor and 1 in the kitchen. Spray S-4 on the surface, not on the cloth.',acts:A_FS},
 {id:'F1.3.2b',no:'1.3.2',type:'units',kind:'ok',avail:1,availQ:'Cloth used at this station?',availY:'Yes, cloth here',availN:'N/A · no cloth at this station',colourStd:1,fixed:[{loc:SV,l:'Floor cloth',std:'Green'},{loc:ND,l:'Noodle cloth',std:'Red'},{loc:PT,l:'Pantry (beverage) cloth',std:'Blue'},{loc:KL,l:'Kitchen cloth',std:'Red'}],okQ:'Clean, not smelly?',okL:['OK','Not OK'],camTxt:'📷 Photo of the cloth',extra:{f:'colour',label:'Cloth colour in use',opts:['Green','Red','Blue','Yellow','White','Other']},q:'Cloth: right colour, clean, at this station. Take a photo.',ex:'Cloth standard: Floor Green · Noodle Red · Pantry (beverage) Blue · Kitchen Red. CAYG: wipe spills, clean with M-1, wipe with a wet cloth, then spray S-4 on the surface and let it air dry.',acts:A_FS},
-{id:'F1.5.5',no:'1.5.5',type:'units',kind:'ok',fixed:perSt([SV,ND,PT,KL,DW],st=>st===SV?[{l:'Floor'},{l:'Service counter'},{l:'Customer table'}]:[{l:'Floor'},{l:'Working table'}]),okQ:'Condition',okL:['OK','Not OK'],q:'Clean As You Go: take a photo of the floor and the working table (Service: also 1 customer table), then OK or not.',acts:A_FS},
+{id:'F1.5.5',no:'1.5.5',type:'units',kind:'ok',fixed:perSt([SV,ND,PT,KL,DW],st=>st===SV?[{l:'Floor'},{l:'Service counter'},{l:'Customer table'}]:st===ND?[{l:'Floor'},{l:'Working table'},{l:'Noodle blancher (boiler) water',okQ:'Water',okL:['Clean','Dirty']}]:[{l:'Floor'},{l:'Working table'}]),okQ:'Condition',okL:['OK','Not OK'],q:'Clean As You Go: take a photo of the floor and the working table (Service: also 1 customer table), then OK or not.',acts:A_FS},
 {id:'F1.4.4',no:'1.4.4',type:'units',kind:'ok',fixed:perSt([SV,ND,PT,KL,DW,BK],()=>({l:'Pest trap'})),avail:1,extra:{f:'trap',label:'Trap type',opts:['Insect light trap','Hoy Hoy trap','Rodent glue board']},okQ:'Good condition?',q:'Pest trap at this station? If there is one, take a photo and check the condition.',acts:A_PEST},
 {id:'F2.0.3a',no:'2.0.3',at:KT,type:'obs',q:'Observe: staff wash hands properly (soap, rub 20 seconds, rinse, dry)?'},
 {id:'F2.0.3b',no:'2.0.3',at:KT,type:'obs',q:'Observe: staff use gloves correctly (change after raw food, not touching money or phone)?'},
 // Service and stations (slices)
-{id:'F1.2.2',no:'1.2.2',type:'units',kind:'ok',stations:[ND,PT,KL],perStation:1,unit:'product',extra:{f:'item',label:'Product'},q:'Labelling: take a photo of 1 product at this station. Covered, labelled, within expiry?',acts:A_FS},
+{id:'F1.2.2',no:'1.2.2',type:'units',kind:'ok',stations:[ND,PT,KL],perStation:3,unit:'product',extra:{f:'item',label:'Product'},camTxt:'📷 Photo of the label',q:'Labelling: take a photo of at least 3 products at this station. Covered, labelled, within expiry?',ex:'Tap Add product 3 times. Each label shows item, date and time prepared, expiry and name.',acts:A_FS},
 {id:'FB',no:'B',g:'F',type:'units',kind:'temp',stations:[SV,ND,PT,KL,BK],unit:'chiller or freezer',max:10,maxNote:'Up to 5 chillers and 5 freezers in total. A shared chiller is recorded once, at the stop where it stands.',q:'Cold holding: chiller and freezer temperature at this station',camTxt:'📷 Live photo of the thermometer',ex:'Tap Add, pick chiller or freezer, take a LIVE photo of the thermometer (gallery photos are not allowed), then type the number. Freezer is minus: tap ± to make it −18. Chiller 0–4 °C · Freezer −18 to −22 °C.',acts:A_TEMP},
-{id:'FC1',no:'C',at:ND,type:'probe',min:80,max:null,n:3,q:'Noodle station: soup temperature, probe all 3 soups (Pathumthani, Ayutthaya, Khao Soi).',ex:'Pick the soup. Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a live photo and type the number. Minimum 80 °C.',acts:A_TEMP},
+{id:'FC1',no:'C',at:ND,type:'probe',min:80,max:null,n:4,wait:'Not ready yet',q:'Noodle station: soup temperature, probe all 4 soups (Pathumthani, Ayutthaya, Khao Soi, Namsai).',ex:'Morning: if a soup is not boiled yet, tap Not ready yet. Evening: every soup must be checked. Pick the soup. Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a live photo and type the number. Minimum 80 °C.',acts:A_TEMP},
 {id:'F1.6.1',no:'1.6.1',at:PT,type:'photoAns',photo:1,q:'Drinking water supply available and visually clean.',photoTxt:'Photo of the water',acts:A_FS},
 {id:'FC5',no:'C',at:PT,type:'ftemps',rows:[{l:'Steamer · Sangkaya',min:70,std:'70 °C or above'}],q:'Steamer: food temperature of Sangkaya.',ex:'Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a live photo and type the number. Minimum 70 °C.',acts:A_TEMP},
-{id:'FC4',no:'C',at:KL,type:'ftemps',rows:[{l:'Wok · Krapow',min:70,std:'70 °C or above'},{l:'Air fryer · Ayam Legend',min:70,std:'70 °C or above'},{l:'Deep fryer · fried item',min:70,std:'70 °C or above'}],q:'Food temperature: probe 1 cooked item from each.',ex:'Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a live photo and type the number. Minimum 70 °C.',acts:A_TEMP},
+{id:'FC4',no:'C',at:KL,type:'ftemps',wait:'No order yet',rows:[{l:'Wok · Krapow',min:70,std:'70 °C or above'},{l:'Air fryer · Ayam Legend',min:70,std:'70 °C or above'},{l:'Deep fryer · fried item',min:70,std:'70 °C or above'}],q:'Food temperature: probe 1 cooked item from each (when there is an order).',ex:'Morning: no order yet for an item? Tap No order yet. Evening: every item must be checked. Use the probe thermometer: put the probe about 2 cm into the food, wait until the number stops changing, then take a live photo and type the number. Minimum 70 °C.',acts:A_TEMP},
 {id:'FC2',no:'C',at:KL,type:'ftemps',rows:[{l:'Deep fryer oil',min:null,std:'standard to confirm with QA'}],q:'Deep fryer: oil temperature. Take a photo, then OK or not.',acts:A_FS},
 {id:'FC3',no:'C',at:KL,type:'photoAns',photo:1,labels:['Good','Change needed'],q:'Deep fryer: oil condition (colour, smell, no heavy foam).',photoTxt:'Photo of the oil',acts:A_FS},
 // Kitchen while inside
@@ -410,11 +412,12 @@ let isOwner=false,offline=false,db=null,sample=null,aiOK=false,checks=[],fsDocs=
 const st={},photos={};
 const ALL=P.concat(PF);const byId=id=>ALL.find(x=>x.id===id);
 PF.forEach(p=>{if(p.id.startsWith('F1.1.'))p.order=0;});
-function initSt(p){st[p.id]=p.type==='probe'?{rows:Array.from({length:p.n},(_,i)=>({soup:SOUPS[i]||''}))}:p.type==='units'?{rows:p.fixed?p.fixed.map(f=>({loc:f.loc,label:f.l,std:f.std,only:f.only})):[]}:p.type==='ftemps'?{rows:p.rows.map(()=>({}))}:p.type==='parts'?{parts:{}}:p.type==='tables'?{t:[{},{}]}:{};}
+function initSt(p){st[p.id]=p.type==='probe'?{rows:Array.from({length:p.n},(_,i)=>({soup:SOUPS[i]||''}))}:p.type==='units'?{rows:p.fixed?p.fixed.map(f=>({loc:f.loc,label:f.l,std:f.std,only:f.only,okQ:f.okQ,okL:f.okL})):[]}:p.type==='ftemps'?{rows:p.rows.map(()=>({}))}:p.type==='parts'?{parts:{}}:p.type==='tables'?{t:[{},{}]}:{};}
 ALL.forEach(initSt);
 function rowBad(p,r){if(p.avail&&r.avail!=='yes')return false;if(p.kind==='temp')return r.val!=null&&r.kind&&!tempOk(r.kind,r.val);if(p.kind==='match')return !!r[p.extra.f]&&r[p.extra.f]!==r.std;let b=p.kind==='ok'&&r.ok===false;if(p.checks)b=b||ck(p,r).some(c=>r.chk?.[c.k]===false);if(p.colourStd)b=b||(!!r.colour&&r.colour!==r.std);return b;}
 const ck=(p,r)=>p.checks.filter(c=>!r.only||r.only.includes(c.k));
 const needPhoto=(p,r)=>!(p.checks&&!p.photoAlways&&p.checks.every(c=>r.chk?.[c.k]===false));
+const canWait=p=>!!p.wait&&fsMeta.session!=='PM';const waiting=(p,r)=>canWait(p)&&r.wait===true;
 const ftBad=(d,r)=>d.min==null?r.ok===false:(r.temp!=null&&(r.temp<d.min||(d.max!=null&&r.temp>d.max)));
 
 // ---------- status ----------
@@ -422,8 +425,8 @@ function status(p,sta){const s=st[p.id];let miss=[];let fail=false;
   if(p.cond&&!p.cond())return{s:'na',miss,skip:1};
   const need=()=>{if(p.reasons){if(!s.reason)miss.push('why');}else if(!(s.why||'').trim())miss.push('why');if(!s.action)miss.push('action');};
   switch(p.type){
-  case 'probe':s.rows.forEach((r,i)=>{if(!r.soup)miss.push('soup '+(i+1));if(!photos[p.id+'|'+i])miss.push('photo '+(i+1));if(r.temp==null)miss.push('temp '+(i+1));else if(r.temp<p.min||r.temp>(p.max??1e9))fail=true;});if(fail)need();break;
-  case 'ftemps':s.rows.forEach((r,i)=>{const d=p.rows[i];if(!photos[p.id+'|'+i])miss.push('photo '+(i+1));if(r.temp==null)miss.push('temp '+(i+1));if(d.min==null&&r.ok==null)miss.push('OK? '+(i+1));if(ftBad(d,r))fail=true;});if(fail)need();break;
+  case 'probe':s.rows.forEach((r,i)=>{if(!r.soup)miss.push('soup '+(i+1));if(waiting(p,r))return;if(!photos[p.id+'|'+i])miss.push('photo '+(i+1));if(r.temp==null)miss.push('temp '+(i+1));else if(r.temp<p.min||r.temp>(p.max??1e9))fail=true;});if(fail)need();if(!miss.length&&s.rows.every(r=>waiting(p,r)))return{s:'na',miss:[]};break;
+  case 'ftemps':s.rows.forEach((r,i)=>{const d=p.rows[i];if(waiting(p,r))return;if(!photos[p.id+'|'+i])miss.push('photo '+(i+1));if(r.temp==null)miss.push('temp '+(i+1));if(d.min==null&&r.ok==null)miss.push('OK? '+(i+1));if(ftBad(d,r))fail=true;});if(fail)need();if(!miss.length&&s.rows.every(r=>waiting(p,r)))return{s:'na',miss:[]};break;
   case 'photoAns':if(p.pick&&!s[p.pick.f])miss.push(p.pick.label.toLowerCase());if(!s.ans){miss.push('answer');break;}if(s.ans==='na')return{s:'na',miss};
     if((p.photo===1||(p.photo==='fail'&&s.ans==='neg'))&&!photos[p.id+'|0'])miss.push('photo');if(s.ans==='neg'){fail=true;need();}break;
   case 'obs':if(!s.ans){miss.push('answer');break;}if(s.ans==='na')return{s:'na',miss};if(s.ans==='NO'||s.ans==='MIX'){fail=true;if(!s.reason)miss.push('why');if(!s.action)miss.push('action');}break;
@@ -432,8 +435,8 @@ function status(p,sta){const s=st[p.id];let miss=[];let fail=false;
   case 'tables':{const all=[];s.t.forEach((t,i)=>{['food','svc','place'].forEach(k=>{if(t[k]==null)miss.push(`table ${i+1} ${k==='svc'?'service':k}`);else all.push(t[k]);});});
     if(all.length===6){const avg=all.reduce((a,b)=>a+b,0)/6;s.avg=Math.round(avg*10)/10;fail=all.some(x=>x===1);}break;}
   case 'units':{const list=s.rows.map((r,i)=>[r,i]).filter(([r])=>!sta||r.loc===sta);
-    if(sta&&!list.length){if(p.perStation)miss.push('add 1 here');else return{s:'opt',miss};}
-    if(!sta){if(p.perStation){for(const x of p.stations)if(!s.rows.some(r=>r.loc===x))miss.push(x);}else if(!s.rows.length)miss.push('add at least 1');}
+    if(sta&&list.length<(p.perStation||1)){if(p.perStation)miss.push(`add ${(p.perStation||1)-list.length} more here`);else return{s:'opt',miss};}
+    if(!sta){if(p.perStation){for(const x of p.stations)if(s.rows.filter(r=>r.loc===x).length<p.perStation)miss.push(x);}else if(!s.rows.length)miss.push('add at least 1');}
     list.forEach(([r,i])=>{const n=(sta&&p.fixed&&list.length>1)||!sta?(' · '+(r.label||r.loc)):'';if(p.avail){if(!r.avail){miss.push((p.availQ?'here or N/A?':'trap here?')+n);return;}if(r.avail==='no')return;}if(p.checks)ck(p,r).forEach(c=>{if(r.chk?.[c.k]==null)miss.push(c.l.toLowerCase()+n);});if(p.extra&&!(r[p.extra.f]||'').trim())miss.push(p.extra.label.toLowerCase()+n);if(p.kind==='temp'&&!r.kind)miss.push('chiller or freezer'+n);
       if(needPhoto(p,r)&&!photos[p.id+'|'+i])miss.push('photo'+n);if(p.kind==='temp'&&r.val==null)miss.push('temp'+n);if(p.kind==='ok'&&r.ok==null)miss.push('OK?'+n);
       if(rowBad(p,r)){fail=true;if(!(r.why||'').trim())miss.push('why'+n);if(!r.action)miss.push('action'+n);}});
@@ -450,8 +453,9 @@ const mustFail=()=>P.filter(p=>p.must&&status(p).s==='fail').length;
 const sel=(name,opts,val,ph='– pick –')=>`<select data-f="${name}"><option value="">${ph}</option>${opts.map(o=>`<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
 const cam=(key,txt='📷 Take photo')=>photos[key]?`<button type="button" class="cam done" data-cam="${key}"><img class="thumb" src="${photos[key]}" alt="Photo"> Retake</button>`:`<button type="button" class="cam" data-cam="${key}">${txt}</button>`;
 const tIn=(f,v,cls,frz)=>`<label>Temperature °C<span class="tin"><button type="button" class="pm" data-pm="${f}" aria-label="Plus or minus">±</button><input type="text" inputmode="decimal" pattern="-?[0-9]*[.,]?[0-9]*" data-f="${f}" value="${v??''}" class="${cls}" placeholder="${frz?'e.g. -18':'e.g. 4'}"></span></label>${frz&&v!=null&&v>0?'<span class="bad2">Freezer is minus. Tap ± to make it −'+v+'</span>':''}`;
+const waitBtn=(p,row)=>p.wait?(canWait(p)?`<div class="full">${btns('wait',[['1','⏳ '+p.wait,'na']],row.wait?'1':null)}</div>`:`<div class="full hint2">Evening: must check now (no “${esc(p.wait)}”).</div>`):'';
 const btns=(field,opts,val)=>`<div class="ans">${opts.map(([v,l,c])=>`<button class="${c}" data-set="${field}" data-v="${v}" aria-pressed="${val===v}">${esc(l)}</button>`).join('')}</div>`;
-const okBtns=(p,row)=>`<div><span class="lab2">${esc(p.okQ||'OK?')}</span>${btns('ok',[['1',(p.okL||['OK','Not OK'])[0],'y'],['0',(p.okL||['OK','Not OK'])[1],'n']],row.ok==null?null:row.ok?'1':'0')}</div>`;
+const okBtns=(p,row)=>{const L=row.okL||p.okL||['OK','Not OK'];return `<div><span class="lab2">${esc(row.okQ||p.okQ||'OK?')}</span>${btns('ok',[['1',L[0],'y'],['0',L[1],'n']],row.ok==null?null:row.ok?'1':'0')}</div>`;};
 function fixBox(p,s){return `<div class="fix">${p.reasons?`<label>Why did it happen?${sel('reason',p.reasons,s.reason)}</label>`:`<label style="grid-column:1/-1">Why did it happen? <span class="must">(must fill)</span><input data-f="why" value="${esc(s.why||'')}" placeholder="Short reason"></label>`}<label>Action${sel('action',p.acts||A_GEN,s.action)}</label><label style="grid-column:1/-1">Note (optional)<input data-f="note" value="${esc(s.note||'')}"></label></div>`;}
 function badgeHtml(p,sta){const r=status(p,sta);
   if(r.s==='opt')return '<span class="st na">Optional here · add if there is one</span>';
@@ -461,11 +465,11 @@ function card(p,sta){const s=st[p.id];let h='';const tag=p.g&&p.g!=='F'?`<span c
   h+=`<div class="top"><span class="no">${esc(p.no||p.id)}</span><div style="flex:1"><div class="qq">${tag}${esc(p.q)}${p.must?' <span class="must">★</span>':''}</div>${p.ex?`<div class="ex">${esc(p.ex)}</div>`:''}</div></div><div class="bd">${badgeHtml(p,sta)}</div>`;
   switch(p.type){
   case 'probe':s.rows.forEach((row,i)=>{const bad=row.temp!=null&&(row.temp<p.min||row.temp>(p.max??1e9));
-      h+=`<div class="row" data-row="${i}"><label>Probe ${i+1} · soup${sel('soup',SOUPS,row.soup)}</label>${cam(p.id+'|'+i,'📷 Live photo of the probe display')}${tIn('temp',row.temp,bad?'bad':row.temp!=null?'okk':'')}
+      h+=`<div class="row" data-row="${i}"><label>Probe ${i+1} · soup${sel('soup',SOUPS,row.soup)}</label>${waitBtn(p,row)}${waiting(p,row)?'</div>':''}`;if(waiting(p,row))return;h+=`${cam(p.id+'|'+i,'📷 Live photo of the probe display')}${tIn('temp',row.temp,bad?'bad':row.temp!=null?'okk':'')}
       <div class="full">${row.ai?`<span class="ai">${esc(row.ai)}</span>`:''}${bad?` <span class="bad2">${p.max==null?`Below ${p.min} °C`:`Out of range (${p.min}–${p.max} °C)`}</span>`:''}</div></div>`;});
     if(s.rows.some(x=>x.temp!=null&&(x.temp<p.min||x.temp>(p.max??1e9))))h+=fixBox(p,s);break;
   case 'ftemps':s.rows.forEach((row,i)=>{const d=p.rows[i];const bad=ftBad(d,row);
-      h+=`<div class="row" data-row="${i}"><div class="full" style="font-weight:700">${esc(d.l)} <span class="sid" style="color:var(--c)">${esc(d.std)}</span></div>${cam(p.id+'|'+i,'📷 Live photo of the display')}${tIn('temp',row.temp,bad?'bad':row.temp!=null&&d.min!=null?'okk':'')}${d.min==null?okBtns({okQ:'OK?'},row):''}
+      h+=`<div class="row" data-row="${i}"><div class="full" style="font-weight:700">${esc(d.l)} <span class="sid" style="color:var(--c)">${esc(d.std)}</span></div>${waitBtn(p,row)}${waiting(p,row)?'</div>':''}`;if(waiting(p,row))return;h+=`${cam(p.id+'|'+i,'📷 Live photo of the display')}${tIn('temp',row.temp,bad?'bad':row.temp!=null&&d.min!=null?'okk':'')}${d.min==null?okBtns({okQ:'OK?'},row):''}
       <div class="full">${row.ai?`<span class="ai">${esc(row.ai)}</span>`:''}${bad?' <span class="bad2">Not OK</span>':''}</div></div>`;});
     if(s.rows.some((x,i)=>ftBad(p.rows[i],x)))h+=fixBox(p,s);break;
   case 'photoAns':{const L=p.labels||['✓ Comply','✗ Not comply'];if(p.pick)h+=`<div class="row"><label>${esc(p.pick.label)}${sel(p.pick.f,p.pick.opts,s[p.pick.f])}</label></div>`;
@@ -513,6 +517,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(f==='part'){const nv=v==='na'?'na':v==='1';c.s.parts[c.part]=c.s.parts[c.part]===nv?undefined:nv;}
     else if(f==='chk'){const k=b.dataset.k;t.chk=t.chk||{};t.chk[k]=t.chk[k]===(v==='1')?undefined:v==='1';}
     else if(f==='ok'){t.ok=t.ok===(v==='1')?undefined:v==='1';}
+    else if(f==='wait'){t.wait=t.wait?undefined:true;}
     else t[f]=t[f]===v?undefined:v;rerender(c.id);return;}
   if(b.dataset.star){const t=target(c);const k=b.dataset.star,v=Number(b.dataset.v);t[k]=t[k]===v?undefined:v;rerender(c.id);return;}
   if(b.dataset.add){c.s.rows.push({loc:c.sta});rerender(c.id);return;}
@@ -582,7 +587,11 @@ async function readBin(id,i,file){const row=st[id].rows[i];if(!row||!aiOK)return
 const todoList=list=>list.filter(p=>status(p).s==null).map(p=>p.no||p.id);
 const todoIds=list=>list.filter(p=>status(p).s==null).map(p=>p.id);
 let confirmG=false,confirmF=false;
-function todoHtml(list,extra){const ids=todoIds(list);const b=(extra||[]).map(t=>`<b>${esc(t)}</b>`).concat(ids.map(id=>{const p=byId(id);return `<button type="button" class="vp" data-jump="${esc(id)}" style="min-height:30px;padding:2px 8px;margin:2px">${esc(p.no||p.id)} ➜</button>`;}));return b.length?'Still to do (tap to go): '+b.join(' '):'';}
+let todoAll=false;
+function todoHtml(list,extra){const ids=todoIds(list);const ex=extra||[];const n=ids.length+ex.length;if(!n)return '';const p0=ids[0]?byId(ids[0]):null;
+ const all=ids.map(id=>{const p=byId(id);return `<button type="button" class="vp" data-jump="${esc(id)}">${esc(p.no||p.id)} ➜</button>`;}).join('');
+ return `<div class="todo1"><span>Still to do: <b>${n}</b>${ex.length?' · <b>'+esc(ex.join(', '))+'</b>':''}</span>${p0?`<button type="button" class="vp nx" data-jump="${esc(ids[0])}">Next: ${esc(p0.no||p0.id)} ➜</button>`:''}${ids.length>1?`<button type="button" class="vp" data-todoall="1">${todoAll?'Hide ▲':'All ▼'}</button>`:''}</div>${todoAll&&ids.length>1?`<div class="todoall">${all}</div>`:''}`;}
+document.addEventListener('click',e=>{if(e.target.closest('[data-todoall]')){todoAll=!todoAll;update();}});
 function jumpTo(id){const el=document.querySelector(`.pt.todo[data-id="${CSS.escape(id)}"]`)||document.querySelector(`[data-id="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='4px solid var(--gold)';setTimeout(()=>el.style.outline='',4000);}}
 document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j)jumpTo(j.dataset.jump);});
 function toast(html,which){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:20;width:min(520px,calc(100% - 24px));background:#7A1F12;color:#fff;border-radius:14px;padding:12px 14px;font:600 14px var(--display);box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px';document.body.appendChild(t);}
@@ -616,7 +625,7 @@ function update(){
 function drawMeta(){$('fs-sess').innerHTML=btns('session',[['AM','☀️ Morning · 10 am–12 pm','y'],['PM','🌙 Evening · 6–8 pm','y']],fsMeta.session);
   $('fs-deliv').innerHTML=btns('deliv',[['Yes','Yes, delivery came','y'],['No','No delivery','n']],fsMeta.deliv);$('fs-dtime').hidden=fsMeta.deliv!=='Yes';}
 $('v-fs').addEventListener('click',e=>{const b=e.target.closest('button[data-set]');if(!b||b.closest('.pt'))return;const f=b.dataset.set;if(f!=='session'&&f!=='deliv')return;
-  fsMeta[f]=fsMeta[f]===b.dataset.v?'':b.dataset.v;if(f==='session'&&!fsMeta.deliv&&fsMeta.session==='PM')fsMeta.deliv='No';if(!fsStart)fsStart=Date.now();drawMeta();PF.filter(p=>p.cond).forEach(p=>rerender(p.id));update();});
+  fsMeta[f]=fsMeta[f]===b.dataset.v?'':b.dataset.v;if(f==='session'&&!fsMeta.deliv&&fsMeta.session==='PM')fsMeta.deliv='No';if(!fsStart)fsStart=Date.now();drawMeta();PF.filter(p=>p.cond||p.wait).forEach(p=>rerender(p.id));update();});
 
 // ---------- speed: 2 tables ----------
 $('sp-rows').innerHTML=[1,2].map(i=>`<div class="grid sp"><label>Table ${i} · table no.<input id="sp-t${i}" inputmode="numeric"></label>
