@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boat Noodle Checks</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap">
-<script src="js/config.js?v=20261203d"></script><script src="js/store.js?v=20261203d"></script><script src="js/aroi-items.js?v=20261203d"></script><script src="js/kb.js?v=20261203d"></script><script src="js/faq.js?v=20261203d"></script><script src="js/sop-data.js?v=20261203d"></script>
+<script src="js/config.js?v=20261207a"></script><script src="js/store.js?v=20261207a"></script><script src="js/aroi-items.js?v=20261207a"></script><script src="js/kb.js?v=20261207a"></script><script src="js/faq.js?v=20261207a"></script><script src="js/sop-data.js?v=20261207a"></script>
 <style>
 /* layout: left sidebar (logo + menu) · centre (the chosen check) · right (Ask panel), like a chat app */
 :root{--bg:#FFFFFF;--side:#0F5C3A;--ink:#1F2A24;--soft:#5A6B62;--green:#0F5C3A;--tint:#EEF5F0;--line:#DCE7E0;--brown:#3E2618;--gold:#F5B82E;
@@ -75,6 +75,8 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
 <button class="nav" data-go="home">Home</button>
 <div class="lbl">Daily</div>
 <button class="nav" data-go="daily">Daily Check</button>
+<div class="lbl">Survey</div>
+<button class="nav" data-go="survey">Regular Bowl Survey</button>
 <div class="lbl">Monthly</div>
 <button class="nav" data-go="aroi">AROI Walk</button>
 <div class="lbl">Learn</div>
@@ -108,8 +110,8 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
 </aside>
 <button class="fab" id="fab">💬 Kru Aroi</button>
 <script>
-const BUILD='20261203d';
-const PAGES={home:{t:'Home'},daily:{t:'Daily Check',src:'daily-check.html',cat:'daily'},aroi:{t:'AROI Walk',src:'aroi-walk.html',cat:'aroi'},manual:{t:'Food Safety Manual',src:'manual.html',cat:'food'},reports:{t:'Reports',src:'report.html',cat:'reports'},hq:{t:'Outlet Status',src:'hq.html',cat:'reports'},sopP:{t:'Product Quick Guide',src:'sop.html#product',cat:'sop'},sopF:{t:'Floor Service SOP',src:'sop.html#floor',cat:'sop'}};
+const BUILD='20261207a';
+const PAGES={home:{t:'Home'},daily:{t:'Daily Check',src:'daily-check.html',cat:'daily'},aroi:{t:'AROI Walk',src:'aroi-walk.html',cat:'aroi'},manual:{t:'Food Safety Manual',src:'manual.html',cat:'food'},reports:{t:'Reports',src:'report.html',cat:'reports'},hq:{t:'Outlet Status',src:'hq.html',cat:'reports'},survey:{t:'Regular Bowl Survey',src:'survey.html',cat:'all'},sopP:{t:'Product Quick Guide',src:'sop.html#product',cat:'sop'},sopF:{t:'Floor Service SOP',src:'sop.html#floor',cat:'sop'}};
 const CATNAME={all:'All topics',daily:'Daily Check',aroi:'AROI Walk',food:'Food safety',reports:'Reports',sop:'SOP'};
 const SUGG={all:['Chiller temperature?','How to handle a complaint?','What is the AROI Walk?','Pest sign, what now?'],daily:['How do I judge consistent?','Handwash sink: what to check?','Cloth colour code','Cleaning schedule'],aroi:['How is it scored?','What is a critical check?','Speed of service','Our target?'],food:['Soup temperature?','Dry storage rule','Hand washing steps','Food safety law'],reports:['How do I see results?','Download CSV'],sop:['Cha Yen','Pad Thai','Table setup','Guest journey']};
 const $=id=>document.getElementById(id);let cur='home',cat='all';

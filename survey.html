@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regular Bowl Survey</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261207a">
+<script src="js/config.js?v=20261207a"></script><script src="js/store.js?v=20261207a"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<style>
+.q{display:flex;flex-direction:column;gap:10px}
+.q h3{font-size:16px;line-height:1.35}.q h3 small{display:block;font:500 13px var(--body);color:var(--soft);margin-top:2px}
+.opts{display:grid;grid-template-columns:1fr;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;font:500 15px var(--body);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--tint);color:var(--green);font:700 15px var(--head)}
+.opt[aria-pressed="true"]{border-color:var(--green);background:var(--okt)}.opt[aria-pressed="true"] b{background:var(--green);color:#fff}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;font:600 15px var(--body);min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.sub2{font:600 13px var(--body);color:var(--soft);margin:4px 0 -2px}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.prog div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}.prog b{display:block;font:700 22px var(--head);color:var(--green);font-variant-numeric:tabular-nums}.prog span{font-size:13px;color:var(--soft)}
+.say{background:var(--goldt);border-radius:12px;padding:10px 14px;font-size:14px}
+details.box summary{cursor:pointer;font:600 16px var(--head);color:var(--green)}
+.err{color:var(--bad);font-weight:600}
+.num{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>🍜 Regular Bowl survey</h1><p class="sub">Ask one guest per table, at payment, after the meal. Do not explain the Regular Bowl before Q1.</p></header>
+
+<div class="box grid2">
+ <label>Outlet<select id="outlet"></select></label>
+ <label>Date<input id="date" type="date"></label>
+ <div><span class="sub2">Round</span><div class="seg" id="round"><button type="button" data-v="A">Round A</button><button type="button" data-v="B">Round B</button></div></div>
+ <div><span class="sub2">Meal</span><div class="seg" id="meal"><button type="button" data-v="Lunch">Lunch</button><button type="button" data-v="Dinner">Dinner</button></div></div>
+ <label>Asked by<input id="by" placeholder="Your name"></label>
+</div>
+
+<div class="prog" id="prog"></div>
+
+<div class="box grid2">
+ <label>Table no.<input id="table" inputmode="numeric" placeholder="e.g. 12"></label>
+ <label>Receipt no.<input id="receipt" placeholder="e.g. 102345"></label>
+</div>
+
+<p class="say">Say: “Thank you for coming. Can I ask you 5 short questions about your visit? It takes 1 minute.”</p>
+
+<section class="box q" id="q1"><h3>Q1. Before or during today's visit, did you see or hear about the Regular Bowl?<small>All that apply</small></h3><div class="opts"></div></section>
+<section class="box q" id="q2"><h3>Q2. Did you order a Regular Bowl today? Main reason<small>One only</small></h3>
+ <div class="seg" id="q2yn"><button type="button" data-v="Yes">Ordered</button><button type="button" data-v="No">Did not order</button></div>
+ <div class="opts" id="q2r"></div></section>
+<section class="box q" id="q3"><h3>Q3. One Regular Bowl replaces how many of your usual Small Bowls?</h3><div class="opts"></div></section>
+<section class="box q" id="q4"><h3>Q4. What would make you try a Regular Bowl next time?<small>One only</small></h3><div class="opts"></div></section>
+<section class="box q" id="q5"><h3>Q5. How often do you visit this outlet?</h3><div class="opts"></div></section>
+
+<details class="box" id="rec"><summary>Receipt details (R1, R2, R4) · fill from the receipt</summary>
+ <div class="num" style="margin-top:12px">
+  <label>Time<input id="time" type="time"></label>
+  <label>Guests<input id="guests" type="number" min="0" inputmode="numeric"></label>
+  <label>Regular Bowls<input id="rbowls" type="number" min="0" inputmode="numeric"></label>
+  <label>Small Bowls<input id="sbowls" type="number" min="0" inputmode="numeric"></label>
+  <label>Drinks<input id="drinks" type="number" min="0" inputmode="numeric"></label>
+  <label>Sides<input id="sides" type="number" min="0" inputmode="numeric"></label>
+  <label>Add-on toppings<input id="addons" type="number" min="0" inputmode="numeric"></label>
+  <label>Bill total (RM)<input id="bill" type="number" min="0" step="0.01" inputmode="decimal"></label>
+ </div>
+ <p class="sub2" style="margin-top:12px">R1 · Order channel</p><div class="seg" id="channel"><button type="button" data-v="QR">QR</button><button type="button" data-v="Staff">Keyed in by staff</button></div>
+ <p class="sub2" style="margin-top:12px">R2 · Regular Bowl ordered</p><div class="seg" id="timing"><button type="button" data-v="First order">In first order</button><button type="button" data-v="Added later">Added later</button><button type="button" data-v="None">None ordered</button></div>
+ <label style="margin-top:12px">Notes<textarea id="notes" placeholder="Anything the guest said"></textarea></label>
+</details>
+
+<p id="msg" class="note" aria-live="polite"></p>
+<div class="bar"><div class="in"><span class="chip" id="cnt">Not saved yet</span><button class="btn" id="save" type="button">Save and next table</button><span class="msg" id="barmsg"></span></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);const S=window.BN_STORE;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Q={
+ q1:[['a','QR menu'],['b','Staff told me'],['c','Poster / table card'],['d','Social media / online'],['e','No']],
+ q2y:[['a','Photo / flavour looked good'],['b','One bowl fills me up'],['c','Staff recommended it'],['d','Other']],
+ q2n:[['a',"Didn't notice it"],['b','Prefer Small Bowls to try more flavours'],['c','Too expensive'],['d','Too much food'],['e','Not sure how it tastes'],['f','Other']],
+ q3:[['a','1'],['b','2'],['c','3 or more'],['d',"None, I'd order it on top of Small Bowls"]],
+ q4:[['a','Staff recommendation'],['b','Photo at the top of the QR menu'],['c','Bundle with a drink or side at a small discount'],['d','A smaller, cheaper size'],['e','Nothing']],
+ q5:[['a','First time'],['b','A few times a year'],['c','Once a month or more'],['d','Once a week or more']]};
+const A={q1:new Set(),q2:'',q2r:'',q3:'',q4:'',q5:'',round:'',meal:'',channel:'',timing:''};
+function opts(el,list,key,multi){el.innerHTML=list.map(([k,t])=>`<button type="button" class="opt" data-k="${k}" aria-pressed="false"><b>${k}</b><span>${esc(t)}</span></button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k;
+  if(multi){const s=A[key];if(s.has(k))s.delete(k);else{if(k==='e')s.clear();else s.delete('e');s.add(k);}}else A[key]=A[key]===k?'':k;paint();};}
+function seg(id,key){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;A[key]=A[key]===b.dataset.v?'':b.dataset.v;if(key==='q2')A.q2r='';
+ if(key==='round'||key==='meal')try{localStorage.setItem('bn-survey-'+key,A[key])}catch(x){}paint();if(key==='round')drawProg();};}
+function paint(){
+ document.querySelectorAll('#q1 .opt').forEach(b=>b.setAttribute('aria-pressed',A.q1.has(b.dataset.k)));
+ ['q3','q4','q5'].forEach(k=>document.querySelectorAll('#'+k+' .opt').forEach(b=>b.setAttribute('aria-pressed',A[k]===b.dataset.k)));
+ const rl=A.q2==='Yes'?Q.q2y:A.q2==='No'?Q.q2n:[];const r=$('q2r');
+ if(r.dataset.for!==A.q2){r.dataset.for=A.q2;opts(r,rl,'q2r',false);}
+ r.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',A.q2r===b.dataset.k));
+ [['round','round'],['meal','meal'],['q2yn','q2'],['channel','channel'],['timing','timing']].forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',A[k]===b.dataset.v)));
+}
+opts(document.querySelector('#q1 .opts'),Q.q1,'q1',true);['q3','q4','q5'].forEach(k=>opts(document.querySelector('#'+k+' .opts'),Q[k],k,false));
+seg('round','round');seg('meal','meal');seg('q2yn','q2');seg('channel','channel');seg('timing','timing');
+// header fields
+const OUT=BN_CONFIG.OUTLETS||[];const lastO=localStorage.getItem('bn-survey-outlet')||'TRX';
+$('outlet').innerHTML=OUT.map(o=>`<option${o===lastO?' selected':''}>${esc(o)}</option>`).join('');
+$('outlet').onchange=()=>{try{localStorage.setItem('bn-survey-outlet',$('outlet').value)}catch(x){}drawProg();};
+const pad=n=>String(n).padStart(2,'0');const now=new Date();
+$('date').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;$('date').onchange=drawProg;
+$('by').value=localStorage.getItem('bn-survey-by')||'';$('by').onchange=()=>{try{localStorage.setItem('bn-survey-by',$('by').value.trim())}catch(x){}};
+A.round=localStorage.getItem('bn-survey-round')||'';A.meal=now.getHours()<16?'Lunch':'Dinner';
+function resetTable(){A.q1=new Set();A.q2='';A.q2r='';A.q3='';A.q4='';A.q5='';A.channel='';A.timing='';
+ ['table','receipt','guests','rbowls','sbowls','drinks','sides','addons','bill','notes'].forEach(k=>$(k).value='');
+ const d=new Date();$('time').value=pad(d.getHours())+':'+pad(d.getMinutes());$('rec').open=false;paint();window.scrollTo({top:0,behavior:'smooth'});}
+resetTable();
+const num=id=>$(id).value===''?null:Number($(id).value);
+$('save').onclick=async()=>{
+ const miss=[];if(!A.round)miss.push('Round');if(!A.meal)miss.push('Meal');if(!$('table').value.trim())miss.push('Table no.');if(!$('receipt').value.trim())miss.push('Receipt no.');
+ if(!A.q1.size)miss.push('Q1');if(!A.q2||!A.q2r)miss.push('Q2');if(!A.q3)miss.push('Q3');if(!A.q4)miss.push('Q4');if(!A.q5)miss.push('Q5');
+ if(miss.length){$('barmsg').innerHTML='<span class="err">Please fill: '+esc(miss.join(', '))+'</span>';return;}
+ const outlet=$('outlet').value,date=$('date').value,stamp=Date.now();
+ const rec={outlet,date,round:A.round,meal:A.meal,time:$('time').value,table:$('table').value.trim(),receipt:$('receipt').value.trim(),
+  q1:[...A.q1].sort().join(','),q2:A.q2,q2reason:A.q2r,q2code:(A.q2==='Yes'?'Y-':'N-')+A.q2r,q3:A.q3,q4:A.q4,q5:A.q5,
+  guests:num('guests'),regularBowls:num('rbowls'),smallBowls:num('sbowls'),drinks:num('drinks'),sides:num('sides'),addons:num('addons'),bill:num('bill'),
+  channel:A.channel,rbTiming:A.timing,notes:$('notes').value.trim(),by:$('by').value.trim(),savedAt:new Date().toISOString()};
+ const id=`${outlet}_${date}_${rec.round}_${rec.table}_${stamp}`.replace(/[^\w.-]/g,'_');
+ $('save').disabled=true;$('barmsg').textContent='Saving…';
+ try{await S.collection('bowlsurvey').doc(id).set(rec);$('barmsg').textContent=`Saved: table ${rec.table}, receipt ${rec.receipt}. Next table.`;mine.unshift(rec);resetTable();drawProg();}
+ catch(e){$('barmsg').innerHTML='<span class="err">Not saved: '+esc(e.message||e)+'</span>';}
+ finally{$('save').disabled=false;}
+};
+// progress: tables done per round for this outlet (target 30+ each, half lunch, half dinner)
+let all=[],mine=[];
+S.collection('bowlsurvey').onSnapshot(s=>{all=s.docs.map(d=>d.data());drawProg();});
+function drawProg(){const o=$('outlet').value;const seen=new Set();const rows=[...all,...mine].filter(r=>{const k=r.outlet+r.date+r.table+r.receipt+r.savedAt;if(seen.has(k))return false;seen.add(k);return r.outlet===o;});
+ const c=(rd,m)=>rows.filter(r=>r.round===rd&&(!m||r.meal===m)).length;const today=rows.filter(r=>r.date===$('date').value).length;
+ $('prog').innerHTML=[[c('A')+' / 30',`Round A · lunch ${c('A','Lunch')}, dinner ${c('A','Dinner')}`],[c('B')+' / 30',`Round B · lunch ${c('B','Lunch')}, dinner ${c('B','Dinner')}`],[today,'Tables today']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ $('cnt').textContent=`${o} · Round ${A.round||'?'}: ${A.round?c(A.round):0} tables`;}
+paint();drawProg();
+</script>
+</body></html>

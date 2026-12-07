@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boat Noodle Check Reports</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/site.css?v=20261203d">
-<script src="js/config.js?v=20261203d"></script><script src="js/store.js?v=20261203d"></script><script src="js/aroi-items.js?v=20261203d"></script>
+<link rel="stylesheet" href="css/site.css?v=20261207a">
+<script src="js/config.js?v=20261207a"></script><script src="js/store.js?v=20261207a"></script><script src="js/aroi-items.js?v=20261207a"></script>
 <style>
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi{border:1.5px solid var(--line);border-radius:12px;padding:12px}
@@ -22,6 +22,7 @@
 <section class="box"><div class="row"><h2>🚶 AROI Walk</h2><button class="btn ghost" data-csv="walk">Download CSV</button></div><div id="walk" class="scroll"></div><div id="walksec"></div><div id="walklow"></div></section>
 <section class="box"><div class="row"><h2>😊 Daily customer happiness</h2><button class="btn ghost" data-csv="guest">Download CSV</button></div><div id="guest" class="scroll"></div></section>
 <section class="box"><div class="row"><h2>🛡️ Daily food safety</h2><button class="btn ghost" data-csv="fs">Download CSV</button></div><div id="fs" class="scroll"></div><div id="fsissues"></div></section>
+<section class="box"><div class="row"><h2>🍜 Regular Bowl survey</h2><span><button class="btn ghost" data-csv="bowl">Download summary CSV</button> <button class="btn ghost" data-csv="bowlraw">Download all answers CSV</button></span></div><p class="note">Share of tables that gave each answer, Round A vs Round B. Q1 allows more than one answer.</p><div id="bowl" class="scroll"></div><div id="bowlrec"></div><div id="bowlraw" hidden></div></section>
 <p class="note">Data refreshes every minute. New results from other people appear after OneDrive syncs.</p>
 </div>
 <script>
@@ -30,9 +31,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pc=x=>x==null||isNaN(x)?'–':Math.round(x*100)+'%';const cls=x=>x==null?'':x>=.9?'g':x>=.8?'y':'r';
 const avg=a=>{a=a.filter(x=>typeof x==='number');return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
 const SEC=(window.AROI||{}).sections||[];const IT=(window.AROI||{}).items||[];
-let D={aroiwalk:[],checks:[],foodsafety:[]};const CSV={};
+let D={aroiwalk:[],checks:[],foodsafety:[],bowlsurvey:[]};const CSV={};
 $('m').value=new Date().toISOString().slice(0,7);
-['aroiwalk','checks','foodsafety'].forEach(c=>S.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>({id:d.id,...d.data()}));fillOutlets();draw();}));
+['aroiwalk','checks','foodsafety','bowlsurvey'].forEach(c=>S.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>({id:d.id,...d.data()}));fillOutlets();draw();}));
 function fillOutlets(){const set=new Set([...(BN_CONFIG.OUTLETS||[]),...Object.values(D).flat().map(x=>x.outlet).filter(Boolean)]);const cur=$('o').value;
   $('o').innerHTML='<option value="">All outlets</option>'+[...set].sort().map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('');}
 ['o','m'].forEach(k=>$(k).addEventListener('change',draw));
@@ -53,6 +54,28 @@ function draw(){
   const byO=(arr,f)=>{const m={};arr.forEach(x=>{(m[x.outlet||'?']=m[x.outlet||'?']||[]).push(x)});return Object.entries(m).sort().map(([o,a])=>f(o,a));};
   table('guest',['Outlet','Days checked','Average','Lowest','Latest date'],byO(G,(o,a)=>{const t=a.map(x=>x.total).filter(x=>typeof x==='number');return [o,new Set(a.map(x=>x.date)).size,P(avg(t)),P(t.length?Math.min(...t):null),a.map(x=>x.date).sort().pop()]}));
   table('fs',['Outlet','Checks (AM + PM)','Average','Issues','Temps out','Latest date'],byO(F,(o,a)=>[o,a.length,P(avg(a.map(x=>x.pct))),a.reduce((s,x)=>s+((x.issues||[]).length),0),a.reduce((s,x)=>s+((x.out||[]).length),0),a.map(x=>x.date).sort().pop()]));
+
+  // ---- Regular Bowl survey ----
+  const B=pick(D.bowlsurvey);const R={A:B.filter(x=>x.round==='A'),B:B.filter(x=>x.round==='B')};
+  const QS=[['Q1 Saw or heard about it','q1',[['a','QR menu'],['b','Staff told me'],['c','Poster / table card'],['d','Social media / online'],['e','No']],true],
+   ['Q2 Ordered a Regular Bowl','q2code',[['Y-a','Ordered: photo / flavour looked good'],['Y-b','Ordered: one bowl fills me up'],['Y-c','Ordered: staff recommended it'],['Y-d','Ordered: other'],['N-a',"Not ordered: didn't notice it"],['N-b','Not ordered: prefer Small Bowls to try more flavours'],['N-c','Not ordered: too expensive'],['N-d','Not ordered: too much food'],['N-e','Not ordered: not sure how it tastes'],['N-f','Not ordered: other']]],
+   ['Q3 One Regular Bowl replaces','q3',[['a','1 Small Bowl'],['b','2 Small Bowls'],['c','3 or more'],['d',"None, on top of Small Bowls"]]],
+   ['Q4 Would make them try it','q4',[['a','Staff recommendation'],['b','Photo at the top of the QR menu'],['c','Bundle with a drink or side'],['d','A smaller, cheaper size'],['e','Nothing']]],
+   ['Q5 How often they visit','q5',[['a','First time'],['b','A few times a year'],['c','Once a month or more'],['d','Once a week or more']]]];
+  const share=(arr,f)=>arr.length?arr.filter(f).length/arr.length:null;const P2=x=>({t:pc(x),v:x==null?'':Math.round(x*100)});
+  const rowsB=[['Tables surveyed','',R.A.length,R.B.length]];
+  rowsB.push(['Q2 Ordered a Regular Bowl','Total ordered',P2(share(R.A,x=>x.q2==='Yes')),P2(share(R.B,x=>x.q2==='Yes'))]);
+  QS.forEach(([q,k,list,multi])=>list.forEach(([c,t])=>rowsB.push([q,c+' · '+t,P2(share(R.A,x=>multi?String(x[k]||'').split(',').includes(c):x[k]===c)),P2(share(R.B,x=>multi?String(x[k]||'').split(',').includes(c):x[k]===c))])));
+  let lastQ='';rowsB.forEach(r=>{if(r[0]===lastQ)r[0]='';else lastQ=r[0];});
+  table('bowl',['Question','Answer','Round A','Round B'],rowsB);
+  const per=(arr,k)=>{const g=arr.reduce((s,x)=>s+(Number(x.guests)||0),0);const v=arr.reduce((s,x)=>s+(Number(x[k])||0),0);return g?(v/g).toFixed(2):'–';};
+  const sh=(arr,f)=>pc(share(arr.filter(x=>x.channel||x.rbTiming),f));
+  $('bowlrec').innerHTML=B.length?'<h3 style="margin:14px 0 6px">From the receipts (tables with receipt details)</h3><div class="scroll"><table><tr><th>Per guest</th><th>Round A</th><th>Round B</th></tr>'+
+   [['Regular Bowls','regularBowls'],['Small Bowls','smallBowls'],['Drinks','drinks'],['Sides','sides'],['Add-on toppings','addons'],['Bill (RM)','bill']].map(([l,k])=>`<tr><td>${l}</td><td>${per(R.A,k)}</td><td>${per(R.B,k)}</td></tr>`).join('')+
+   `<tr><td>Ordered on QR (R1)</td><td>${sh(R.A,x=>x.channel==='QR')}</td><td>${sh(R.B,x=>x.channel==='QR')}</td></tr>`+
+   `<tr><td>Regular Bowl in first order (R2, of tables that ordered one)</td><td>${pc(share(R.A.filter(x=>x.rbTiming&&x.rbTiming!=='None'),x=>x.rbTiming==='First order'))}</td><td>${pc(share(R.B.filter(x=>x.rbTiming&&x.rbTiming!=='None'),x=>x.rbTiming==='First order'))}</td></tr></table></div>`:'';
+  const RAW=['round','date','meal','time','outlet','table','receipt','q1','q2','q2reason','q3','q4','q5','guests','regularBowls','smallBowls','drinks','sides','addons','bill','channel','rbTiming','notes','by'];
+  CSV.bowlraw=[RAW,...B.sort((a,b)=>String(a.round+a.date+a.time).localeCompare(b.round+b.date+b.time)).map(x=>RAW.map(k=>x[k]??''))];
   const iss={};F.forEach(f=>[...(f.issues||[]),...(f.out||[]).map(x=>'Temp: '+x)].forEach(t=>{const k=String(typeof t==='object'?JSON.stringify(t):t).slice(0,120);iss[k]=(iss[k]||0)+1}));
   const it=Object.entries(iss).sort((a,b)=>b[1]-a[1]).slice(0,8);
   $('fsissues').innerHTML=it.length?'<h3 style="margin:14px 0 6px">Most common food safety issues</h3><div class="scroll"><table><tr><th>Issue</th><th>Times</th></tr>'+it.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')+'</table></div>':'';
