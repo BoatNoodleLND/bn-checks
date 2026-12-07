@@ -60,7 +60,7 @@ function draw(){
   const QS=[['Q1 Saw or heard about it','q1',[['a','QR menu'],['b','Staff told me'],['c','Poster / table card'],['d','Social media / online'],['f','Folded menu'],['e','No']],true],
    ['Q2 Ordered a Regular Bowl','q2code',[['Y-a','Ordered: photo / flavour looked good'],['Y-b','Ordered: one bowl fills me up'],['Y-c','Ordered: staff recommended it'],['Y-d','Ordered: other'],['N-a',"Not ordered: didn't notice it"],['N-b','Not ordered: prefer Small Bowls to try more flavours'],['N-c','Not ordered: too expensive'],['N-d','Not ordered: too much food'],['N-e','Not ordered: not sure how it tastes'],['N-f','Not ordered: other']]],
    ['Q3 One Regular Bowl replaces','q3',[['a','1 Small Bowl'],['b','2 Small Bowls'],['c','3 or more'],['d',"None, on top of Small Bowls"]]],
-   ['Q4 Would make them try it','q4',[['a','Staff recommendation'],['b','Photo at the top of the QR menu'],['c','Bundle with a drink or side'],['d','A smaller, cheaper size'],['e','Nothing']]],
+   ['Q4 Would push them to order it','q4',[['a','Staff suggests it'],['b','Photo first on the QR menu'],['c','Set with a drink or side, lower price'],['d','Smaller Regular Bowl, lower price'],['e','Nothing, stay with Small Bowls']]],
    ['Q5 How often they visit','q5',[['a','First time'],['b','A few times a year'],['c','Once a month or more'],['d','Once a week or more']]]];
   const share=(arr,f)=>arr.length?arr.filter(f).length/arr.length:null;const P2=x=>({t:pc(x),v:x==null?'':Math.round(x*100)});
   const rowsB=[['Tables surveyed','',R.A.length,R.B.length]];

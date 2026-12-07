@@ -8,6 +8,7 @@
 <style>
 .q{display:flex;flex-direction:column;gap:10px}
 .q h3{font-size:16px;line-height:1.35}.q h3 small{display:block;font:500 13px var(--body);color:var(--soft);margin-top:2px}
+.bm{display:block;font:italic 400 13px/1.3 var(--body);color:var(--soft);margin-top:2px}
 .opts{display:grid;grid-template-columns:1fr;gap:8px}
 .opt{display:flex;gap:10px;align-items:center;text-align:left;font:500 15px var(--body);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer}
 .opt b{flex:none;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--tint);color:var(--green);font:700 15px var(--head)}
@@ -49,7 +50,7 @@ details.box summary{cursor:pointer;font:600 16px var(--head);color:var(--green)}
  <div class="seg" id="q2yn"><button type="button" data-v="Yes">Ordered</button><button type="button" data-v="No">Did not order</button></div>
  <div class="opts" id="q2r"></div></section>
 <section class="box q" id="q3"><h3>Q3. One Regular Bowl replaces how many of your usual Small Bowls?</h3><div class="opts"></div></section>
-<section class="box q" id="q4"><h3>Q4. What would make you try a Regular Bowl next time?<small>One only</small></h3><div class="opts"></div></section>
+<section class="box q" id="q4"><h3>Q4. On your next visit, what will push you to order this Regular Bowl?<i class="bm">Pada lawatan seterusnya, apa yang akan mendorong anda untuk memesan Regular Bowl ini?</i><small>One only / Pilih satu</small></h3><div class="opts"></div></section>
 <section class="box q" id="q5"><h3>Q5. How often do you visit this outlet?</h3><div class="opts"></div></section>
 
 <details class="box" id="rec"><summary>Receipt details (R1, R2, R4) · fill from the receipt</summary>
@@ -79,10 +80,10 @@ const Q={
  q2y:[['a','Photo / flavour looked good'],['b','One bowl fills me up'],['c','Staff recommended it'],['d','Other']],
  q2n:[['a',"Didn't notice it"],['b','Prefer Small Bowls to try more flavours'],['c','Too expensive'],['d','Too much food'],['e','Not sure how it tastes'],['f','Other']],
  q3:[['a','1'],['b','2'],['c','3 or more'],['d',"None, I'd order it on top of Small Bowls"]],
- q4:[['a','Staff recommendation'],['b','Photo at the top of the QR menu'],['c','Bundle with a drink or side at a small discount'],['d','A smaller, cheaper size'],['e','Nothing']],
+ q4:[['a','Staff suggests it to me','Staf cadangkan kepada saya'],['b','I see its photo first on the QR menu','Saya nampak gambarnya dahulu di menu QR'],['c','It comes as a set with a drink or side, at a lower price','Dijual sebagai set dengan minuman atau makanan sampingan, pada harga lebih murah'],['d','A smaller Regular Bowl at a lower price','Regular Bowl saiz lebih kecil, pada harga lebih murah'],['e',"Nothing, I'll stay with Small Bowls",'Tiada, saya kekal dengan Small Bowl']],
  q5:[['a','First time'],['b','A few times a year'],['c','Once a month or more'],['d','Once a week or more']]};
 const A={q1:new Set(),q2:'',q2r:'',q3:'',q4:'',q5:'',round:'',meal:'',channel:'',timing:''};
-function opts(el,list,key,multi){el.innerHTML=list.map(([k,t])=>`<button type="button" class="opt" data-k="${k}" aria-pressed="false"><b>${k}</b><span>${esc(t)}</span></button>`).join('');
+function opts(el,list,key,multi){el.innerHTML=list.map(([k,t,bm])=>`<button type="button" class="opt" data-k="${k}" aria-pressed="false"><b>${k}</b><span>${esc(t)}${bm?`<i class="bm">${esc(bm)}</i>`:''}</span></button>`).join('');
  el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k;
   if(multi){const s=A[key];if(s.has(k))s.delete(k);else{if(k==='e')s.clear();else s.delete('e');s.add(k);}}else A[key]=A[key]===k?'':k;paint();};}
 function seg(id,key){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;A[key]=A[key]===b.dataset.v?'':b.dataset.v;if(key==='q2')A.q2r='';
