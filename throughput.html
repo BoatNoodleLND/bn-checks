@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Throughput Check</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/site.css?v=20261208b">
-<script src="js/config.js?v=20261208b"></script><script src="js/store.js?v=20261208b"></script>
+<link rel="stylesheet" href="css/site.css?v=20261208c">
+<script src="js/config.js?v=20261208c"></script><script src="js/store.js?v=20261208c"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
 .tabs{display:flex;gap:8px}.tabs button{flex:1;font:600 15px var(--body);min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
@@ -53,6 +53,7 @@
   <label>Items finished<input id="items" type="number" min="0" inputmode="numeric"></label>
   <label>Orders not finished<input id="wait" type="number" min="0" inputmode="numeric"></label>
  </div>
+ <div id="subwrap" hidden><span class="sub2">Items finished, by type (the total adds up by itself)</span><div class="num big" id="subs"></div></div>
  <div><span class="sub2">Busy the whole 15 minutes? (orders waiting all the time)</span><div class="seg yn" id="busy"><button type="button" data-v="Y">Y · Busy all the time</button><button type="button" data-v="N">N · Had free time</button></div></div>
  <label>What you saw (optional)<input id="note" placeholder="e.g. bowls finished, 1 staff on break"></label>
  <button class="btn" id="save" type="button">Save this block</button>
@@ -86,7 +87,8 @@
 <script>
 const $=id=>document.getElementById(id);const S=window.BN_STORE;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ST=[['Noodle','Bowls handed to the pass','All noodle bowls'],['Wok','Wok dishes handed to the pass','All wok dishes'],['Side','Side dishes handed to the pass','All side dishes'],['Beverage','Drinks handed to the pass','All drinks'],['Service','Dishes and drinks put on the tables','All food and drink items'],['Dishwasher','Bowls and dishes washed, ready to use','All food and drink items']];
+const ST=[['Noodle','Items handed to the pass, by type','Noodle items',['Signature Noodle','Medium Bowl','Yum','Topping']],['Wok','Wok dishes handed to the pass','All wok dishes'],['Side','Side dishes handed to the pass','All side dishes'],['Beverage','Drinks and desserts handed to the pass, by type','Beverage items',['Drinks','Dessert']]];
+const SUB=s=>(ST.find(x=>x[0]===s)||[])[3]||null;const fk=n=>n.replace(/\W+/g,'_');
 const pad=n=>String(n).padStart(2,'0');const LS={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const toMin=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};const toT=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 // session
@@ -120,34 +122,37 @@ $('blksel').onchange=()=>{manualBlk=$('blksel').value;fillForm();};
 setInterval(()=>{if(!manualBlk){const b=curBlock();if(b!==$('blk').dataset.b)fillForm();}},30000);
 // data
 let LOG=[],SES={};
-S.collection('throughput').onSnapshot(s=>{LOG=s.docs.map(d=>d.data());drawGrid();drawRes();});
+S.collection('throughput').onSnapshot(s=>{LOG=s.docs.map(d=>d.data()).filter(x=>!x.removed);drawGrid();drawRes();});
 S.collection('throughput_session').onSnapshot(s=>{SES={};s.docs.forEach(d=>SES[d.id]=d.data());fillPos();drawRes();});
 const docId=(st,b)=>(sid()+'_'+st+'_'+b.replace(':','')).replace(/[^\w-]/g,'_');
 function fillForm(){const b=blk();$('blk').textContent=b||'–';$('blk').dataset.b=b;
  $('blksel').innerHTML=blocks().map(x=>`<option${x===b?' selected':''}>${x}</option>`).join('');
  $('blknote').textContent=b?`Count what happened from ${b} to ${toT(toMin(b)+15)}. ${manualBlk?'(You picked this block.)':'Picked by the clock. Change it if you are late.'}`:'Set the start and end time.';
  const r=LOG.find(x=>x.sessionId===sid()&&x.station===station&&x.block===b);
- $('staff').value=r?.staff??'';$('items').value=r?.items??'';$('wait').value=r?.waiting??'';$('note').value=r?.note??'';busy=r?.busy||'';
+ $('staff').value=r?.staff??'';$('items').value=r?.items??'';drawSubs(r);$('wait').value=r?.waiting??'';$('note').value=r?.note??'';busy=r?.busy||'';
  $('save').textContent=r?'Update this block':'Save this block';paint();}
-$('save').onclick=async()=>{const b=blk();const miss=[];if(!station)miss.push('station');if(!b)miss.push('block');
+$('save').onclick=async()=>{const b=blk();const miss=[];if(!station)miss.push('station');const sub=SUB(station);let brk={};if(sub){let any=false,t=0;sub.forEach(n=>{const v=document.querySelector(`[data-sub="${fk(n)}"]`).value;if(v!==''){any=true;brk[n]=+v;t+=+v;}});$('items').value=any?t:'';}if(!b)miss.push('block');
  ['staff','items','wait'].forEach(k=>{if($(k).value==='')miss.push({staff:'staff',items:'items finished',wait:'orders not finished'}[k]);});if(!busy)miss.push('busy Y/N');
  if(miss.length){$('msg').innerHTML='<span class="err">Please fill: '+esc(miss.join(', '))+'</span>';return;}
- const rec={sessionId:sid(),outlet:$('outlet').value,date:$('date').value,peak,block:b,minutes:15,station,staff:+$('staff').value,items:+$('items').value,busy,waiting:+$('wait').value,note:$('note').value.trim(),by:$('by').value.trim(),savedAt:new Date().toISOString()};
+ const rec={sessionId:sid(),outlet:$('outlet').value,date:$('date').value,peak,block:b,minutes:15,station,staff:+$('staff').value,items:+$('items').value,busy,waiting:+$('wait').value,breakdown:sub?sub.map(n=>n+' '+(brk[n]??0)).join(' · '):'',note:$('note').value.trim(),by:$('by').value.trim(),savedAt:new Date().toISOString()};
  $('save').disabled=true;$('msg').textContent='Saving…';
+ if(sub)sub.forEach(n=>rec['items_'+fk(n)]=brk[n]??0);
  try{await S.collection('throughput').doc(docId(station,b)).set(rec);LOG=LOG.filter(x=>!(x.sessionId===rec.sessionId&&x.station===station&&x.block===b)).concat(rec);
   $('msg').textContent=`Saved: ${station} ${b} · ${rec.items} items · ${rec.waiting} not finished · busy ${busy}.`;manualBlk='';drawGrid();drawRes();fillForm();}
  catch(e){$('msg').innerHTML='<span class="err">Not saved: '+esc(e.message||e)+'</span>';}finally{$('save').disabled=false;}};
+function drawSubs(r){const sub=SUB(station);$('subwrap').hidden=!sub;$('items').closest('label').style.display=sub?'none':'';if(!sub){$('subs').innerHTML='';return;}
+ $('subs').innerHTML=sub.map(n=>`<label>${esc(n)}<input data-sub="${fk(n)}" type="number" min="0" inputmode="numeric" value="${r&&r['items_'+fk(n)]!=null?r['items_'+fk(n)]:''}"></label>`).join('');}
 function rows(){return LOG.filter(x=>x.sessionId===sid());}
 function drawGrid(){const b=blocks(),R=rows();
  $('grid').innerHTML='<table><tr><th>Station</th>'+b.map(x=>`<th>${x}</th>`).join('')+'</tr>'+ST.map(([s])=>'<tr><td>'+esc(s)+'</td>'+b.map(x=>{const r=R.find(y=>y.station===s&&y.block===x);return r?`<td class="${r.busy==='Y'?'b':'f'}" title="${esc(r.by||'')}">${r.items}</td>`:'<td>·</td>';}).join('')+'</tr>').join('')+'</table>';}
 // POS
-$('sold').innerHTML=ST.map(([s,,p])=>`<label>${esc(s)}<small style="font-weight:400"> · ${esc(p)}</small><input data-sold="${esc(s)}" type="number" min="0" inputmode="numeric"></label>`).join('');
+$('sold').innerHTML=ST.map(([s,,p,sub])=>sub?sub.map(n=>`<label>${esc(s)} · ${esc(n)}<input data-soldsub="${esc(s)}|${esc(n)}" type="number" min="0" inputmode="numeric"></label>`).join(''):`<label>${esc(s)}<small style="font-weight:400"> · ${esc(p)}</small><input data-sold="${esc(s)}" type="number" min="0" inputmode="numeric"></label>`).join('');
 function fillPos(){const v=SES[sk()]||{};$('pax').value=v.pax??'';$('left').value=v.left??'';$('snote').value=v.note??'';door=v.door||'';
- document.querySelectorAll('[data-sold]').forEach(i=>i.value=(v.sold||{})[i.dataset.sold]??'');paint();}
+ document.querySelectorAll('[data-sold]').forEach(i=>i.value=(v.sold||{})[i.dataset.sold]??'');document.querySelectorAll('[data-soldsub]').forEach(i=>i.value=(v.soldSub||{})[i.dataset.soldsub]??'');paint();}
 $('savepos').onclick=async()=>{if($('pax').value===''){$('msg2').innerHTML='<span class="err">Please fill customers (pax).</span>';return;}
- const sold={};document.querySelectorAll('[data-sold]').forEach(i=>{if(i.value!=='')sold[i.dataset.sold]=+i.value;});
- const rec={sessionId:sid(),outlet:$('outlet').value,date:$('date').value,peak,start:$('start').value,end:$('end').value,pax:+$('pax').value,door,left:$('left').value===''?null:+$('left').value,note:$('snote').value.trim(),by:$('by').value.trim(),sold,savedAt:new Date().toISOString()};
- Object.entries(sold).forEach(([k,v])=>rec['sold_'+k]=v);
+ const sold={},soldSub={};document.querySelectorAll('[data-sold]').forEach(i=>{if(i.value!=='')sold[i.dataset.sold]=+i.value;});document.querySelectorAll('[data-soldsub]').forEach(i=>{if(i.value!==''){soldSub[i.dataset.soldsub]=+i.value;const st=i.dataset.soldsub.split('|')[0];sold[st]=(sold[st]||0)+(+i.value);}});
+ const rec={sessionId:sid(),outlet:$('outlet').value,date:$('date').value,peak,start:$('start').value,end:$('end').value,pax:+$('pax').value,door,left:$('left').value===''?null:+$('left').value,note:$('snote').value.trim(),by:$('by').value.trim(),sold,soldSub,savedAt:new Date().toISOString()};
+ Object.entries(sold).forEach(([k,v])=>rec['sold_'+k]=v);Object.entries(soldSub).forEach(([k,v])=>rec['sold_'+fk(k)]=v);
  try{await S.collection('throughput_session').doc(sk()).set(rec);SES[sk()]=rec;$('msg2').textContent='Saved. See 3 · Result.';drawRes();}
  catch(e){$('msg2').innerHTML='<span class="err">Not saved: '+esc(e.message||e)+'</span>';}};
 // result
@@ -164,7 +169,7 @@ function drawRes(){const C=calc(),v=SES[sk()]||{};const ok=C.filter(x=>x.cph!=nu
  $('verdict').innerHTML=(bn?`<p class="banner" style="background:#F6D3CF"><b>Bottleneck: ${esc(bn.s)}</b> · about ${f(bn.cph,0)} customers per hour.</p>`:'<p class="note">The result shows when stations have busy blocks (Y) and the POS numbers are saved.</p>')+warn;}
 function csv(name,rows){const t=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv'}));a.download=name;a.click();}
 $('csvlog').onclick=()=>csv(`throughput-station-log-${sid()}.csv`,[['Session ID','Block start time','Minutes','Station','Staff on station','Items finished in this block','Busy the whole block? (Y/N)','Orders waiting at end of block','What you saw'],
- ...rows().sort((a,b)=>(a.block+a.station).localeCompare(b.block+b.station)).map(x=>[x.sessionId,x.block,'',x.station,x.staff,x.items,x.busy,x.waiting,x.note])]);
+ ...rows().sort((a,b)=>(a.block+a.station).localeCompare(b.block+b.station)).map(x=>[x.sessionId,x.block,'',x.station,x.staff,x.items,x.busy,x.waiting,[x.breakdown,x.note].filter(Boolean).join(' · ')])]);
 $('csvres').onclick=()=>{const v=SES[sk()]||{};csv(`throughput-station-results-${sid()}.csv`,[['Session ID','Station','POS items sold, start–end'],...ST.map(([s])=>[sid(),s,(v.sold||{})[s]??''])]);};
 // tabs
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['count','pos','res'].forEach(t=>{const el=$('t-'+t);el.hidden=t!==b.dataset.t;if(!el.hidden&&t!=='count')el.style.display='flex';});};
