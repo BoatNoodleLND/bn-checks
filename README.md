@@ -8,6 +8,7 @@ index.html          Start page
 daily-check.html    Daily Check (customer happiness, food safety, cleaning schedule, pest prep)
 aroi-walk.html      AROI Walk · 70 checks · DC + Outlet Manager
 manual.html         Food Safety Manual (module chapters, QA documents, print forms)
+throughput.html     Throughput Check (peak bottleneck: count per station per 15 min, POS, result, CSV for the Excel log)
 survey.html         Regular Bowl customer survey (5 questions + receipt checks, Round A / B)
 report.html         Reports by outlet and month, CSV download (incl. Regular Bowl survey)
 js/config.js        Settings: outlet list, phone link (API_URL)

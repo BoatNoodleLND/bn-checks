@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Throughput Check</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261208b">
+<script src="js/config.js?v=20261208b"></script><script src="js/store.js?v=20261208b"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<style>
+.tabs{display:flex;gap:8px}.tabs button{flex:1;font:600 15px var(--body);min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:84px;font:600 15px var(--body);min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.seg.yn button[data-v="Y"][aria-pressed="true"]{background:#B3261E;border-color:#B3261E}
+.sub2{display:block;font:600 13px var(--body);color:var(--soft);margin:0 0 6px}
+.sess{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.sess b{font:700 16px var(--head);color:var(--green)}
+.blk{font:700 30px var(--head);color:var(--green);font-variant-numeric:tabular-nums}
+.big input{font-size:22px;font-weight:700;text-align:center}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hintx{font-size:13px;color:var(--soft);background:var(--tint);border-radius:10px;padding:8px 12px}
+.grid{overflow-x:auto}.grid table{font-size:13px}.grid td,.grid th{text-align:center;padding:6px}.grid td:first-child,.grid th:first-child{text-align:left}
+.grid td.f{background:var(--okt);font-weight:700}.grid td.b{background:#F6D3CF;font-weight:700}
+.res td.bn{background:#F6D3CF;color:#B3261E;font-weight:700}
+.err{color:var(--bad);font-weight:600}
+.step{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>⏱️ Throughput Check</h1><p class="sub">Find the bottleneck: the station that limits how many customers we serve at peak. We count, not judge.</p></header>
+
+<div class="box">
+ <div class="sess" id="sessline"></div>
+ <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Change outlet, date, peak or time</summary>
+  <div class="grid2" style="margin-top:10px">
+   <label>Outlet<select id="outlet"></select></label>
+   <label>Date<input id="date" type="date"></label>
+   <div><span class="sub2">Peak</span><div class="seg" id="peak"><button type="button" data-v="Lunch">Lunch</button><button type="button" data-v="Dinner">Dinner</button></div></div>
+   <label>Start<input id="start" type="time" step="900"></label>
+   <label>End<input id="end" type="time" step="900"></label>
+  </div></details>
+</div>
+
+<div class="tabs" id="tabs"><button type="button" data-t="count" aria-pressed="true">1 · Count</button><button type="button" data-t="pos" aria-pressed="false">2 · After peak</button><button type="button" data-t="res" aria-pressed="false">3 · Result</button></div>
+
+<!-- COUNT -->
+<section id="t-count" class="box" style="display:flex;flex-direction:column;gap:14px">
+ <label>Your name<input id="by" placeholder="e.g. Wan"></label>
+ <div><span class="sub2">My station</span><div class="seg" id="station"></div></div>
+ <p class="hintx" id="what"></p>
+ <div><span class="sub2">15-minute block</span><div style="display:flex;gap:10px;align-items:center"><span class="blk" id="blk">–</span><select id="blksel" style="max-width:160px" aria-label="Change block"></select></div><p class="note" id="blknote"></p></div>
+ <div class="num big">
+  <label>Staff on station<input id="staff" type="number" min="0" inputmode="numeric"></label>
+  <label>Items finished<input id="items" type="number" min="0" inputmode="numeric"></label>
+  <label>Orders not finished<input id="wait" type="number" min="0" inputmode="numeric"></label>
+ </div>
+ <div><span class="sub2">Busy the whole 15 minutes? (orders waiting all the time)</span><div class="seg yn" id="busy"><button type="button" data-v="Y">Y · Busy all the time</button><button type="button" data-v="N">N · Had free time</button></div></div>
+ <label>What you saw (optional)<input id="note" placeholder="e.g. bowls finished, 1 staff on break"></label>
+ <button class="btn" id="save" type="button">Save this block</button>
+ <p id="msg" class="note" aria-live="polite"></p>
+ <div><span class="sub2">Done so far (number = items finished · red = busy · green = had free time)</span><div class="grid" id="grid"></div></div>
+</section>
+
+<!-- POS -->
+<section id="t-pos" class="box" hidden style="flex-direction:column;gap:14px">
+ <p class="note">After the peak, take these from POS for the same start–end time.</p>
+ <div class="num">
+  <label>Customers (pax)<input id="pax" type="number" min="0" inputmode="numeric"></label>
+  <label>Customers who left<input id="left" type="number" min="0" inputmode="numeric"></label>
+ </div>
+ <div><span class="sub2">Customers waiting at the door during the peak?</span><div class="seg" id="door"><button type="button" data-v="Y">Y · Yes</button><button type="button" data-v="N">N · No</button></div></div>
+ <div><span class="sub2">POS items sold, start–end</span><div class="num" id="sold"></div></div>
+ <label>Notes (menu change, events, staff short…)<input id="snote"></label>
+ <button class="btn" id="savepos" type="button">Save POS numbers</button>
+ <p id="msg2" class="note" aria-live="polite"></p>
+</section>
+
+<!-- RESULT -->
+<section id="t-res" class="box" hidden style="flex-direction:column;gap:12px">
+ <div id="verdict"></div>
+ <div class="scroll res" id="restab"></div>
+ <p class="note">Customers per hour = items per hour at full speed (busy blocks only) ÷ items per customer (POS). Lowest = bottleneck.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="csvlog" type="button">Download Station Log CSV</button><button class="btn ghost" id="csvres" type="button">Download Station Results CSV</button></div>
+ <p class="note">The CSVs use the same columns as the Throughput Bottleneck Log in Excel, so you can paste them straight in.</p>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);const S=window.BN_STORE;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST=[['Noodle','Bowls handed to the pass','All noodle bowls'],['Wok','Wok dishes handed to the pass','All wok dishes'],['Side','Side dishes handed to the pass','All side dishes'],['Beverage','Drinks handed to the pass','All drinks'],['Service','Dishes and drinks put on the tables','All food and drink items'],['Dishwasher','Bowls and dishes washed, ready to use','All food and drink items']];
+const pad=n=>String(n).padStart(2,'0');const LS={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const toMin=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};const toT=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+// session
+const now=new Date();const OUT=BN_CONFIG.OUTLETS||['TRX'];
+$('outlet').innerHTML=OUT.map(o=>`<option${o===LS.get('bn-tp-outlet','TRX')?' selected':''}>${esc(o)}</option>`).join('');
+$('date').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+let peak=now.getHours()<16?'Lunch':'Dinner';
+const DEF={Lunch:['12:00','14:00'],Dinner:['18:00','20:00']};
+function setTimes(){const s=LS.get('bn-tp-'+peak+'-start',DEF[peak][0]),e=LS.get('bn-tp-'+peak+'-end',DEF[peak][1]);$('start').value=s;$('end').value=e;}
+setTimes();
+const sid=()=>{const d=$('date').value.replace(/-/g,'').slice(2);return `${$('outlet').value}-${d}-${peak}`;};
+const sk=()=>sid().replace(/[^\w-]/g,'_');
+const blocks=()=>{const a=[];for(let m=toMin($('start').value);m<toMin($('end').value);m+=15)a.push(toT(m));return a;};
+let station=LS.get('bn-tp-station','');let busy='',door='';let manualBlk='';
+$('by').value=LS.get('bn-tp-by','');$('by').onchange=()=>LS.set('bn-tp-by',$('by').value.trim());
+$('outlet').onchange=()=>{LS.set('bn-tp-outlet',$('outlet').value);drawAll();};$('date').onchange=drawAll;
+$('start').onchange=$('end').onchange=()=>{LS.set('bn-tp-'+peak+'-start',$('start').value);LS.set('bn-tp-'+peak+'-end',$('end').value);drawAll();};
+function seg(id,list,get,setf){const el=$(id);if(list)el.innerHTML=list.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;setf(b.dataset.v);paint();};}
+const paint=()=>{[['peak',peak],['station',station],['busy',busy],['door',door]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
+ const s=ST.find(x=>x[0]===station);$('what').innerHTML=s?`<b>Items finished at ${esc(s[0])}</b> = ${esc(s[1])}. Count items, not orders: 1 order of 3 bowls = 3.`:'Pick your station first.';};
+seg('peak',null,null,v=>{peak=v;setTimes();drawAll();});seg('station',ST.map(x=>x[0]),null,v=>{station=v;LS.set('bn-tp-station',v);fillForm();});
+seg('busy',null,null,v=>busy=v);seg('door',null,null,v=>door=v);
+// current block
+function curBlock(){const b=blocks();if(!b.length)return '';const d=new Date();const today=$('date').value===`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+ if(!today)return b[0];const m=d.getHours()*60+d.getMinutes();const s=toMin(b[0]);
+ // the block that just ended (count at the end of each 15 min); while inside the first block, that block
+ let i=Math.floor((m-s)/15)-((m-s)%15<10&&m-s>=15?1:0);i=Math.max(0,Math.min(b.length-1,i));return b[i];}
+const blk=()=>manualBlk&&blocks().includes(manualBlk)?manualBlk:curBlock();
+$('blksel').onchange=()=>{manualBlk=$('blksel').value;fillForm();};
+setInterval(()=>{if(!manualBlk){const b=curBlock();if(b!==$('blk').dataset.b)fillForm();}},30000);
+// data
+let LOG=[],SES={};
+S.collection('throughput').onSnapshot(s=>{LOG=s.docs.map(d=>d.data());drawGrid();drawRes();});
+S.collection('throughput_session').onSnapshot(s=>{SES={};s.docs.forEach(d=>SES[d.id]=d.data());fillPos();drawRes();});
+const docId=(st,b)=>(sid()+'_'+st+'_'+b.replace(':','')).replace(/[^\w-]/g,'_');
+function fillForm(){const b=blk();$('blk').textContent=b||'–';$('blk').dataset.b=b;
+ $('blksel').innerHTML=blocks().map(x=>`<option${x===b?' selected':''}>${x}</option>`).join('');
+ $('blknote').textContent=b?`Count what happened from ${b} to ${toT(toMin(b)+15)}. ${manualBlk?'(You picked this block.)':'Picked by the clock. Change it if you are late.'}`:'Set the start and end time.';
+ const r=LOG.find(x=>x.sessionId===sid()&&x.station===station&&x.block===b);
+ $('staff').value=r?.staff??'';$('items').value=r?.items??'';$('wait').value=r?.waiting??'';$('note').value=r?.note??'';busy=r?.busy||'';
+ $('save').textContent=r?'Update this block':'Save this block';paint();}
+$('save').onclick=async()=>{const b=blk();const miss=[];if(!station)miss.push('station');if(!b)miss.push('block');
+ ['staff','items','wait'].forEach(k=>{if($(k).value==='')miss.push({staff:'staff',items:'items finished',wait:'orders not finished'}[k]);});if(!busy)miss.push('busy Y/N');
+ if(miss.length){$('msg').innerHTML='<span class="err">Please fill: '+esc(miss.join(', '))+'</span>';return;}
+ const rec={sessionId:sid(),outlet:$('outlet').value,date:$('date').value,peak,block:b,minutes:15,station,staff:+$('staff').value,items:+$('items').value,busy,waiting:+$('wait').value,note:$('note').value.trim(),by:$('by').value.trim(),savedAt:new Date().toISOString()};
+ $('save').disabled=true;$('msg').textContent='Saving…';
+ try{await S.collection('throughput').doc(docId(station,b)).set(rec);LOG=LOG.filter(x=>!(x.sessionId===rec.sessionId&&x.station===station&&x.block===b)).concat(rec);
+  $('msg').textContent=`Saved: ${station} ${b} · ${rec.items} items · ${rec.waiting} not finished · busy ${busy}.`;manualBlk='';drawGrid();drawRes();fillForm();}
+ catch(e){$('msg').innerHTML='<span class="err">Not saved: '+esc(e.message||e)+'</span>';}finally{$('save').disabled=false;}};
+function rows(){return LOG.filter(x=>x.sessionId===sid());}
+function drawGrid(){const b=blocks(),R=rows();
+ $('grid').innerHTML='<table><tr><th>Station</th>'+b.map(x=>`<th>${x}</th>`).join('')+'</tr>'+ST.map(([s])=>'<tr><td>'+esc(s)+'</td>'+b.map(x=>{const r=R.find(y=>y.station===s&&y.block===x);return r?`<td class="${r.busy==='Y'?'b':'f'}" title="${esc(r.by||'')}">${r.items}</td>`:'<td>·</td>';}).join('')+'</tr>').join('')+'</table>';}
+// POS
+$('sold').innerHTML=ST.map(([s,,p])=>`<label>${esc(s)}<small style="font-weight:400"> · ${esc(p)}</small><input data-sold="${esc(s)}" type="number" min="0" inputmode="numeric"></label>`).join('');
+function fillPos(){const v=SES[sk()]||{};$('pax').value=v.pax??'';$('left').value=v.left??'';$('snote').value=v.note??'';door=v.door||'';
+ document.querySelectorAll('[data-sold]').forEach(i=>i.value=(v.sold||{})[i.dataset.sold]??'');paint();}
+$('savepos').onclick=async()=>{if($('pax').value===''){$('msg2').innerHTML='<span class="err">Please fill customers (pax).</span>';return;}
+ const sold={};document.querySelectorAll('[data-sold]').forEach(i=>{if(i.value!=='')sold[i.dataset.sold]=+i.value;});
+ const rec={sessionId:sid(),outlet:$('outlet').value,date:$('date').value,peak,start:$('start').value,end:$('end').value,pax:+$('pax').value,door,left:$('left').value===''?null:+$('left').value,note:$('snote').value.trim(),by:$('by').value.trim(),sold,savedAt:new Date().toISOString()};
+ Object.entries(sold).forEach(([k,v])=>rec['sold_'+k]=v);
+ try{await S.collection('throughput_session').doc(sk()).set(rec);SES[sk()]=rec;$('msg2').textContent='Saved. See 3 · Result.';drawRes();}
+ catch(e){$('msg2').innerHTML='<span class="err">Not saved: '+esc(e.message||e)+'</span>';}};
+// result
+function calc(){const R=rows(),v=SES[sk()]||{};const pax=v.pax;
+ return ST.map(([s])=>{const L=R.filter(x=>x.station===s),B=L.filter(x=>x.busy==='Y');const iph=B.length?B.reduce((a,x)=>a+x.items*60/(x.minutes||15),0)/B.length:null;
+  const sold=(v.sold||{})[s];const ipc=pax&&sold!=null?sold/pax:null;const cph=iph!=null&&ipc?iph/ipc:null;
+  const avg=k=>L.length?L.reduce((a,x)=>a+(+x[k]||0),0)/L.length:null;
+  return {s,blocks:L.length,busy:B.length,iph,ipc,cph,staff:avg('staff'),wait:avg('waiting'),maxw:L.length?Math.max(...L.map(x=>+x.waiting||0)):null};});}
+const f=(x,d=1)=>x==null?'–':(+x).toFixed(d);
+function drawRes(){const C=calc(),v=SES[sk()]||{};const ok=C.filter(x=>x.cph!=null);const bn=ok.length?ok.reduce((a,b)=>b.cph<a.cph?b:a):null;
+ $('restab').innerHTML='<table><tr><th>Station</th><th>Customers per hour</th><th>Items per hour (busy only)</th><th>Items per customer</th><th>Busy blocks</th><th>Staff (avg)</th><th>Orders waiting (max)</th></tr>'+
+  C.map(x=>`<tr><td${bn&&x.s===bn.s?' class="bn"':''}>${esc(x.s)}${bn&&x.s===bn.s?' · bottleneck':''}</td><td${bn&&x.s===bn.s?' class="bn"':''}>${f(x.cph,0)}</td><td>${f(x.iph,0)}</td><td>${f(x.ipc,2)}</td><td>${x.busy} of ${x.blocks}${x.blocks&&!x.busy?' · spare capacity':x.busy&&x.busy<3?' · too few':''}</td><td>${f(x.staff)}</td><td>${x.maxw??'–'}</td></tr>`).join('')+'</table>';
+ const warn=v.door==='N'?'<p class="banner">No customers waited at the door. Going faster may not bring more sales.</p>':'';
+ $('verdict').innerHTML=(bn?`<p class="banner" style="background:#F6D3CF"><b>Bottleneck: ${esc(bn.s)}</b> · about ${f(bn.cph,0)} customers per hour.</p>`:'<p class="note">The result shows when stations have busy blocks (Y) and the POS numbers are saved.</p>')+warn;}
+function csv(name,rows){const t=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv'}));a.download=name;a.click();}
+$('csvlog').onclick=()=>csv(`throughput-station-log-${sid()}.csv`,[['Session ID','Block start time','Minutes','Station','Staff on station','Items finished in this block','Busy the whole block? (Y/N)','Orders waiting at end of block','What you saw'],
+ ...rows().sort((a,b)=>(a.block+a.station).localeCompare(b.block+b.station)).map(x=>[x.sessionId,x.block,'',x.station,x.staff,x.items,x.busy,x.waiting,x.note])]);
+$('csvres').onclick=()=>{const v=SES[sk()]||{};csv(`throughput-station-results-${sid()}.csv`,[['Session ID','Station','POS items sold, start–end'],...ST.map(([s])=>[sid(),s,(v.sold||{})[s]??''])]);};
+// tabs
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['count','pos','res'].forEach(t=>{const el=$('t-'+t);el.hidden=t!==b.dataset.t;if(!el.hidden&&t!=='count')el.style.display='flex';});};
+function drawAll(){$('sessline').innerHTML=`Session <b>${esc(sid())}</b> · ${esc($('start').value)}–${esc($('end').value)} · 15-minute blocks`;manualBlk='';fillForm();drawGrid();fillPos();drawRes();}
+paint();drawAll();
+</script>
+</body></html>
