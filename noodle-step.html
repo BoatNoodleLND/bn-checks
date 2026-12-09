@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Noodle Step Check</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261209a">
+<script src="js/config.js?v=20261209a"></script><script src="js/store.js?v=20261209a"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:120px;font:600 14px var(--body);min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:84px;font:600 15px var(--body);min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.sub2{display:block;font:600 13px var(--body);color:var(--soft);margin:0 0 6px}
+.sess{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.sess b{font:700 16px var(--head);color:var(--green)}
+.slot{font:700 30px var(--head);color:var(--green);font-variant-numeric:tabular-nums}
+.hintx{font-size:13px;color:var(--soft);background:var(--tint);border-radius:10px;padding:8px 12px;margin:0}
+.flow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font:600 12px var(--body);color:var(--soft)}.flow span.s{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--ink)}.flow span.q{background:#FFF1D6;border-radius:8px;padding:4px 8px;color:#8A5A00}
+.ctr{display:grid;grid-template-columns:1fr;gap:10px}
+.ci{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.ci .lab{flex:1}.ci .lab b{display:block;font:700 15px var(--head)}.ci .lab small{color:var(--soft)}
+.ci button{width:54px;height:54px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:700 26px var(--head);color:var(--green);cursor:pointer}
+.ci .v{min-width:48px;text-align:center;font:700 30px var(--head);font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.steps button{min-height:58px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:600 14px var(--body);cursor:pointer;color:var(--ink)}
+.steps button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.timer{font:700 54px var(--head);text-align:center;font-variant-numeric:tabular-nums;color:var(--green)}
+.go{width:100%;min-height:84px;border-radius:18px;border:0;font:700 26px var(--head);color:#fff;background:var(--green);cursor:pointer}
+.go.stop{background:#B3261E}
+.grid{overflow-x:auto}.grid table{font-size:13px;width:100%}.grid td,.grid th{text-align:center;padding:6px}.grid td:first-child,.grid th:first-child{text-align:left}
+.grid td.hi{background:#F6D3CF;color:#B3261E;font-weight:700}
+.rm{border:0;background:none;color:var(--soft);font-size:16px;cursor:pointer}
+.err{color:var(--bad);font-weight:600}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>🍜 Noodle Step Check</h1><p class="sub">Cari langkah paling lambat di dalam stesen Noodle. Find the slowest step inside the Noodle station. We count, not judge.</p></header>
+
+<div class="box">
+ <div class="sess" id="sessline"></div>
+ <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Tukar outlet, tarikh atau peak · Change outlet, date or peak</summary>
+  <div class="grid2" style="margin-top:10px">
+   <label>Outlet<select id="outlet"></select></label>
+   <label>Tarikh · Date<input id="date" type="date"></label>
+   <div><span class="sub2">Peak</span><div class="seg" id="peak"><button type="button" data-v="Lunch">Lunch</button><button type="button" data-v="Dinner">Dinner</button></div></div>
+  </div></details>
+ <label style="margin-top:10px;display:block">Nama anda · Your name<input id="by" placeholder="cth. Wan"></label>
+</div>
+
+<div class="tabs" id="tabs">
+ <button type="button" data-t="q" aria-pressed="true">1 · Barisan mangkuk<br><small>setiap 5 minit</small></button>
+ <button type="button" data-t="t" aria-pressed="false">2 · Masa langkah<br><small>stopwatch</small></button>
+ <button type="button" data-t="w" aria-pressed="false">3 · Order tunggu<br><small>setiap 15 minit</small></button>
+ <button type="button" data-t="r" aria-pressed="false">4 · Keputusan<br><small>result + CSV</small></button>
+</div>
+
+<!-- 1 QUEUE -->
+<section id="t-q" class="box" style="display:flex;flex-direction:column;gap:12px">
+ <div class="flow"><span class="s">Mangkuk + order</span>→<span class="q">① tunggu</span>→<span class="s">Celur</span>→<span class="q">② tunggu</span>→<span class="s">Sup + daging</span>→<span class="q">③ tunggu</span>→<span class="s">Pass</span></div>
+ <p class="hintx">Setiap 5 minit, tengok kaunter. Kira mangkuk yang <b>sudah ada order</b> dan sedang tunggu giliran. Jangan kira mangkuk siap yang belum ada order.</p>
+ <div><span class="sub2">Masa · Time</span><div style="display:flex;gap:10px;align-items:center"><span class="slot" id="qslot">–</span><select id="qsel" style="max-width:140px" aria-label="Tukar masa"></select></div></div>
+ <div class="ctr" id="qctr"></div>
+ <button class="btn" id="qsave" type="button">Simpan · Save</button>
+ <p id="qmsg" class="note" aria-live="polite"></p>
+ <div class="grid" id="qgrid"></div>
+</section>
+
+<!-- 2 TIMER -->
+<section id="t-t" class="box" hidden style="flex-direction:column;gap:12px">
+ <p class="hintx">Pilih langkah. Tekan <b>MULA</b> bila tangan sentuh mangkuk atau mi. Tekan <b>STOP</b> bila mangkuk pindah ke langkah seterusnya. Buat 10 kali untuk setiap langkah.</p>
+ <div><span class="sub2">Langkah · Step</span><div class="steps" id="steps"></div></div>
+ <div class="ctr" id="tctr"></div>
+ <label>Siapa buat · Who<input id="who" placeholder="cth. Rahim"></label>
+ <div class="timer" id="clock">0.0 s</div>
+ <button class="go" id="go" type="button">MULA · START</button>
+ <p id="tmsg" class="note" aria-live="polite"></p>
+ <div class="grid" id="tgrid"></div>
+</section>
+
+<!-- 3 STATION WAITING -->
+<section id="t-w" class="box" hidden style="flex-direction:column;gap:12px">
+ <p class="hintx">Setiap 15 minit: berapa order belum siap di setiap stesen. Satu nombor untuk setiap stesen.</p>
+ <div><span class="sub2">Masa · Time</span><div style="display:flex;gap:10px;align-items:center"><span class="slot" id="wslot">–</span><select id="wsel" style="max-width:140px" aria-label="Tukar masa"></select></div></div>
+ <div class="ctr" id="wctr"></div>
+ <button class="btn" id="wsave" type="button">Simpan · Save</button>
+ <p id="wmsg" class="note" aria-live="polite"></p>
+ <div class="grid" id="wgrid"></div>
+</section>
+
+<!-- 4 RESULT -->
+<section id="t-r" class="box" hidden style="flex-direction:column;gap:12px">
+ <div id="verdict"></div>
+ <div class="grid" id="rstep"></div>
+ <div class="grid" id="rqueue"></div>
+ <p class="note">Saat per mangkuk = masa ÷ berapa mangkuk sekali. Langkah paling lambat = saat per mangkuk paling tinggi, dan biasanya barisan paling panjang di depannya.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="c1" type="button">CSV: Masa langkah</button><button class="btn ghost" id="c2" type="button">CSV: Barisan mangkuk</button><button class="btn ghost" id="c3" type="button">CSV: Order tunggu</button></div>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);const S=window.BN_STORE;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');const LS={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const toMin=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};const toT=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const STEPS=['Mangkuk siap','Celur','Sup + daging','Hantar ke pass','Tom yum (Medium Bowl)'];
+const STEPEN={'Mangkuk siap':'Ready bowl','Celur':'Blanch','Sup + daging':'Soup + meat','Hantar ke pass':'Hand to pass','Tom yum (Medium Bowl)':'Medium Bowl tom yum'};
+const QN=[['before_blanch','① Tunggu celur','Before blanch'],['before_soup','② Tunggu sup + daging','Before soup + meat'],['before_pass','③ Tunggu hantar ke pass','Before pass'],['people','Orang di Noodle','People at Noodle']];
+const STN=['Noodle','Wok','Side','Beverage'];
+const DEF={Lunch:['12:00','14:00'],Dinner:['18:00','20:00']};
+// session
+const now=new Date();const OUT=(window.BN_CONFIG&&BN_CONFIG.OUTLETS)||['TRX'];
+$('outlet').innerHTML=OUT.map(o=>`<option${o===LS.get('bn-ns-outlet','TRX')?' selected':''}>${esc(o)}</option>`).join('');
+$('date').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+let peak=now.getHours()<16?'Lunch':'Dinner';
+const sid=()=>`${$('outlet').value}-${$('date').value.replace(/-/g,'').slice(2)}-${peak}`;
+const clean=s=>s.replace(/[^\w-]/g,'_');
+$('by').value=LS.get('bn-ns-by','');$('by').onchange=()=>LS.set('bn-ns-by',$('by').value.trim());
+$('who').value=LS.get('bn-ns-who','');$('who').onchange=()=>LS.set('bn-ns-who',$('who').value.trim());
+$('outlet').onchange=()=>{LS.set('bn-ns-outlet',$('outlet').value);drawAll();};$('date').onchange=drawAll;
+$('peak').onclick=e=>{const b=e.target.closest('button');if(!b)return;peak=b.dataset.v;drawAll();};
+function slots(step){const [s,e]=DEF[peak];const a=[];for(let m=toMin(s);m<=toMin(e);m+=step)a.push(toT(m));return a;}
+function nowSlot(step){const L=slots(step);const d=new Date();const m=d.getHours()*60+d.getMinutes();let best=L[0],bd=1e9;L.forEach(t=>{const x=Math.abs(toMin(t)-m);if(x<bd){bd=x;best=t;}});return best;}
+// counters
+const DIRTY={};
+function counter(host,items,state){$(host).innerHTML=items.map(([k,a,b])=>`<div class="ci"><div class="lab"><b>${esc(a)}</b><small>${esc(b)}</small></div><button type="button" data-k="${k}" data-d="-1" aria-label="tolak">−</button><span class="v" id="${host}_${k}">${state[k]??0}</span><button type="button" data-k="${k}" data-d="1" aria-label="tambah">+</button></div>`).join('');
+ $(host).onclick=e=>{const b=e.target.closest('button');if(!b)return;DIRTY[host]=true;state[b.dataset.k]=Math.max(0,(state[b.dataset.k]||0)+(+b.dataset.d));$(host+'_'+b.dataset.k).textContent=state[b.dataset.k];};}
+// data
+let Q=[],T=[],W=[];
+S.collection('ns_queue').onSnapshot(s=>{Q=s.docs.map(d=>d.data()).filter(x=>!x.removed);drawQ();drawR();});
+S.collection('ns_time').onSnapshot(s=>{T=s.docs.map(d=>d.data()).filter(x=>!x.removed);drawT();drawR();});
+S.collection('ns_wait').onSnapshot(s=>{W=s.docs.map(d=>d.data()).filter(x=>!x.removed);drawW();drawR();});
+const mine=A=>A.filter(x=>x.sessionId===sid());
+const base=()=>({sessionId:sid(),outlet:$('outlet').value,date:$('date').value,peak,by:$('by').value.trim(),savedAt:new Date().toISOString()});
+// 1 queue
+let qs={},qManual='';
+const qSlot=()=>qManual||nowSlot(5);
+function fillQ(){DIRTY.qctr=false;const t=qSlot();$('qslot').textContent=t;$('qsel').innerHTML=slots(5).map(x=>`<option${x===t?' selected':''}>${x}</option>`).join('');
+ const r=mine(Q).find(x=>x.time===t);qs={};QN.forEach(([k])=>qs[k]=r?r[k]:(k==='people'?(+LS.get('bn-ns-people',2)):0));counter('qctr',QN,qs);$('qsave').textContent=r?'Kemas kini · Update':'Simpan · Save';}
+$('qsel').onchange=()=>{qManual=$('qsel').value;fillQ();};
+$('qsave').onclick=async()=>{const t=qSlot();const rec={...base(),time:t};QN.forEach(([k])=>rec[k]=qs[k]||0);LS.set('bn-ns-people',rec.people);
+ try{await S.collection('ns_queue').doc(clean(sid()+'_'+t.replace(':',''))).set(rec);Q=Q.filter(x=>!(x.sessionId===rec.sessionId&&x.time===t)).concat(rec);
+  $('qmsg').textContent=`Disimpan ${t}: ① ${rec.before_blanch} · ② ${rec.before_soup} · ③ ${rec.before_pass} · ${rec.people} orang.`;qManual='';drawQ();drawR();fillQ();}
+ catch(e){$('qmsg').innerHTML='<span class="err">Tidak disimpan: '+esc(e.message||e)+'</span>';}};
+function drawQ(){const R=mine(Q).sort((a,b)=>a.time.localeCompare(b.time));
+ $('qgrid').innerHTML=R.length?'<table><tr><th>Masa</th><th>① Celur</th><th>② Sup</th><th>③ Pass</th><th>Orang</th></tr>'+R.map(x=>{const m=Math.max(x.before_blanch,x.before_soup,x.before_pass);const c=v=>v===m&&m>0?' class="hi"':'';return `<tr><td>${x.time}</td><td${c(x.before_blanch)}>${x.before_blanch}</td><td${c(x.before_soup)}>${x.before_soup}</td><td${c(x.before_pass)}>${x.before_pass}</td><td>${x.people}</td></tr>`;}).join('')+'</table>':'<p class="note">Belum ada data.</p>';}
+// 2 timer
+let step=LS.get('bn-ns-step',STEPS[1]),ts={atonce:1},t0=0,tick=null;
+$('steps').innerHTML=STEPS.map(s=>`<button type="button" data-v="${esc(s)}">${esc(s)}<br><small>${esc(STEPEN[s])}</small></button>`).join('');
+const paintSteps=()=>$('steps').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===step));
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b||t0)return;step=b.dataset.v;LS.set('bn-ns-step',step);paintSteps();drawT();};
+counter('tctr',[['atonce','Berapa mangkuk sekali','How many bowls at once']],ts);
+$('go').onclick=async()=>{if(!t0){t0=performance.now();$('go').textContent='STOP';$('go').classList.add('stop');tick=setInterval(()=>$('clock').textContent=((performance.now()-t0)/1000).toFixed(1)+' s',100);return;}
+ const sec=Math.round((performance.now()-t0)/100)/10;clearInterval(tick);t0=0;$('go').textContent='MULA · START';$('go').classList.remove('stop');$('clock').textContent=sec.toFixed(1)+' s';
+ const d=new Date();const rec={...base(),step,step_en:STEPEN[step],seconds:sec,at_once:ts.atonce||1,sec_per_bowl:Math.round(sec/(ts.atonce||1)*10)/10,who:$('who').value.trim(),clock:pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+ const id=clean(sid()+'_'+Date.now());rec.id=id;
+ try{await S.collection('ns_time').doc(id).set(rec);T=T.filter(x=>x.id!==id).concat(rec);const n=mine(T).filter(x=>x.step===step).length;
+  $('tmsg').textContent=`Disimpan: ${step} · ${sec.toFixed(1)} s · ${rec.at_once} mangkuk sekali · ${n} kali untuk langkah ini${n>=10?' ✓ cukup, tukar langkah':''}.`;drawT();drawR();}
+ catch(e){$('tmsg').innerHTML='<span class="err">Tidak disimpan: '+esc(e.message||e)+'</span>';}};
+async function rmT(id){const r=T.find(x=>x.id===id);if(!r||!confirm('Buang rekod ini?'))return;const rec={...r,removed:true};try{await S.collection('ns_time').doc(id).set(rec);T=T.filter(x=>x.id!==id);drawT();drawR();}catch(e){}}
+function drawT(){paintSteps();const R=mine(T).filter(x=>x.step===step).sort((a,b)=>a.clock.localeCompare(b.clock));
+ $('tgrid').innerHTML=R.length?`<p class="note">${esc(step)}: ${R.length} kali</p><table><tr><th>#</th><th>Masa</th><th>Saat</th><th>Sekali</th><th>Saat/mangkuk</th><th>Siapa</th><th></th></tr>`+R.map((x,i)=>`<tr><td>${i+1}</td><td>${x.clock}</td><td>${x.seconds}</td><td>${x.at_once}</td><td>${x.sec_per_bowl}</td><td>${esc(x.who)}</td><td><button class="rm" type="button" data-rm="${esc(x.id)}" aria-label="buang">✕</button></td></tr>`).join('')+'</table>':'<p class="note">Belum ada masa untuk langkah ini.</p>';}
+$('tgrid').onclick=e=>{const b=e.target.closest('[data-rm]');if(b)rmT(b.dataset.rm);};
+// 3 station waiting
+let ws={},wManual='';
+const wSlot=()=>wManual||nowSlot(15);
+function fillW(){DIRTY.wctr=false;const t=wSlot();$('wslot').textContent=t;$('wsel').innerHTML=slots(15).map(x=>`<option${x===t?' selected':''}>${x}</option>`).join('');
+ const r=mine(W).find(x=>x.time===t);ws={};STN.forEach(k=>ws[k]=r?r[k]:0);counter('wctr',STN.map(s=>[s,s,'order belum siap · orders waiting']),ws);$('wsave').textContent=r?'Kemas kini · Update':'Simpan · Save';}
+$('wsel').onchange=()=>{wManual=$('wsel').value;fillW();};
+$('wsave').onclick=async()=>{const t=wSlot();const rec={...base(),time:t};STN.forEach(k=>rec[k]=ws[k]||0);
+ try{await S.collection('ns_wait').doc(clean(sid()+'_'+t.replace(':',''))).set(rec);W=W.filter(x=>!(x.sessionId===rec.sessionId&&x.time===t)).concat(rec);
+  $('wmsg').textContent=`Disimpan ${t}: `+STN.map(k=>k+' '+rec[k]).join(' · ');wManual='';drawW();drawR();fillW();}
+ catch(e){$('wmsg').innerHTML='<span class="err">Tidak disimpan: '+esc(e.message||e)+'</span>';}};
+function drawW(){const R=mine(W).sort((a,b)=>a.time.localeCompare(b.time));
+ $('wgrid').innerHTML=R.length?'<table><tr><th>Masa</th>'+STN.map(s=>`<th>${s}</th>`).join('')+'</tr>'+R.map(x=>{const m=Math.max(...STN.map(s=>x[s]));return `<tr><td>${x.time}</td>`+STN.map(s=>`<td${x[s]===m&&m>0?' class="hi"':''}>${x[s]}</td>`).join('')+'</tr>';}).join('')+'</table>':'<p class="note">Belum ada data.</p>';}
+// 4 result
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;const f=(x,d=1)=>x==null?'–':(+x).toFixed(d);
+function drawR(){const R=mine(T);const rows=STEPS.map(s=>{const L=R.filter(x=>x.step===s);return {s,n:L.length,spb:avg(L.map(x=>x.sec_per_bowl)),sec:avg(L.map(x=>x.seconds)),ao:avg(L.map(x=>x.at_once)),who:[...new Set(L.map(x=>x.who).filter(Boolean))].join(', ')};});
+ const line=rows.filter(x=>x.s!=='Tom yum (Medium Bowl)'&&x.spb!=null);const slow=line.length?line.reduce((a,b)=>b.spb>a.spb?b:a):null;
+ const q=mine(Q);const qa=k=>avg(q.map(x=>x[k]));const qm=k=>q.length?Math.max(...q.map(x=>x[k])):null;
+ const QK=QN.slice(0,3);const longest=q.length?QK.reduce((a,b)=>qa(b[0])>qa(a[0])?b:a):null;
+ $('verdict').innerHTML=(slow?`<p class="banner" style="background:#F6D3CF"><b>Langkah paling lambat: ${esc(slow.s)}</b> · ${f(slow.spb)} saat per mangkuk (${esc(STEPEN[slow.s])}).</p>`:'<p class="note">Keputusan keluar bila ada masa langkah.</p>')+(longest&&qa(longest[0])>0?`<p class="banner">Barisan paling panjang: <b>${esc(longest[1])}</b> · purata ${f(qa(longest[0]))}, paling banyak ${qm(longest[0])}.</p>`:'');
+ $('rstep').innerHTML='<table><tr><th>Langkah</th><th>Kali</th><th>Purata saat</th><th>Mangkuk sekali</th><th>Saat per mangkuk</th><th>Siapa</th></tr>'+rows.map(x=>`<tr><td${slow&&x.s===slow.s?' class="hi"':''}>${esc(x.s)}</td><td>${x.n}${x.n&&x.n<10?' · perlu 10':''}</td><td>${f(x.sec)}</td><td>${f(x.ao)}</td><td${slow&&x.s===slow.s?' class="hi"':''}>${f(x.spb)}</td><td>${esc(x.who)}</td></tr>`).join('')+'</table>';
+ $('rqueue').innerHTML=q.length?'<table><tr><th>Barisan</th><th>Purata</th><th>Paling banyak</th></tr>'+QK.map(([k,a])=>`<tr><td>${esc(a)}</td><td>${f(qa(k))}</td><td>${qm(k)}</td></tr>`).join('')+'</table>':'';}
+function csv(name,rows){const t=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv'}));a.download=name;a.click();}
+$('c1').onclick=()=>csv(`noodle-step-times-${sid()}.csv`,[['Session ID','Clock','Step','Step (EN)','Seconds','Bowls at once','Seconds per bowl','Who','By'],...mine(T).sort((a,b)=>a.clock.localeCompare(b.clock)).map(x=>[x.sessionId,x.clock,x.step,x.step_en,x.seconds,x.at_once,x.sec_per_bowl,x.who,x.by])]);
+$('c2').onclick=()=>csv(`noodle-step-queue-${sid()}.csv`,[['Session ID','Time','Before blanch','Before soup + meat','Before pass','People at Noodle','By'],...mine(Q).sort((a,b)=>a.time.localeCompare(b.time)).map(x=>[x.sessionId,x.time,x.before_blanch,x.before_soup,x.before_pass,x.people,x.by])]);
+$('c3').onclick=()=>csv(`station-orders-waiting-${sid()}.csv`,[['Session ID','Time',...STN,'By'],...mine(W).sort((a,b)=>a.time.localeCompare(b.time)).map(x=>[x.sessionId,x.time,...STN.map(s=>x[s]),x.by])]);
+// tabs
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['q','t','w','r'].forEach(t=>{const el=$('t-'+t);el.hidden=t!==b.dataset.t;if(!el.hidden)el.style.display='flex';});};
+function drawAll(){$('peak').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===peak));
+ $('sessline').innerHTML=`Sesi <b>${esc(sid())}</b> · ${DEF[peak][0]}–${DEF[peak][1]}`;qManual='';wManual='';fillQ();fillW();drawQ();drawT();drawW();drawR();}
+setInterval(()=>{if(!qManual&&!DIRTY.qctr&&$('qslot').textContent!==nowSlot(5))fillQ();if(!wManual&&!DIRTY.wctr&&$('wslot').textContent!==nowSlot(15))fillW();},30000);
+drawAll();
+</script>
+</body></html>
