@@ -53,6 +53,13 @@ form.box input{flex:1;font:inherit;border:1.5px solid var(--line);border-radius:
 form.box input:focus{outline:2px solid var(--green);outline-offset:1px}
 form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer}
 .fab{display:none}
+.askh .hide{border:1.5px solid var(--line);background:#fff;color:var(--soft);font-size:18px;border-radius:999px;min-width:40px;min-height:40px;cursor:pointer;line-height:1}
+.askh .hide:hover{color:var(--green);border-color:var(--green)}
+body.askoff{grid-template-columns:260px 1fr!important}body.askoff aside.ask{display:none}
+.askopen{display:none;position:fixed;top:14px;right:18px;z-index:25;border:0;background:var(--green);color:#fff;border-radius:999px;padding:10px 16px;font:600 14px var(--body);box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+body.askoff .askopen{display:flex}
+@media (max-width:1100px){body.askoff{grid-template-columns:240px 1fr!important}}
+
 .net{margin-left:auto;font:600 12px var(--body);background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:5px 10px;white-space:nowrap}
 .bn-chip{padding:4px 6px}.side .bn-chip-btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
 @media (max-width:1100px){body{grid-template-columns:240px 1fr 320px}}
@@ -65,6 +72,7 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
  .topbar button{border:0;background:none;color:#fff;font-size:24px;min-width:44px;min-height:44px;cursor:pointer}.topbar img{height:34px}
  .topbar .t{font:600 15px var(--head);color:#fff}
  aside.ask{position:fixed;inset:0;z-index:30;display:none}body.asking aside.ask{display:flex;flex-direction:column;height:100vh;height:100dvh}.askh .x{display:block}.askh .back{display:block}.askh{position:sticky;top:0;z-index:2;background:#fff;padding-top:max(12px,env(safe-area-inset-top))}aside.ask .msgs{flex:1;min-height:0;overflow-y:auto}
+ .askh .hide,.askopen{display:none!important}body.askoff aside.ask{display:none}
  .fab{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;border:0;background:var(--green);color:#fff;border-radius:999px;padding:12px 18px;font:600 15px var(--body);box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer}
  .home{padding:20px 16px 90px}
 }
@@ -107,13 +115,14 @@ form.box button{border:0;background:var(--green);color:#fff;border-radius:50%;wi
 <iframe id="frame" title="Check" allow="camera" hidden></iframe>
 </main>
 <aside class="ask" id="ask">
-<div class="askh"><button class="back" id="backAsk" type="button">← Back</button><h2>💬 Kru Aroi <small>ครูอร่อย · ask me anything</small></h2><span class="cat" id="cat">All topics</span><button class="x" id="closeAsk" aria-label="Close">✕</button></div>
+<div class="askh"><button class="back" id="backAsk" type="button">← Back</button><h2>💬 Kru Aroi <small>ครูอร่อย · ask me anything</small></h2><span class="cat" id="cat">All topics</span><button class="hide" id="hideAsk" type="button" title="Close Kru Aroi" aria-label="Close Kru Aroi">✕</button><button class="x" id="closeAsk" aria-label="Close">✕</button></div>
 <div class="msgs" id="msgs" aria-live="polite"></div>
 <form class="box" id="box"><input id="q" placeholder="Ask anything, e.g. chiller temperature" autocomplete="off" aria-label="Your question"><button aria-label="Ask">➤</button></form>
 </aside>
 <button class="fab" id="fab">💬 Kru Aroi</button>
+<button class="askopen" id="showAsk" type="button" aria-label="Open Kru Aroi">💬 Kru Aroi</button>
 <script>
-const BUILD='20261210b';
+const BUILD='20261210c';
 const PAGES={home:{t:'Home'},daily:{t:'Daily Check',src:'daily-check.html',cat:'daily'},aroi:{t:'AROI Walk',src:'aroi-walk.html',cat:'aroi'},manual:{t:'Food Safety Manual',src:'manual.html',cat:'food'},reports:{t:'Reports',src:'report.html',cat:'reports'},hq:{t:'Outlet Status',src:'hq.html',cat:'reports'},survey:{t:'Regular Bowl Survey',src:'survey.html',cat:'all'},tp:{t:'Throughput Check',src:'throughput.html',cat:'all'},ns:{t:'Noodle Step Check',src:'noodle-step.html',cat:'all'},sopP:{t:'Product Quick Guide',src:'sop.html#product',cat:'sop'},sopF:{t:'Floor Service SOP',src:'sop.html#floor',cat:'sop'}};
 const CATNAME={all:'All topics',daily:'Daily Check',aroi:'AROI Walk',food:'Food safety',reports:'Reports',sop:'SOP'};
 const SUGG={all:['Chiller temperature?','How to handle a complaint?','What is the AROI Walk?','Pest sign, what now?'],daily:['How do I judge consistent?','Handwash sink: what to check?','Cloth colour code','Cleaning schedule'],aroi:['How is it scored?','What is a critical check?','Speed of service','Our target?'],food:['Soup temperature?','Dry storage rule','Hand washing steps','Food safety law'],reports:['How do I see results?','Download CSV'],sop:['Cha Yen','Pad Thai','Table setup','Guest journey']};
@@ -131,6 +140,9 @@ $('burger').onclick=()=>document.body.classList.toggle('menu');
 function openAsk(){if(!document.body.classList.contains('asking')){document.body.classList.add('asking');try{history.pushState({ask:1},'',location.href)}catch(e){}}}
 function closeAsk(){if(!document.body.classList.contains('asking'))return;try{$('q').blur()}catch(e){}document.body.classList.remove('asking');if(history.state&&history.state.ask)history.back();}
 $('fab').onclick=openAsk;$('closeAsk').onclick=closeAsk;$('backAsk').onclick=closeAsk;
+function setAskOff(off){document.body.classList.toggle('askoff',off);try{localStorage.setItem('bn-askoff',off?'1':'0')}catch(e){}}
+$('hideAsk').onclick=()=>setAskOff(true);$('showAsk').onclick=()=>{setAskOff(false);setTimeout(()=>{try{$('q').focus()}catch(e){}},50);};
+try{if(localStorage.getItem('bn-askoff')==='1')document.body.classList.add('askoff')}catch(e){}
 window.addEventListener('popstate',()=>{document.body.classList.remove('asking');});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 // ---------- smart search ----------
