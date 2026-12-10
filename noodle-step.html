@@ -144,7 +144,7 @@ $('qsave').onclick=async()=>{const t=qSlot();const rec={...base(),time:t};QN.for
 function drawQ(){const R=mine(Q).sort((a,b)=>a.time.localeCompare(b.time));
  $('qgrid').innerHTML=R.length?'<table><tr><th>Time</th><th>① Blanch</th><th>② Soup</th><th>③ Pass</th><th>People</th></tr>'+R.map(x=>{const m=Math.max(x.before_blanch,x.before_soup,x.before_pass);const c=v=>v===m&&m>0?' class="hi"':'';return `<tr><td>${x.time}</td><td${c(x.before_blanch)}>${x.before_blanch}</td><td${c(x.before_soup)}>${x.before_soup}</td><td${c(x.before_pass)}>${x.before_pass}</td><td>${x.people}</td></tr>`;}).join('')+'</table>':'<p class="note">No data yet.</p>';}
 // 2 timer
-let step=OLDSTEP[LS.get('bn-ns-step','')]||LS.get('bn-ns-step',STEPS[1]);if(!STEPS.includes(step))step=STEPS[1],ts={atonce:1},t0=0,tick=null;
+let step=OLDSTEP[LS.get('bn-ns-step','')]||LS.get('bn-ns-step',STEPS[1]),ts={atonce:1},t0=0,tick=null;if(!STEPS.includes(step))step=STEPS[1];
 $('steps').innerHTML=STEPS.map(s=>`<button type="button" data-v="${esc(s)}">${esc(s)}<br><small>${esc(STEPEN[s])}</small></button>`).join('');
 const paintSteps=()=>$('steps').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===step));
 $('steps').onclick=e=>{const b=e.target.closest('button');if(!b||t0)return;step=b.dataset.v;LS.set('bn-ns-step',step);paintSteps();drawT();};
