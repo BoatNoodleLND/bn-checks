@@ -3,7 +3,7 @@
 <title>AROI Walk · Ops review</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261214a">
-<script src="js/config.js?v=20261214a"></script><script src="js/store.js?v=20261214a"></script><script src="js/aroi-review-items.js?v=20261214a"></script>
+<script src="js/config.js?v=20261214a"></script><script src="js/store.js?v=20261214a"></script><script src="js/aroi-review-items.js?v=20261214b"></script>
 <style>
 .sec{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
 .sec>summary{list-style:none;cursor:pointer;padding:12px 16px;background:var(--tint);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
@@ -24,6 +24,25 @@
 .legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
 .legend span{padding:4px 10px;border-radius:8px}
 .cc-list{font-size:13px;color:var(--soft)}
+.flow{display:flex;flex-direction:column;gap:6px}
+.stop{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.stop.off{opacity:.45}
+.stop .k{width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font:700 14px var(--head);display:flex;align-items:center;justify-content:center}
+.stop.off .k{background:var(--soft)}
+.stop .nm{font-weight:600}
+.stop .nm small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+.ctl{display:flex;align-items:center;gap:6px}.mins{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--soft)}.stop input[type=number]{width:62px;min-height:38px;padding:4px 8px}
+.stop .mv{display:flex;gap:4px}
+.ctl button,.vw button{min-height:38px;min-width:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:600 14px var(--body);cursor:pointer}
+.ctl .tog{padding:0 12px;min-width:64px}.ctl .tog[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.vw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vw button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.vw button{padding:0 12px}
+.at{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft)}
+.at{justify-content:flex-start}.at select{width:auto;max-width:100%;min-height:34px;font-size:13px;padding:2px 8px}
+.plan{font-size:13px;color:var(--soft)}
+@media(max-width:600px){.stop{grid-template-columns:30px 1fr}.ctl{grid-column:1/-1;justify-content:flex-end}}
+
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style></head><body>
 <div class="wrap">
@@ -35,6 +54,13 @@
 <label>Written by<input id="by" autocomplete="name"></label>
 </div>
 <div class="legend"><span style="background:var(--tint)">Green note = changed from v0.3 (Suliza's comments, 13 Dec)</span><span style="background:#FBE3C8">Orange = question from Suliza for the Ops team</span><span style="background:var(--tint)">Notes are kept on this device as you type</span></div>
+<details class="box" id="flowbox" open><summary><h2 style="display:inline">🗺️ Step 1 · Set your audit flow</h2> <span class="note">before you start walking</span></summary>
+<p class="note">Put the stops in the order you will walk. Tap "Walk" to change it to "Skip" for a stop you will not visit today. Set the minutes for each stop. The checklist below follows this order. You can also move one checkpoint to another stop with "Check at".</p>
+<div class="grid2" style="margin:8px 0"><label>Start time<input id="start" type="time" value="10:00"></label><div class="plan" id="plan" style="align-self:end"></div></div>
+<div class="flow" id="flow"></div>
+<div class="vw" style="margin-top:10px"><span class="note">Show checklist by:</span><button type="button" data-view="walk" aria-pressed="true">Walk order</button><button type="button" data-view="list" aria-pressed="false">Checklist number</button><button type="button" id="freset" class="btn ghost" style="min-height:38px">Reset flow</button></div>
+</details>
+<h2 style="margin-top:4px">📝 Step 2 · Review each checkpoint</h2>
 <div id="secs"></div>
 <details class="box"><summary><b>Not today: food and kitchen checkpoints (with the Chief Cook later)</b></summary><div class="cc-list" id="cc"></div></details>
 <div class="box" id="prev"><h2>Earlier review sessions</h2><p class="note">Loading…</p></div>
@@ -47,33 +73,80 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=window.AROI_REVIEW, IT=R.ops, db=window.BN_STORE, LK='aroi-review-draft';
 const DEC=['Keep','Change','Remove','Discuss'];
+const STOPS=[
+ {id:'ent',ic:'🚪',n:'Outside & entrance',m:5},
+ {id:'din',ic:'🍽️',n:'Dining area · watch the service',m:20},
+ {id:'cnt',ic:'🧾',n:'Counter, cashier & pantry',m:10},
+ {id:'kit',ic:'🍜',n:'Kitchen & stations',m:20},
+ {id:'sto',ic:'📦',n:'Store, chiller & back area',m:10},
+ {id:'stf',ic:'🧼',n:'Staff area · lockers & handwash',m:5},
+ {id:'off',ic:'📁',n:'Office · records & licences',m:15},
+ {id:'tlk',ic:'💬',n:'Talk with Outlet Manager & team',m:10}];
+const DEFAT={ent:'7.1.1 1.1.2',din:'7.1.2 7.2.1 7.2.2 7.2.3 7.2.4 7.3.1 7.3.2 7.3.3 7.4.1 7.5.1 1.1.1 1.2.1 1.6.2',cnt:'X5 1.3.1 1.3.2 1.7.2',
+ kit:'1.1.4 1.2.2 1.2.3 1.6.1 1.4.1 3.1.2 3.1.3 4.1.2 4.1.3 4.1.4 4.1.5 3.2.2 3.2.3',sto:'1.7.1 2.3.1 3.1.4 1.4.2 1.4.3 3.3.1 3.2.4',
+ stf:'1.5.1 1.5.2 4.1.1 4.1.6 4.2.1',off:'1.1.3 3.2.1 4.3.1 5.1.1 5.1.3 5.1.4 5.2.1 5.2.2 7.5.2',tlk:'5.1.2 X3 X4 X6'};
+const defAt=()=>{const m={};for(const k in DEFAT)DEFAT[k].split(' ').forEach(n=>m[n]=k);IT.forEach(i=>{if(!m[i.no])m[i.no]='tlk'});return m};
+const defFlow=()=>({order:STOPS.map(s=>s.id),off:{},mins:Object.fromEntries(STOPS.map(s=>[s.id,s.m])),at:defAt(),view:'walk',start:'10:00'});
+const FK='aroi-review-flow';let flow;try{flow=JSON.parse(localStorage.getItem(FK)||'null')}catch(e){}
+if(!flow||!flow.order)flow=defFlow();flow.at={...defAt(),...(flow.at||{})};
+const saveFlow=()=>{try{localStorage.setItem(FK,JSON.stringify(flow))}catch(e){}};
+const stopOf=id=>STOPS.find(s=>s.id===id);
 let ans={};
 try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){ans=d.ans||{};$('who').value=d.who||'';$('by').value=d.by||'';$('date').value=d.date||'';}}catch(e){}
 if(!$('date').value)$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 function keep(){try{localStorage.setItem(LK,JSON.stringify({ans,who:$('who').value,by:$('by').value,date:$('date').value}))}catch(e){}}
-function render(){
-  const secs=[];IT.forEach(i=>{const s=i.no.startsWith('X')?'AROI extras · not scored':i.sec;let g=secs.find(x=>x.s===s);if(!g)secs.push(g={s,its:[]});g.its.push(i);});
-  $('secs').innerHTML=secs.map(g=>`<details class="sec" open><summary><h2>${esc(g.s)}</h2><span class="note">${g.its.length} checkpoints</span></summary>`+
-   g.its.map(i=>`<div class="it${i.disc?' disc':''}" data-no="${esc(i.no)}"><div class="q"><span class="no">${esc(i.no)}${i.star?' ★':''}</span>${esc(i.cp)}</div>
+function drawFlow(){
+  const cnt={};IT.forEach(i=>{cnt[flow.at[i.no]]=(cnt[flow.at[i.no]]||0)+1});
+  $('flow').innerHTML=flow.order.map((id,k)=>{const st=stopOf(id),off=!!flow.off[id];return `<div class="stop${off?' off':''}" data-id="${id}"><div class="k">${off?'–':flow.order.filter(x=>!flow.off[x]).indexOf(id)+1}</div>
+   <div class="nm">${st.ic} ${esc(st.n)}<small>${cnt[id]||0} checkpoints</small></div>
+   <div class="ctl"><span class="mins"><input type="number" min="0" max="120" step="5" value="${flow.mins[id]??st.m}" data-min="${id}" aria-label="Minutes at ${esc(st.n)}"> min</span>
+   <button type="button" class="tog" data-on="${id}" aria-pressed="${!off}">${off?'Skip':'Walk'}</button>
+   <button type="button" data-up="${id}" aria-label="Move up" ${k?'':'disabled'}>↑</button><button type="button" data-dn="${id}" aria-label="Move down" ${k<flow.order.length-1?'':'disabled'}>↓</button></div></div>`}).join('');
+  let t=(flow.start||'10:00').split(':').map(Number),mins=t[0]*60+t[1],tot=0;
+  flow.order.filter(id=>!flow.off[id]).forEach(id=>tot+=Number(flow.mins[id]||0));
+  const end=mins+tot,f=x=>String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+  $('plan').textContent=`Plan: ${tot} min · ${f(mins)} to ${f(end)}`;$('start').value=flow.start||'10:00';
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===flow.view)));
+}
+function itemHtml(i){return `<div class="it${i.disc?' disc':''}" data-no="${esc(i.no)}"><div class="q"><span class="no">${esc(i.no)}${i.star?' ★':''}</span>${esc(i.cp)}</div>
    ${i.how?`<p class="how"><b>How to check:</b> ${esc(i.how)}</p>`:''}
    ${i.chg?`<p class="chg"><b>${i.disc?'To discuss':'Changed in v0.4'}:</b> ${esc(i.chg)}</p>`:''}
+   <div class="at"><span>📍 Check at</span><select aria-label="Check at" data-at="${esc(i.no)}">${STOPS.map(s=>`<option value="${s.id}"${flow.at[i.no]===s.id?' selected':''}>${esc(s.n)}</option>`).join('')}</select></div>
    <div class="dec" role="group" aria-label="Decision ${esc(i.no)}">${DEC.map(v=>`<button type="button" data-v="${v}" aria-pressed="false">${v}</button>`).join('')}</div>
-   <div class="cm"><label>What to change<textarea data-f="w"></textarea></label><label>Why<textarea data-f="y"></textarea></label><label>Owner / next step<input data-f="o"></label></div></div>`).join('')+'</details>').join('');
+   <div class="cm"><label>What to change<textarea data-f="w"></textarea></label><label>Why<textarea data-f="y"></textarea></label><label>Owner / next step<input data-f="o"></label></div></div>`;}
+function render(){
+  drawFlow();let groups=[];
+  if(flow.view==='walk'){
+    const on=flow.order.filter(id=>!flow.off[id]);
+    groups=on.map((id,k)=>({s:`${k+1} · ${stopOf(id).ic} ${stopOf(id).n}`,sub:`${flow.mins[id]||0} min`,its:IT.filter(i=>flow.at[i.no]===id)})).filter(g=>g.its.length);
+    const sk=IT.filter(i=>flow.off[flow.at[i.no]]);if(sk.length)groups.push({s:'Skipped today',sub:'stop not in the walk',its:sk,closed:true});
+  }else{IT.forEach(i=>{const s=i.no.startsWith('X')?'AROI extras · not scored':i.sec;let g=groups.find(x=>x.s===s);if(!g)groups.push(g={s,its:[]});g.its.push(i);});}
+  $('secs').innerHTML=groups.map(g=>`<details class="sec"${g.closed?'':' open'}><summary><h2>${esc(g.s)}</h2><span class="note">${g.its.length} checkpoints${g.sub?' · '+esc(g.sub):''}</span></summary>`+g.its.map(itemHtml).join('')+'</details>').join('');
   $('cc').innerHTML=R.cc.map(i=>`<div><b>${esc(i.no)}</b> ${esc(i.cp)}</div>`).join('');
   document.querySelectorAll('.it').forEach(paint);update();
 }
+$('flow').addEventListener('click',e=>{const tg=e.target.closest('[data-on]');if(tg){const id=tg.dataset.on;flow.off[id]=!flow.off[id];saveFlow();render();return;}const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');const id=(u||d)?.dataset[u?'up':'dn'];if(!id)return;
+  const o=flow.order,k=o.indexOf(id),t=k+(u?-1:1);if(t<0||t>=o.length)return;[o[k],o[t]]=[o[t],o[k]];saveFlow();render();});
+$('flow').addEventListener('change',e=>{const mn=e.target.dataset.min;
+  if(mn){flow.mins[mn]=Math.max(0,Number(e.target.value)||0);saveFlow();drawFlow();render();}});
+$('start').addEventListener('change',e=>{flow.start=e.target.value;saveFlow();drawFlow();});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{flow.view=b.dataset.view;saveFlow();render();});
+$('freset').onclick=()=>{if(!confirmReset())return;flow=defFlow();saveFlow();render();};
+function confirmReset(){const b=$('freset');if(b.dataset.armed){delete b.dataset.armed;b.textContent='Reset flow';return true;}b.dataset.armed='1';b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.armed;b.textContent='Reset flow'},3000);return false;}
+$('secs').addEventListener('change',e=>{const n=e.target.dataset.at;if(!n)return;flow.at[n]=e.target.value;saveFlow();render();
+  const el=document.querySelector(`.it[data-no="${CSS.escape(n)}"]`);if(el){el.scrollIntoView({block:'center'});$('msg').textContent=n+' moved to '+stopOf(e.target.value).n;}});
 function paint(it){const a=ans[it.dataset.no]||{};it.querySelectorAll('.dec button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===a.d)));it.querySelectorAll('[data-f]').forEach(x=>{x.value=a[x.dataset.f]||''});}
 function update(){const v=Object.values(ans);$('b-done').textContent=v.filter(a=>a.d).length+' of '+IT.length+' decided';$('b-chg').textContent='Change '+v.filter(a=>a.d==='Change').length;$('b-rem').textContent='Remove '+v.filter(a=>a.d==='Remove').length;}
 $('secs').addEventListener('click',e=>{const b=e.target.closest('.dec button');if(!b)return;const it=b.closest('.it');const a=ans[it.dataset.no]=ans[it.dataset.no]||{};a.d=(a.d===b.dataset.v?undefined:b.dataset.v);paint(it);update();keep();});
 $('secs').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const no=e.target.closest('.it').dataset.no;(ans[no]=ans[no]||{})[f]=e.target.value;keep();});
 ['who','by','date'].forEach(k=>$(k).addEventListener('input',keep));
-function rows(){return IT.map(i=>{const a=ans[i.no]||{};return {no:i.no,area:i.area,checkpoint:i.cp,howToCheck:i.how,changedInV04:i.chg,decision:a.d||'',whatToChange:a.w||'',why:a.y||'',owner:a.o||''}});}
+function rows(){return IT.map(i=>{const a=ans[i.no]||{};return {no:i.no,checkAt:stopOf(flow.at[i.no]).n,walkStep:flow.off[flow.at[i.no]]?'skipped':flow.order.filter(x=>!flow.off[x]).indexOf(flow.at[i.no])+1,area:i.area,checkpoint:i.cp,howToCheck:i.how,changedInV04:i.chg,decision:a.d||'',whatToChange:a.w||'',why:a.y||'',owner:a.o||''}});}
 $('csv').onclick=()=>{const r=rows();const h=Object.keys(r[0]);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const csv='﻿'+[h.join(','),...r.map(x=>h.map(k=>q(x[k])).join(','))].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='AROI Walk Ops review '+$('date').value+'.csv';a.click();};
 $('save').onclick=async()=>{
   if(!$('by').value.trim()){$('msg').textContent='Please write your name in "Written by".';$('by').focus();return;}
-  const rec={date:$('date').value,attended:$('who').value.trim(),by:$('by').value.trim(),team:'Ops',version:R.version,answers:ans,
+  const rec={date:$('date').value,attended:$('who').value.trim(),by:$('by').value.trim(),team:'Ops',version:R.version,answers:ans,flow:{order:flow.order,off:flow.off,mins:flow.mins,at:flow.at,start:flow.start},
     decided:Object.values(ans).filter(a=>a.d).length,_rows:rows().map(r=>({date:$('date').value,team:'Ops',...r}))};
   $('save').disabled=true;$('msg').textContent='Saving…';
   try{await db.collection('aroireview').doc('Ops_'+rec.date).set(rec);$('msg').textContent='Saved: Ops review '+rec.date+(db.pending()?' · '+db.pending()+' waiting to send':'');loadPrev();}
@@ -83,7 +156,7 @@ async function loadPrev(){try{const snap=await db.collection('aroireview').get()
   $('prev').innerHTML='<h2>Earlier review sessions</h2>'+(r.length?`<div class="scroll"><table><tr><th>Date</th><th>Team</th><th>Written by</th><th>Decided</th><th></th></tr>${r.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.team)}</td><td>${esc(x.by)}</td><td>${x.decided||0}</td><td><button class="btn ghost" data-open="${esc(x.id)}" style="min-height:36px;padding:4px 12px">Open</button></td></tr>`).join('')}</table></div>`:'<p class="note">No review saved yet.</p>');}
   catch(e){$('prev').innerHTML='<h2>Earlier review sessions</h2><p class="note">Could not load: '+esc(e.message)+'</p>';}}
 $('prev').addEventListener('click',async e=>{const b=e.target.closest('[data-open]');if(!b)return;const d=(await db.collection('aroireview').doc(b.dataset.open).get()).data();if(!d)return;
-  ans=d.answers||{};$('date').value=d.date||'';$('who').value=d.attended||'';$('by').value=d.by||'';document.querySelectorAll('.it').forEach(paint);update();keep();window.scrollTo(0,0);$('msg').textContent='Opened the review of '+d.date+'.';});
+  ans=d.answers||{};if(d.flow){flow={...defFlow(),...d.flow,view:flow.view};saveFlow();render();}$('date').value=d.date||'';$('who').value=d.attended||'';$('by').value=d.by||'';document.querySelectorAll('.it').forEach(paint);update();keep();window.scrollTo(0,0);$('msg').textContent='Opened the review of '+d.date+'.';});
 render();loadPrev();
 </script>
 </body></html>
