@@ -75,10 +75,22 @@ body.askoff .askopen{display:flex}
  .askh .hide,.askopen{display:none!important}body.askoff aside.ask{display:none}
  .fab{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;border:0;background:var(--green);color:#fff;border-radius:999px;padding:12px 18px;font:600 15px var(--body);box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer}
  .home{padding:20px 16px 90px}
+ body.sideoff aside.side{display:flex}.sidehide,.sideopen{display:none!important}
 }
+
+/* hide the left menu to give the check the full width */
+.sidehide{align-self:flex-end;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:600 12px var(--body);border-radius:999px;padding:6px 12px;min-height:34px;cursor:pointer;margin:-6px 0 4px}
+.sidehide:hover{background:rgba(255,255,255,.22)}
+.sideopen{display:none;position:fixed;top:14px;left:18px;z-index:25;border:0;background:var(--green);color:#fff;border-radius:999px;padding:10px 16px;font:600 14px var(--body);box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+body.sideoff aside.side{display:none}
+body.sideoff{grid-template-columns:1fr 360px!important}
+body.sideoff.askoff{grid-template-columns:1fr!important}
+body.sideoff .sideopen{display:flex}
+@media (max-width:1100px){body.sideoff{grid-template-columns:1fr 320px!important}body.sideoff.askoff{grid-template-columns:1fr!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .homecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0 8px}.hc{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}.hc b{font:700 15px var(--head);color:var(--green)}.hc span{font-size:13px;color:var(--soft)}.hc:hover{border-color:var(--green);background:var(--tint)}</style></head><body>
 <aside class="side" id="side">
+<button class="sidehide" id="hideSide" type="button" title="Hide the menu to use the full screen">⟨ Hide menu</button>
 <img class="logo" src="img/logo-white.png" alt="Boat Noodle" onerror="this.outerHTML='<div class=&quot;logotxt&quot;>Boat Noodle</div>'"><p class="tag">Serving stacks of<br>Thai happiness since 2014</p><svg class='sw' viewBox='0 0 120 10' aria-hidden='true'><path d='M4 8 Q60 0 116 4' stroke='#E8622A' stroke-width='3' fill='none' stroke-linecap='round'/></svg>
 <button class="nav" data-go="home">Home</button>
 <div class="lbl">Daily</div>
@@ -121,6 +133,7 @@ body.askoff .askopen{display:flex}
 <form class="box" id="box"><input id="q" placeholder="Ask anything, e.g. chiller temperature" autocomplete="off" aria-label="Your question"><button aria-label="Ask">➤</button></form>
 </aside>
 <button class="fab" id="fab">💬 Kru Aroi</button>
+<button class="sideopen" id="showSide" type="button" aria-label="Show the menu">☰ Menu</button>
 <button class="askopen" id="showAsk" type="button" aria-label="Open Kru Aroi">💬 Kru Aroi</button>
 <script>
 const BUILD='20261210c';
@@ -144,6 +157,9 @@ $('fab').onclick=openAsk;$('closeAsk').onclick=closeAsk;$('backAsk').onclick=clo
 function setAskOff(off){document.body.classList.toggle('askoff',off);try{localStorage.setItem('bn-askoff',off?'1':'0')}catch(e){}}
 $('hideAsk').onclick=()=>setAskOff(true);$('showAsk').onclick=()=>{setAskOff(false);setTimeout(()=>{try{$('q').focus()}catch(e){}},50);};
 try{if(localStorage.getItem('bn-askoff')==='1')document.body.classList.add('askoff')}catch(e){}
+function setSideOff(off){document.body.classList.toggle('sideoff',off);try{localStorage.setItem('bn-sideoff',off?'1':'0')}catch(e){}}
+$('hideSide').onclick=()=>setSideOff(true);$('showSide').onclick=()=>setSideOff(false);
+try{if(localStorage.getItem('bn-sideoff')==='1')document.body.classList.add('sideoff')}catch(e){}
 window.addEventListener('popstate',()=>{document.body.classList.remove('asking');});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 // ---------- smart search ----------
