@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AROI Walk · Ops review</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261214a">
+<script src="js/config.js?v=20261214a"></script><script src="js/store.js?v=20261214a"></script><script src="js/aroi-review-items.js?v=20261214a"></script>
+<style>
+.sec{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.sec>summary{list-style:none;cursor:pointer;padding:12px 16px;background:var(--tint);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary h2{font-size:16px}
+.it{padding:14px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.it.disc{background:#FFF5EB}
+.it .q{font-weight:600}
+.it .q .no{color:var(--green);margin-right:6px}
+.how{font-size:13px;color:var(--soft);margin:0}
+.chg{font-size:13px;margin:0;padding:6px 10px;border-radius:8px;background:var(--tint)}
+.it.disc .chg{background:#FBE3C8}
+.dec{display:flex;gap:8px;flex-wrap:wrap}
+.dec button{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:600 14px var(--body);color:var(--ink);cursor:pointer}
+.dec button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.cm{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.cm textarea{min-height:60px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
+.legend span{padding:4px 10px;border-radius:8px}
+.cc-list{font-size:13px;color:var(--soft)}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>📝 AROI Walk · Ops review</h1><p class="sub">Review session for the AROI Walk checkpoints (v0.4, 14 Dec 2026). Ops team only today; food and kitchen checkpoints are for later with the Chief Cook. For each checkpoint: Keep, Change, Remove or Discuss, then write what to change and why.</p></header>
+<div class="box grid2">
+<label>Session date<input id="date" type="date"></label>
+<label>Attended by<input id="who" placeholder="Names"></label>
+<label>Written by<input id="by" autocomplete="name"></label>
+</div>
+<div class="legend"><span style="background:var(--tint)">Green note = changed from v0.3 (Suliza's comments, 13 Dec)</span><span style="background:#FBE3C8">Orange = question from Suliza for the Ops team</span><span style="background:var(--tint)">Notes are kept on this device as you type</span></div>
+<div id="secs"></div>
+<details class="box"><summary><b>Not today: food and kitchen checkpoints (with the Chief Cook later)</b></summary><div class="cc-list" id="cc"></div></details>
+<div class="box" id="prev"><h2>Earlier review sessions</h2><p class="note">Loading…</p></div>
+</div>
+<div class="bar"><div class="in">
+<span class="chip" id="b-done">0 of 0</span><span class="chip" id="b-chg">Change 0</span><span class="chip" id="b-rem">Remove 0</span>
+<button class="btn ghost" id="csv">Download CSV</button><button class="btn" id="save">Save review</button><span class="msg" id="msg"></span></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=window.AROI_REVIEW, IT=R.ops, db=window.BN_STORE, LK='aroi-review-draft';
+const DEC=['Keep','Change','Remove','Discuss'];
+let ans={};
+try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){ans=d.ans||{};$('who').value=d.who||'';$('by').value=d.by||'';$('date').value=d.date||'';}}catch(e){}
+if(!$('date').value)$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function keep(){try{localStorage.setItem(LK,JSON.stringify({ans,who:$('who').value,by:$('by').value,date:$('date').value}))}catch(e){}}
+function render(){
+  const secs=[];IT.forEach(i=>{const s=i.no.startsWith('X')?'AROI extras · not scored':i.sec;let g=secs.find(x=>x.s===s);if(!g)secs.push(g={s,its:[]});g.its.push(i);});
+  $('secs').innerHTML=secs.map(g=>`<details class="sec" open><summary><h2>${esc(g.s)}</h2><span class="note">${g.its.length} checkpoints</span></summary>`+
+   g.its.map(i=>`<div class="it${i.disc?' disc':''}" data-no="${esc(i.no)}"><div class="q"><span class="no">${esc(i.no)}${i.star?' ★':''}</span>${esc(i.cp)}</div>
+   ${i.how?`<p class="how"><b>How to check:</b> ${esc(i.how)}</p>`:''}
+   ${i.chg?`<p class="chg"><b>${i.disc?'To discuss':'Changed in v0.4'}:</b> ${esc(i.chg)}</p>`:''}
+   <div class="dec" role="group" aria-label="Decision ${esc(i.no)}">${DEC.map(v=>`<button type="button" data-v="${v}" aria-pressed="false">${v}</button>`).join('')}</div>
+   <div class="cm"><label>What to change<textarea data-f="w"></textarea></label><label>Why<textarea data-f="y"></textarea></label><label>Owner / next step<input data-f="o"></label></div></div>`).join('')+'</details>').join('');
+  $('cc').innerHTML=R.cc.map(i=>`<div><b>${esc(i.no)}</b> ${esc(i.cp)}</div>`).join('');
+  document.querySelectorAll('.it').forEach(paint);update();
+}
+function paint(it){const a=ans[it.dataset.no]||{};it.querySelectorAll('.dec button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===a.d)));it.querySelectorAll('[data-f]').forEach(x=>{x.value=a[x.dataset.f]||''});}
+function update(){const v=Object.values(ans);$('b-done').textContent=v.filter(a=>a.d).length+' of '+IT.length+' decided';$('b-chg').textContent='Change '+v.filter(a=>a.d==='Change').length;$('b-rem').textContent='Remove '+v.filter(a=>a.d==='Remove').length;}
+$('secs').addEventListener('click',e=>{const b=e.target.closest('.dec button');if(!b)return;const it=b.closest('.it');const a=ans[it.dataset.no]=ans[it.dataset.no]||{};a.d=(a.d===b.dataset.v?undefined:b.dataset.v);paint(it);update();keep();});
+$('secs').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const no=e.target.closest('.it').dataset.no;(ans[no]=ans[no]||{})[f]=e.target.value;keep();});
+['who','by','date'].forEach(k=>$(k).addEventListener('input',keep));
+function rows(){return IT.map(i=>{const a=ans[i.no]||{};return {no:i.no,area:i.area,checkpoint:i.cp,howToCheck:i.how,changedInV04:i.chg,decision:a.d||'',whatToChange:a.w||'',why:a.y||'',owner:a.o||''}});}
+$('csv').onclick=()=>{const r=rows();const h=Object.keys(r[0]);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv='﻿'+[h.join(','),...r.map(x=>h.map(k=>q(x[k])).join(','))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='AROI Walk Ops review '+$('date').value+'.csv';a.click();};
+$('save').onclick=async()=>{
+  if(!$('by').value.trim()){$('msg').textContent='Please write your name in "Written by".';$('by').focus();return;}
+  const rec={date:$('date').value,attended:$('who').value.trim(),by:$('by').value.trim(),team:'Ops',version:R.version,answers:ans,
+    decided:Object.values(ans).filter(a=>a.d).length,_rows:rows().map(r=>({date:$('date').value,team:'Ops',...r}))};
+  $('save').disabled=true;$('msg').textContent='Saving…';
+  try{await db.collection('aroireview').doc('Ops_'+rec.date).set(rec);$('msg').textContent='Saved: Ops review '+rec.date+(db.pending()?' · '+db.pending()+' waiting to send':'');loadPrev();}
+  catch(e){$('msg').textContent='Could not save: '+e.message+'. Use Download CSV to keep a copy.';}
+  $('save').disabled=false;};
+async function loadPrev(){try{const snap=await db.collection('aroireview').get();const r=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('prev').innerHTML='<h2>Earlier review sessions</h2>'+(r.length?`<div class="scroll"><table><tr><th>Date</th><th>Team</th><th>Written by</th><th>Decided</th><th></th></tr>${r.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.team)}</td><td>${esc(x.by)}</td><td>${x.decided||0}</td><td><button class="btn ghost" data-open="${esc(x.id)}" style="min-height:36px;padding:4px 12px">Open</button></td></tr>`).join('')}</table></div>`:'<p class="note">No review saved yet.</p>');}
+  catch(e){$('prev').innerHTML='<h2>Earlier review sessions</h2><p class="note">Could not load: '+esc(e.message)+'</p>';}}
+$('prev').addEventListener('click',async e=>{const b=e.target.closest('[data-open]');if(!b)return;const d=(await db.collection('aroireview').doc(b.dataset.open).get()).data();if(!d)return;
+  ans=d.answers||{};$('date').value=d.date||'';$('who').value=d.attended||'';$('by').value=d.by||'';document.querySelectorAll('.it').forEach(paint);update();keep();window.scrollTo(0,0);$('msg').textContent='Opened the review of '+d.date+'.';});
+render();loadPrev();
+</script>
+</body></html>

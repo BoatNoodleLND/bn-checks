@@ -7,12 +7,14 @@ No login. Works on PC and phone.
 index.html          Start page
 daily-check.html    Daily Check (customer happiness, food safety, cleaning schedule, pest prep)
 aroi-walk.html      AROI Walk · 70 checks · DC + Outlet Manager
+aroi-review.html    AROI Walk review session · v0.4 checkpoints · decision + what to change + why
 manual.html         Food Safety Manual (module chapters, QA documents, print forms)
 throughput.html     Throughput Check (peak bottleneck: count per station per 15 min, POS, result, CSV for the Excel log)
 survey.html         Regular Bowl customer survey (5 questions + receipt checks, Round A / B)
 report.html         Reports by outlet and month, CSV download (incl. Regular Bowl survey)
 js/config.js        Settings: outlet list, phone link (API_URL)
 js/aroi-items.js    The 70 AROI Walk checks (edit after the 2 Dec meeting)
+js/aroi-review-items.js  The v0.4 checkpoints (77 + 6 extras) for the review session
 js/store.js         Saves results (OneDrive folder on PC, web link on phone)
 apps-script/Code.gs Optional web service for phones (Google)
 guides/  forms/     PDFs used by the manual
