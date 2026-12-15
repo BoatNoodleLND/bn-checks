@@ -58,10 +58,23 @@ tfoot td{font-weight:700;background:var(--tint)}
 .at td{padding:6px 8px}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--green);white-space:nowrap}
 .tag.o{background:var(--goldt);color:var(--mid)}
+.dhead h2{font-size:20px}.dhead .note{margin-top:2px}
+.score{display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.score div{padding:12px;border-right:1px dashed var(--line);text-align:center}.score div:last-child{border:0}
+.score span{display:block;font-size:12px;font-weight:600;color:var(--soft);min-height:32px}.score b{font:700 22px var(--head)}
+.up{color:#1E7A4F}.dn{color:#C2410C}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.sc{border-radius:12px;padding:12px 14px;border:1.5px solid var(--line)}
+.sc .lab{font-size:12px;font-weight:600;color:var(--soft)}.sc .v{font:700 20px var(--head);margin:2px 0}.sc .s{font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.s-win{background:#E7F6EC;border-color:#9BD3AE}.s-watch{background:#FFF7DB;border-color:#F5CF5B}.s-imp{background:#FFEDE3;border-color:#F6A57A}.s-pri{background:#FDE4E2;border-color:#E9877F}.s-na{background:#F5F7F6}
+.act{border-left:5px solid var(--green);background:var(--tint);padding:10px 14px;border-radius:8px;font-size:14px}
+.act.warn{border-color:#E8622A;background:#FFF1E8}
+@media(max-width:700px){.score{grid-template-columns:1fr 1fr}.score div{border-bottom:1px dashed var(--line)}}
 @media print{
  @page{size:A4 landscape;margin:8mm}
  body *{visibility:hidden}
- #printArea,#printArea *{visibility:visible}
+ #printArea,#printArea *,#dash,#dash *{visibility:visible}
  #printArea{position:absolute;left:0;top:0;width:100%}
  .bar,.noprint{display:none!important}
 }
@@ -81,11 +94,18 @@ tfoot td{font-weight:700;background:var(--tint)}
 </div>
 
 <div class="tabs" role="tablist">
+ <button class="tab" data-t="d"><span class="n">📊</span>Dashboard</button>
  <button class="tab on" data-t="m"><span class="n">1</span>Sales target</button>
  <button class="tab" data-t="w"><span class="n">2</span>Weekly schedule</button>
  <button class="tab" data-t="v"><span class="n">3</span>Staff view · print</button>
  <button class="tab" data-t="a"><span class="n">4</span>Plan vs actual</button>
 </div>
+
+<!-- DASHBOARD -->
+<section id="pd" class="box" style="display:none;flex-direction:column;gap:14px" hidden>
+ <div class="rowbtns noprint"><label style="flex-direction:row;align-items:center;gap:6px">Date<select id="dDate" style="min-width:150px"></select></label><button class="btn" id="dPic" type="button">📷 Save as picture (for Teams)</button><button class="btn ghost" id="dCopy" type="button">📋 Copy text</button><span class="note" id="dMsg"></span></div>
+ <div id="dash" style="background:#fff;padding:12px;display:flex;flex-direction:column;gap:14px"></div>
+</section>
 
 <!-- 1 MONTH -->
 <section id="pm" class="box" style="display:flex;flex-direction:column;gap:12px">
@@ -401,7 +421,7 @@ $("#trk").onchange = async e => {
     const byMonth = {}; Object.entries(days).forEach(([d, v]) => (byMonth[d.slice(0, 7)] = byMonth[d.slice(0, 7)] || {})[d] = v);
     const when = new Date().toLocaleString("en-MY");
     for (const [m, dd] of Object.entries(byMonth)) await S.collection("labor_actual").doc(monthId(outlet, m)).set({ outlet, month: m, days: dd, src: f.name, loadedAt: when, loadedBy: $("#who").value.trim() });
-    await loadActual(); renderActual(); msg(`Loaded ${n} days of actual from ${f.name} and saved for everyone.`);
+    await loadActual(); renderActual(); renderDash(); msg(`Loaded ${n} days of actual from ${f.name} and saved for everyone.`);
   } catch (err) { $("#aSrc").textContent = "Could not read the file: " + err.message; }
   e.target.value = "";
 };
@@ -426,19 +446,96 @@ function readTracker(wb, code) {
   return out;
 }
 
+
+// ---------- DASHBOARD (same rules as the Labor Performance Tracker: Analysis Rules + Reporting) ----------
+const RULE = { lcTarget: .20, regTarget: .17, otTarget: .01, others: .02, otHigh: .015, otHrsDay: 8 };
+const ST = { win: ["Win", "#2DB55D"], watch: ["Watch", "#E8B400"], imp: ["Improvement Needed", "#F07B3F"], pri: ["Priority Action", "#D93A2B"], na: ["No data", "#9AA5B1"] };
+const stSales = g => g == null ? "na" : g >= -.05 ? "win" : g >= -.10 ? "watch" : g >= -.20 ? "imp" : "pri";
+const stLabor = c => c == null ? "na" : c <= .20 ? "win" : c <= .22 ? "watch" : c <= .25 ? "imp" : "pri";
+const stProd = g => g == null ? "na" : g >= 0 ? "win" : g >= -5 ? "watch" : g >= -15 ? "imp" : "pri";
+const sgn = (n, d = 1) => (n >= 0 ? "+" : "") + (n * 100).toFixed(d) + "%";
+function dashData(upTo) {
+  const rate = M || blankMonth(month), plan = planHoursByDay();
+  let s = 0, t = 0, b = 0, reg = 0, ot = 0, n = 0, ps = 0, ph = 0; const daily = [];
+  daysOf(month).filter(d => d <= upTo).forEach(d => {
+    const a = A.days[d]; if (!a || !(+a.sales > 0)) return; const c = M ? dayCalc(M, d) : { t: 0, budget: 0 };
+    s += +a.sales; t += c.t; b += c.budget; reg += +a.reg || 0; ot += +a.ot || 0; n++;
+    if (plan[d] && plan[d].tot) { ps += c.t; ph += plan[d].tot; }
+    const cost = (+a.reg || 0) * rate.rateReg + (+a.ot || 0) * rate.rateOt;
+    daily.push({ d, sales: +a.sales, t: c.t, lc: cost / a.sales + RULE.others, hrs: (+a.reg || 0) + (+a.ot || 0), bh: c.hrs || 0 });
+  });
+  const regC = reg * rate.rateReg, otC = ot * rate.rateOt;
+  const r = { n, s, t, b, reg, ot, daily, regPct: s ? regC / s : null, otPct: s ? otC / s : null, lc: s ? (regC + otC) / s + RULE.others : null,
+    vsT: t ? s / t - 1 : null, vsB: b ? s / b - 1 : null, prodA: (reg + ot) ? s / (reg + ot) : null, prodP: ph ? ps / ph : null, otDay: n ? ot / n : 0 };
+  r.prodGap = r.prodP != null && r.prodA != null ? r.prodA - r.prodP : null;
+  r.last = daily[daily.length - 1];
+  return r;
+}
+function lcChart(daily) {
+  if (!daily.length) return "";
+  const W0 = 1000, H0 = 200, pl = 40, pr = 10, pt = 14, pb = 28, mx = Math.max(.30, ...daily.map(x => x.lc)) , bw = (W0 - pl - pr) / daysOf(month).length;
+  const y = v => pt + (H0 - pt - pb) * (1 - v / mx), x = i => pl + i * bw;
+  const idx = d => +d.slice(8) - 1;
+  const bars = daily.map(p => { const k = stLabor(p.lc); return `<rect x="${x(idx(p.d)) + 3}" y="${y(p.lc)}" width="${bw - 6}" height="${y(0) - y(p.lc)}" rx="3" fill="${ST[k][1]}"><title>${fmtD(p.d)}: ${(p.lc * 100).toFixed(1)}%</title></rect><text x="${x(idx(p.d)) + bw / 2}" y="${y(p.lc) - 3}" font-size="10" text-anchor="middle" fill="#3E4C59">${(p.lc * 100).toFixed(0)}</text>`; }).join("");
+  const labs = daysOf(month).map((d, i) => `<text x="${x(i) + bw / 2}" y="${H0 - 10}" font-size="10" text-anchor="middle" fill="#5A6B62">${+d.slice(8)}</text>`).join("");
+  const grid = [0, .1, .2, .3].filter(v => v <= mx).map(v => `<text x="${pl - 6}" y="${y(v) + 3}" font-size="10" text-anchor="end" fill="#5A6B62">${v * 100}%</text><line x1="${pl}" x2="${W0 - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E3E7EB"/>`).join("");
+  return `<div><h3>Labor cost % by day (incl. 2% others) · dashed line = 20% target</h3><svg viewBox="0 0 ${W0} ${H0}" width="100%" role="img" aria-label="Labor cost percent by day">${grid}${bars}<line x1="${pl}" x2="${W0 - pr}" y1="${y(.2)}" y2="${y(.2)}" stroke="#1F2A24" stroke-dasharray="6 4" stroke-width="1.5"/>${labs}</svg></div>`;
+}
+function renderDash() {
+  const dates = Object.keys(A.days || {}).filter(d => d.startsWith(month) && +A.days[d].sales > 0).sort();
+  const sel = $("#dDate"); const keep = sel.value;
+  sel.innerHTML = dates.slice().reverse().map(d => `<option value="${d}">${fmtD(d)}</option>`).join("");
+  if (!dates.length) { $("#dash").innerHTML = '<p class="note">No actual for this month yet. Load the tracker file in tab 4.</p>'; return; }
+  sel.value = dates.includes(keep) ? keep : dates[dates.length - 1];
+  const upTo = sel.value, r = dashData(upTo), o = OUTLETS[outlet], L1 = r.last;
+  const cell = (lab, val, cls) => `<div><span>${lab}</span><b class="${cls || ""}">${val}</b></div>`;
+  const card = (lab, v, k, sub) => `<div class="sc s-${k}"><div class="lab">${lab}</div><div class="v">${v}</div><div class="s"><i class="dot" style="background:${ST[k][1]}"></i>${ST[k][0]}${sub ? ` · <span style="font-weight:400;color:var(--soft)">${sub}</span>` : ""}</div></div>`;
+  const actions = [];
+  if (r.otPct >= RULE.otHigh || r.otDay > RULE.otHrsDay) actions.push(`OT is high (${(r.otPct * 100).toFixed(1)}% of sales, ${h1(r.otDay)} h a day on average). Rule: review hiring FT or PT staff instead of OT.`);
+  if (r.lc > .22) actions.push("Labor cost is above 22%: review the roster against the labor hour budget.");
+  else if (r.lc > .20) actions.push("Labor cost is between 20% and 22%: watch the roster and keep OT inside the budget.");
+  if (r.vsB != null && r.vsB < -.10) actions.push("Sales are more than 10% below the forecast: the roster was planned for higher sales. Check the budget % for the coming days.");
+  if (r.prodP == null) actions.push("Productivity vs plan needs a saved schedule (tab 2) for these days.");
+  if (!actions.length) actions.push("On track. Keep following the schedule and the labor hour budget.");
+  $("#dash").innerHTML = `<div class="dhead"><h2>Morning · Labor Performance Update ${pd(upTo).getDate()} ${pd(upTo).toLocaleString("en", { month: "long", year: "numeric" })}</h2><div class="note">Boat Noodle ${esc(o.name)} (${outlet}) · month to date, ${r.n} days · actual from ${esc(A.src || "tracker")}</div></div>
+   <div class="score">${cell("MTD Actual Gross Sales", Math.round(r.s).toLocaleString("en-MY"))}${cell("Diff Actual Sales vs Target", r.vsT == null ? "–" : sgn(r.vsT), r.vsT >= 0 ? "up" : "dn")}${cell("Diff vs Sales Forecast", r.vsB == null ? "–" : sgn(r.vsB), r.vsB >= 0 ? "up" : "dn")}${cell("Total Labor Cost + Others 2%", r.lc == null ? "–" : (r.lc * 100).toFixed(1) + "%")}${cell("Diff vs Target (20%)", r.lc == null ? "–" : sgn(RULE.lcTarget - r.lc), RULE.lcTarget - r.lc >= 0 ? "up" : "dn")}</div>
+   <div class="stat">${card("Sales vs forecast (MTD)", r.vsB == null ? "–" : sgn(r.vsB), stSales(r.vsB), "forecast = target × budget %")}${card("Labor cost + 2% (MTD)", (r.lc * 100).toFixed(1) + "%", stLabor(r.lc), "target 20%")}${card("Productivity vs plan", r.prodGap == null ? "–" : (r.prodGap >= 0 ? "+" : "") + "RM " + r.prodGap.toFixed(0) + "/h", stProd(r.prodGap), r.prodA ? "actual RM " + r.prodA.toFixed(0) + "/h" : "")}</div>
+   <div class="kpis">${kpi((r.regPct * 100).toFixed(1) + "%", "Regular hour cost (target 17%)", r.regPct > RULE.regTarget)}${kpi((r.otPct * 100).toFixed(1) + "%", "OT hour cost (target 1%)", r.otPct > RULE.otTarget)}${kpi(h1(r.otDay) + " h", "Average OT hours a day (rule: 8)", r.otDay > RULE.otHrsDay)}${kpi(L1 ? "RM " + Math.round(L1.sales).toLocaleString("en-MY") : "–", "Sales " + (L1 ? fmtD(L1.d) : "") + (L1 && L1.t ? " · " + sgn(L1.sales / L1.t - 1, 0) + " vs target" : ""))}${kpi(L1 ? (L1.lc * 100).toFixed(1) + "%" : "–", "Labor cost " + (L1 ? fmtD(L1.d) : ""), L1 && L1.lc > .2)}</div>
+   ${lcChart(r.daily)}
+   <div class="act${actions.length > 1 || r.lc > .2 ? " warn" : ""}"><b>What to do</b><br>${actions.map(esc).join("<br>")}</div>
+   <div class="note">Labor cost = regular hours × RM ${rate().rateReg} + OT hours × RM ${rate().rateOt}, ÷ actual sales, + 2% others. Status rules from the Labor Performance Tracker (Analysis Rules). Colours: 🟢 Win · 🟡 Watch · 🟠 Improvement Needed · 🔴 Priority Action.</div>`;
+  window._dashR = r;
+}
+const rate = () => M || blankMonth(month);
+$("#dDate").onchange = renderDash;
+$("#dPic").onclick = async () => {
+  $("#dMsg").textContent = "Making the picture…";
+  try {
+    if (!window.html2canvas) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const c = await html2canvas($("#dash"), { scale: 2, backgroundColor: "#ffffff" });
+    const a = document.createElement("a"); a.download = `Labor Update ${OUTLETS[outlet].name} ${$("#dDate").value}.png`; a.href = c.toDataURL("image/png"); a.click();
+    $("#dMsg").textContent = "Saved to Downloads. Paste it in the Teams chat.";
+  } catch (e) { $("#dMsg").textContent = "Could not make the picture here. Use a screenshot instead."; }
+};
+$("#dCopy").onclick = async () => {
+  const r = window._dashR; if (!r) return; const d = $("#dDate").value, k = x => ST[x][0];
+  const t = `Morning - Labor Performance Update ${pd(d).getDate()} ${pd(d).toLocaleString("en", { month: "long", year: "numeric" })}\nBoat Noodle ${OUTLETS[outlet].name} (MTD, ${r.n} days)\n\nMTD Actual Gross Sales: ${Math.round(r.s).toLocaleString("en-MY")}\nDiff Actual Sales vs Target: ${sgn(r.vsT)}\nDiff vs Sales Forecast: ${r.vsB == null ? "-" : sgn(r.vsB)}\nTotal Labor Cost + Others 2%: ${(r.lc * 100).toFixed(1)}%\nDiff vs Target (20%): ${sgn(RULE.lcTarget - r.lc)}\n\nStatus: Sales ${k(stSales(r.vsB))} · Labor cost ${k(stLabor(r.lc))} · Productivity ${k(stProd(r.prodGap))}\nOT: ${(r.otPct * 100).toFixed(1)}% of sales, ${h1(r.otDay)} h a day on average`;
+  try { await navigator.clipboard.writeText(t); $("#dMsg").textContent = "Copied. Paste it in the Teams chat."; } catch (e) { $("#dMsg").textContent = "Copy did not work in this browser."; }
+};
+
 // ---------- tabs, save, start ----------
 function go(t) {
   if (t === "w" && !monthSaved && !W) { /* still allow: lock banner explains */ }
   tab = t; $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  for (const [k, id] of [["m", "#pm"], ["w", "#pw"], ["v", "#pv"], ["a", "#pa"]]) { const el = $(id); el.hidden = k !== t; el.style.display = k === t ? "flex" : "none"; if (k === "v" && k === t) el.style.display = "block"; }
-  if (t === "v") renderView(); if (t === "a") renderActual();
+  for (const [k, id] of [["d", "#pd"], ["m", "#pm"], ["w", "#pw"], ["v", "#pv"], ["a", "#pa"]]) { const el = $(id); el.hidden = k !== t; el.style.display = k === t ? "flex" : "none"; if (k === "v" && k === t) el.style.display = "block"; }
+  if (t === "v") renderView(); if (t === "a") renderActual(); if (t === "d") renderDash();
   bar(); window.scrollTo({ top: 0, behavior: "smooth" });
 }
 window.go = go;
 $$(".tab").forEach(b => b.onclick = () => go(b.dataset.t));
 function msg(t) { $("#barMsg").textContent = t; }
 function bar() {
-  $$(".tab")[1].classList.toggle("lock", !monthSaved);
+  $('.tab[data-t="w"]').classList.toggle("lock", !monthSaved);
   const show = tab === "m" || tab === "w"; $("#saveBtn").hidden = !show;
   if (tab === "m") { $("#barChip").textContent = monthDirty ? "Sales target: not saved" : monthSaved ? "Sales target saved" : "Sales target: not saved"; $("#saveBtn").textContent = "💾 Save sales target"; }
   else if (tab === "w" && W) { $("#barChip").textContent = (weekDirty || !weekSaved ? "Schedule: not saved · " : "Schedule saved · ") + "week " + fmtD(W.start); $("#saveBtn").textContent = "💾 Save schedule"; $("#saveBtn").disabled = !!weekLockMsg(); }
@@ -477,7 +574,7 @@ async function loadMonth() {
   $("#week").innerHTML = mondays.map(s => `<option value="${s}">${fmtD(s)} – ${fmtD(addD(s, 6))}</option>`).join("");
   const today = ymd(new Date()), cur = mondays.find(s => today >= s && today <= addD(s, 6)), nxt = cur ? addD(cur, 7) : mondays[0];
   const pick = mondays.includes(nxt) ? nxt : (cur || mondays[0]); $("#week").value = pick;
-  await openWeek(pick); await loadActual(); if (tab === "a") renderActual(); if (tab === "v") renderView();
+  await openWeek(pick); await loadActual(); if (tab === "a") renderActual(); if (tab === "d") renderDash(); if (tab === "v") renderView();
 }
 async function start() {
   $("#outlet").innerHTML = Object.entries(OUTLETS).map(([k, o]) => `<option value="${k}">${esc(o.name)} (${k})</option>`).join("");
