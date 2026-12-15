@@ -84,7 +84,7 @@ tfoot td{font-weight:700;background:var(--tint)}
 <header><h1>🗓️ Work Schedule</h1><p class="sub">Plan the week inside the labor hour budget. Pilot: TRX.</p></header>
 
 <div class="box flow" aria-label="How it works">
- <span>① Sales target</span><i>× budget %</i><span>Sales budget</span><i>→ table</i><span>Labor hour budget</span><i>→ regular % / OT %</i><span>② Weekly schedule</span><i>→</i><span>③ Staff view</span><i>→ tracker</i><span>④ Plan vs actual</span>
+ <span>① Sales target</span><i>× labor hour budget %</i><span>Labor hour budget</span><i>→ regular % / OT %</i><span>② Weekly schedule</span><i>→</i><span>③ Staff view</span><i>→ tracker</i><span>④ Plan vs actual</span>
 </div>
 
 <div class="grid2 box">
@@ -116,12 +116,12 @@ tfoot td{font-weight:700;background:var(--tint)}
   <label>&nbsp;<button class="btn ghost" id="qFill" type="button">Fill all days</button></label>
  </div>
  <div class="grid2">
-  <label>Sales budget % (agree with DC)<input type="number" id="bPct" min="10" max="120" step="1"></label>
+  <label>Labor hour budget % (agree with DC)<input type="number" id="bPct" min="10" max="120" step="1"></label>
   <label>Regular hour %<input type="number" id="rPct" min="0" max="100" step="1"></label>
   <label>OT hour %<input type="number" id="oPct" disabled></label>
   <label>Cost per hour: regular / OT (RM)<div style="display:flex;gap:6px"><input type="number" id="rateR" step="0.01"><input type="number" id="rateO" step="0.01"></div></label>
  </div>
- <p class="note">Sales budget = sales target × budget %. Labor hour budget comes from the Boat Noodle Productivity Metric table (by sales budget). Best practice: 96% regular / 4% OT. Change one day's budget % in the table if needed.</p>
+ <p class="note">Labor hour budget = hours from the Boat Noodle Productivity Metric table for (sales target × labor hour budget %). Lower % = fewer hours. Best practice: 96% regular / 4% OT. Change one day's % in the table if needed.</p>
  <div class="kpis" id="mKpi"></div>
  <div class="scroll"><table class="mt" id="mTable"></table></div>
 </section>
@@ -238,18 +238,18 @@ function renderMonth() {
   const filled = days.filter(x => +d.target[x] > 0).length;
   $("#mBanner").className = "banner" + (monthSaved ? " ok" : "");
   $("#mBanner").innerHTML = monthSaved ? `✅ Sales target saved${d.savedBy ? " by " + esc(d.savedBy) : ""}${d.savedAt ? " · " + new Date(d.savedAt).toLocaleString("en-MY") : ""}. You can make the weekly schedule.`
-    : `Step 1 at the start of the month: key in the sales target for every day (${filled}/${days.length} done), set the budget %, then <b>Save</b>. The weekly schedule opens after this.` + (d.seedSrc ? `<br><span class="note">Filled from the current Excel (${esc(d.seedSrc)}). Please check and save.</span>` : "");
+    : `Step 1 at the start of the month: key in the sales target for every day (${filled}/${days.length} done), set the labor hour budget %, then <b>Save</b>. The weekly schedule opens after this.` + (d.seedSrc ? `<br><span class="note">Filled from the current Excel (${esc(d.seedSrc)}). Please check and save.</span>` : "");
   let T = { t: 0, b: 0, h: 0, r: 0, o: 0 };
   const rows = days.map(x => {
     const c = dayCalc(d, x), wd = pd(x).getDay(), we = wd === 0 || wd >= 5;
     T.t += c.t; T.b += c.budget; T.h += c.hrs; T.r += c.reg; T.o += c.ot;
     const own = d.budgetPctDay[x] != null;
     return `<tr class="${we ? "we" : ""}"><td>${fmtD(x)}</td><td><input class="tg" type="number" min="0" step="100" data-d="${x}" value="${c.t || ""}" aria-label="Sales target ${fmtD(x)}"></td>
-      <td><input class="bp" type="number" min="10" max="120" data-p="${x}" value="${own ? d.budgetPctDay[x] : ""}" placeholder="${d.budgetPct}" aria-label="Budget % ${fmtD(x)}"></td>
-      <td class="num">${c.t ? rm(c.budget) : "–"}</td><td class="num"><b>${c.t ? h1(c.hrs) : "–"}</b></td><td class="num">${c.t ? h1(c.reg) : "–"}</td><td class="num">${c.t ? h1(c.ot) : "–"}</td><td class="num">${c.t ? "RM " + c.prod.toFixed(0) : "–"}</td></tr>`;
+      <td><input class="bp" type="number" min="10" max="120" data-p="${x}" value="${own ? d.budgetPctDay[x] : ""}" placeholder="${d.budgetPct}" aria-label="Labor hour budget % ${fmtD(x)}"></td>
+      <td class="num"><b>${c.t ? h1(c.hrs) : "–"}</b></td><td class="num">${c.t ? h1(c.reg) : "–"}</td><td class="num">${c.t ? h1(c.ot) : "–"}</td><td class="num">${c.t ? "RM " + c.prod.toFixed(0) : "–"}</td></tr>`;
   }).join("");
-  $("#mTable").innerHTML = `<thead><tr><th>Date</th><th>Sales target (RM)</th><th>Budget %</th><th class="num">Sales budget</th><th class="num">Labor hour budget</th><th class="num">Regular hrs</th><th class="num">OT hrs</th><th class="num">Sales per labor hour</th></tr></thead><tbody>${rows}</tbody>
-   <tfoot><tr><td>Month</td><td class="num">${rm(T.t)}</td><td></td><td class="num">${rm(T.b)}</td><td class="num">${h1(T.h)}</td><td class="num">${h1(T.r)}</td><td class="num">${h1(T.o)}</td><td class="num">${T.h ? "RM " + (T.t / T.h).toFixed(0) : "–"}</td></tr></tfoot>`;
+  $("#mTable").innerHTML = `<thead><tr><th>Date</th><th>Sales target (RM)</th><th>Labor hour budget %</th><th class="num">Labor hour budget</th><th class="num">Regular hrs</th><th class="num">OT hrs</th><th class="num">Sales per labor hour</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><td>Month</td><td class="num">${rm(T.t)}</td><td></td><td class="num">${h1(T.h)}</td><td class="num">${h1(T.r)}</td><td class="num">${h1(T.o)}</td><td class="num">${T.h ? "RM " + (T.t / T.h).toFixed(0) : "–"}</td></tr></tfoot>`;
   const cost = T.r * d.rateReg + T.o * d.rateOt;
   $("#mKpi").innerHTML = kpi(rm(T.t), "Month sales target") + kpi(h1(T.h) + " h", "Labor hour budget") + kpi(h1(T.r) + " / " + h1(T.o), "Regular / OT hours") + kpi(rm(cost), "Budget labor cost") + kpi(T.t ? pct(cost / T.t) : "–", "Labor cost % of target (excl. 2% others)");
   $$("#mTable input.tg").forEach(i => i.oninput = () => { const v = +i.value; if (v > 0) M.target[i.dataset.d] = v; else delete M.target[i.dataset.d]; dirtyM(); });
@@ -499,7 +499,7 @@ function renderDash() {
   if (!actions.length) actions.push("On track. Keep following the schedule and the labor hour budget.");
   $("#dash").innerHTML = `<div class="dhead"><h2>Morning · Labor Performance Update ${pd(upTo).getDate()} ${pd(upTo).toLocaleString("en", { month: "long", year: "numeric" })}</h2><div class="note">Boat Noodle ${esc(o.name)} (${outlet}) · month to date, ${r.n} days · actual from ${esc(A.src || "tracker")}</div></div>
    <div class="score">${cell("MTD Actual Gross Sales", Math.round(r.s).toLocaleString("en-MY"))}${cell("Diff Actual Sales vs Target", r.vsT == null ? "–" : sgn(r.vsT), r.vsT >= 0 ? "up" : "dn")}${cell("Diff vs Sales Forecast", r.vsB == null ? "–" : sgn(r.vsB), r.vsB >= 0 ? "up" : "dn")}${cell("Total Labor Cost + Others 2%", r.lc == null ? "–" : (r.lc * 100).toFixed(1) + "%")}${cell("Diff vs Target (20%)", r.lc == null ? "–" : sgn(RULE.lcTarget - r.lc), RULE.lcTarget - r.lc >= 0 ? "up" : "dn")}</div>
-   <div class="stat">${card("Sales vs forecast (MTD)", r.vsB == null ? "–" : sgn(r.vsB), stSales(r.vsB), "forecast = target × budget %")}${card("Labor cost + 2% (MTD)", (r.lc * 100).toFixed(1) + "%", stLabor(r.lc), "target 20%")}${card("Productivity vs plan", r.prodGap == null ? "–" : (r.prodGap >= 0 ? "+" : "") + "RM " + r.prodGap.toFixed(0) + "/h", stProd(r.prodGap), r.prodA ? "actual RM " + r.prodA.toFixed(0) + "/h" : "")}</div>
+   <div class="stat">${card("Sales vs forecast (MTD)", r.vsB == null ? "–" : sgn(r.vsB), stSales(r.vsB), "forecast = target × labor hour budget %")}${card("Labor cost + 2% (MTD)", (r.lc * 100).toFixed(1) + "%", stLabor(r.lc), "target 20%")}${card("Productivity vs plan", r.prodGap == null ? "–" : (r.prodGap >= 0 ? "+" : "") + "RM " + r.prodGap.toFixed(0) + "/h", stProd(r.prodGap), r.prodA ? "actual RM " + r.prodA.toFixed(0) + "/h" : "")}</div>
    <div class="kpis">${kpi((r.regPct * 100).toFixed(1) + "%", "Regular hour cost (target 17%)", r.regPct > RULE.regTarget)}${kpi((r.otPct * 100).toFixed(1) + "%", "OT hour cost (target 1%)", r.otPct > RULE.otTarget)}${kpi(h1(r.otDay) + " h", "Average OT hours a day (rule: 8)", r.otDay > RULE.otHrsDay)}${kpi(L1 ? "RM " + Math.round(L1.sales).toLocaleString("en-MY") : "–", "Sales " + (L1 ? fmtD(L1.d) : "") + (L1 && L1.t ? " · " + sgn(L1.sales / L1.t - 1, 0) + " vs target" : ""))}${kpi(L1 ? (L1.lc * 100).toFixed(1) + "%" : "–", "Labor cost " + (L1 ? fmtD(L1.d) : ""), L1 && L1.lc > .2)}</div>
    ${lcChart(r.daily)}
    <div class="act${actions.length > 1 || r.lc > .2 ? " warn" : ""}"><b>What to do</b><br>${actions.map(esc).join("<br>")}</div>
