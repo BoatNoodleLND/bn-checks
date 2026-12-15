@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Schedule · Boat Noodle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261215w">
+<script src="js/config.js?v=20261215w"></script><script src="js/store.js?v=20261215w"></script><script src="js/labor-data.js?v=20261215w"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<style>
+.wrap{max-width:1200px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.flow span{background:var(--tint);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:600;color:var(--green)}
+.flow i{font-style:normal;color:var(--soft)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:600 14px var(--body);padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:44px}
+.tab.on{background:var(--green);border-color:var(--green);color:#fff}
+.tab .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--tint);color:var(--green);margin-right:6px;font-size:12px}
+.tab.on .n{background:#fff}
+.tab.lock{opacity:.55}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.kpi b{display:block;font:700 22px var(--head);color:var(--green)}
+.kpi span{font-size:12px;color:var(--soft)}
+.kpi.warn{border-color:var(--gold);background:var(--goldt)}.kpi.warn b{color:var(--mid)}
+td input,td select{min-height:36px;padding:6px 8px;border-radius:8px;font-size:14px}
+td.num,th.num{text-align:right}
+.mt td{padding:4px 8px;vertical-align:middle}
+.mt tr.we td{background:#F7FBF8}
+.mt input.tg{width:100px;text-align:right}.mt input.bp{width:70px;text-align:right}
+tfoot td{font-weight:700;background:var(--tint)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.day{flex:1 1 110px;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;cursor:pointer;font:inherit;min-height:60px}
+.day b{display:block;font-family:var(--head);color:var(--green)}
+.day small{display:block;color:var(--soft);font-size:12px}
+.day.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
+.day.over{background:var(--goldt)}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--green2)}
+.meter.over i{background:var(--gold)}
+.st td{padding:4px 6px;vertical-align:middle}
+.st select{min-width:76px}
+.st .nm{font-weight:600;white-space:nowrap}
+.st tr.off td{background:#FAFAFA;color:var(--soft)}
+.roles{display:flex;flex-wrap:wrap;gap:6px}
+.roles span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--tint);color:var(--green)}
+.roles span.short{background:var(--goldt);color:var(--mid)}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:13px}
+.x{border:0;background:none;color:var(--soft);font-size:18px;cursor:pointer;min-height:36px;min-width:36px}
+.sv{border-collapse:collapse;width:100%;font-size:13px}
+.sv th,.sv td{border:1px solid #C9D8CE;padding:6px;text-align:center;vertical-align:middle}
+.sv td.nm{text-align:left;font-weight:600;white-space:nowrap}
+.sv td.w{background:#EEF5F0}.sv td.w b{display:block;font-size:13px}.sv td.w small{color:var(--green);font-weight:600}
+.sv td.o{background:#fff;color:var(--soft)}.sv td.lv{background:var(--goldt);color:var(--mid);font-weight:600}
+.sv tfoot td{background:var(--tint);font-weight:700}
+.svhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.svhead h2{font-size:18px}
+.legend{font-size:12px;color:var(--soft)}
+.at td{padding:6px 8px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--green);white-space:nowrap}
+.tag.o{background:var(--goldt);color:var(--mid)}
+@media print{
+ @page{size:A4 landscape;margin:8mm}
+ body *{visibility:hidden}
+ #printArea,#printArea *{visibility:visible}
+ #printArea{position:absolute;left:0;top:0;width:100%}
+ .bar,.noprint{display:none!important}
+}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>🗓️ Work Schedule</h1><p class="sub">Plan the week inside the labor hour budget. Pilot: TRX.</p></header>
+
+<div class="box flow" aria-label="How it works">
+ <span>① Sales target</span><i>× budget %</i><span>Sales budget</span><i>→ table</i><span>Labor hour budget</span><i>→ regular % / OT %</i><span>② Weekly schedule</span><i>→</i><span>③ Staff view</span><i>→ tracker</i><span>④ Plan vs actual</span>
+</div>
+
+<div class="grid2 box">
+ <label>Outlet<select id="outlet"></select></label>
+ <label>Month<input type="month" id="month"></label>
+ <label>Your name (saved with the schedule)<input id="who" placeholder="e.g. Ali"></label>
+</div>
+
+<div class="tabs" role="tablist">
+ <button class="tab on" data-t="m"><span class="n">1</span>Sales target</button>
+ <button class="tab" data-t="w"><span class="n">2</span>Weekly schedule</button>
+ <button class="tab" data-t="v"><span class="n">3</span>Staff view · print</button>
+ <button class="tab" data-t="a"><span class="n">4</span>Plan vs actual</button>
+</div>
+
+<!-- 1 MONTH -->
+<section id="pm" class="box" style="display:flex;flex-direction:column;gap:12px">
+ <div id="mBanner" class="banner"></div>
+ <div class="grid2">
+  <label>Weekday target (Mon–Thu) RM<input type="number" id="qWd" min="0" step="100"></label>
+  <label>Weekend target (Fri–Sun) RM<input type="number" id="qWe" min="0" step="100"></label>
+  <label>&nbsp;<button class="btn ghost" id="qFill" type="button">Fill all days</button></label>
+ </div>
+ <div class="grid2">
+  <label>Sales budget % (agree with DC)<input type="number" id="bPct" min="10" max="120" step="1"></label>
+  <label>Regular hour %<input type="number" id="rPct" min="0" max="100" step="1"></label>
+  <label>OT hour %<input type="number" id="oPct" disabled></label>
+  <label>Cost per hour: regular / OT (RM)<div style="display:flex;gap:6px"><input type="number" id="rateR" step="0.01"><input type="number" id="rateO" step="0.01"></div></label>
+ </div>
+ <p class="note">Sales budget = sales target × budget %. Labor hour budget comes from the Boat Noodle Productivity Metric table (by sales budget). Best practice: 96% regular / 4% OT. Change one day's budget % in the table if needed.</p>
+ <div class="kpis" id="mKpi"></div>
+ <div class="scroll"><table class="mt" id="mTable"></table></div>
+</section>
+
+<!-- 2 WEEK -->
+<section id="pw" class="box" style="display:none;flex-direction:column;gap:12px" hidden>
+ <div id="wLock" class="banner" hidden></div>
+ <div id="wBody" style="display:flex;flex-direction:column;gap:12px">
+  <div class="grid2">
+   <label>Week (Monday to Sunday)<select id="week"></select></label>
+   <label>&nbsp;<span id="wState" class="note"></span></label>
+  </div>
+  <div class="kpis" id="wKpi"></div>
+  <div class="days" id="days"></div>
+  <div class="box" style="padding:12px">
+   <div class="rowbtns" style="justify-content:space-between">
+    <h3 id="dTitle"></h3>
+    <div class="rowbtns">
+     <label style="flex-direction:row;align-items:center;gap:6px">Event<select id="dEvent" style="min-width:150px"></select></label>
+     <button class="btn ghost sm" id="copyPrev" type="button">Copy shifts from day before</button>
+     <button class="btn ghost sm" id="copyAll" type="button">Copy this day to whole week</button>
+    </div>
+   </div>
+   <div class="kpis" id="dKpi" style="margin:10px 0"></div>
+   <div class="roles" id="dRoles"></div>
+   <div class="scroll" style="margin-top:10px"><table class="st" id="dTable"></table></div>
+  </div>
+  <details class="box"><summary><b>Staff list</b> <span class="note">(add, remove or change type)</span></summary>
+   <div class="scroll" style="margin-top:10px"><table class="st" id="staffTable"></table></div>
+   <div class="rowbtns" style="margin-top:8px"><button class="btn ghost sm" id="addStaff" type="button">+ Add staff</button><button class="btn ghost sm" id="copyLastWeek" type="button">Copy shifts from last saved week</button></div>
+   <p class="note">Hours rule (same as the Excel): regular hours up to 7.5 a day (Contract: 11). Hours above that are OT. Break time is not counted. The labor hour budget covers all staff types: FT, PT, Intern, Casual, Contract, Troopers.</p>
+  </details>
+ </div>
+</section>
+
+<!-- 3 STAFF VIEW -->
+<section id="pv" class="box" style="display:none" hidden>
+ <div class="rowbtns noprint" style="margin-bottom:10px"><button class="btn" id="printBtn" type="button">🖨️ Print (A4)</button><button class="btn ghost" id="picBtn" type="button">📷 Save as picture</button><span class="note" id="picMsg"></span></div>
+ <div id="printArea" style="background:#fff;padding:8px"></div>
+</section>
+
+<!-- 4 ACTUAL -->
+<section id="pa" class="box" style="display:none;flex-direction:column;gap:12px" hidden>
+ <div class="rowbtns"><label class="btn ghost" style="flex-direction:row;cursor:pointer">📥 Load tracker file (.xlsx)<input type="file" id="trk" accept=".xlsx,.xlsm" hidden></label><span class="note" id="aSrc"></span></div>
+ <p class="note">Open from OneDrive: <b>10. BN Labor › 02. Tracker File › (yymm)_Labor_Performance Tracker.xlsx</b>. The page reads this outlet's gross sales, pax, regular hours and OT hours, and saves them for everyone.</p>
+ <div class="kpis" id="aKpi"></div>
+ <div class="scroll"><table class="at" id="aTable"></table></div>
+</section>
+</div>
+
+<div class="bar" id="bar"><div class="in"><span class="chip" id="barChip"></span><button class="btn" id="saveBtn" type="button">💾 Save</button><span class="msg" id="barMsg"></span></div></div>
+
+<script>
+const L = window.BN_LABOR, S = window.BN_STORE;
+const OUTLETS = { BN156: { name: "TRX", dc: "Edraf" } };     // pilot: TRX only. Add outlets here later.
+const ROLES = ["MOD", "Server", "Runner", "Cashier", "Hostess", "Noodle", "Wok", "Side", "Beverage", "Dishwash"];
+const ROLE_LABEL = r => r === "Beverage" ? "Pantry" : r;
+const ROLE_COL = { Noodle: 2, Wok: 3, Side: 4, Dishwash: 5, Beverage: 6, MOD: 7, Server: 8, Runner: 9, Cashier: 10, Hostess: 11 };
+const SECTIONS = ["Manager", "Assistant Manager", "Team Leader", "Floor", "Beverage", "Kitchen", "Noodle", "Island", "Side Dish", "Dishwash"];
+const TYPES = ["FT", "PT", "Int", "Casual", "Contract", "Troopers"];
+const SHIFTS = { W: "Working", AL: "Annual leave", PH: "Replace public holiday", Replace: "Replace off day", ML: "Maternity leave", PL: "Paternity leave", UL: "Unpaid leave", Off: "Off day", Class: "Class", MC: "Sick leave" };
+const WORK = c => c === "W" || c === "Class";
+const EVENTS = ["", "New Year Celebration", "Chinese New Year", "Valentine's Day", "Ramadan", "Hari Raya Aidilfitri", "Hari Raya Aidil Adha", "Awal Muharram", "Maulidur Rasul", "Boat Noodle Day", "Mother's Day", "Wesak Day", "Agong's Birthday", "Father's Day", "Mid Year School Holiday", "Merdeka Day", "Hari Malaysia", "Deepavali", "School Holiday Peak", "Christmas Day", "Year End Celebration", "Songkran", "Loy Krathong", "Thaipusam", "Campaign", "Catering", "Public holiday"];
+const TIMES = []; for (let h = 7; h <= 23; h++) for (const m of [0, 30]) TIMES.push(String(h).padStart(2, "0") + ":" + (m ? "30" : "00"));
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rm = n => "RM " + Math.round(n).toLocaleString("en-MY");
+const h1 = n => (Math.round(n * 10) / 10).toLocaleString("en-MY");
+const pct = n => (n * 100).toFixed(1) + "%";
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const pd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const fmtD = s => { const d = pd(s); return DOW[d.getDay()] + " " + d.getDate() + " " + d.toLocaleString("en", { month: "short" }); };
+const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+
+// ---------- the Productivity Metric lookup (same as XLOOKUP …, -1 in the Excel: exact or next lower row) ----------
+function metricRow(sales) { let row = null; for (const r of L.metric) { if (r[0] <= sales) row = r; else break; } return row; }
+const laborHours = budget => { const r = metricRow(budget); return r ? r[1] : 0; };
+const guideHC = (target, role) => { const r = metricRow(target); return r ? r[ROLE_COL[role]] : 0; };
+
+// ---------- state ----------
+let outlet = "BN156", month = "", tab = "m";
+let M = null, monthSaved = false, monthDirty = false;        // month doc
+const monthCache = {};                                      // id -> doc (for weeks that cross months)
+let W = null, weekSaved = false, weekDirty = false, curDay = null, weekList = [];
+let A = null;                                               // actual doc
+let allWeeks = [];
+
+function monthId(o, m) { return o + "_" + m; }
+function blankMonth(m) { return { outlet, month: m, target: {}, budgetPct: 90, budgetPctDay: {}, regPct: 96, rateReg: 12.71, rateOt: 16.35 }; }
+async function getMonth(m) {
+  const id = monthId(outlet, m);
+  if (monthCache[id]) return monthCache[id];
+  const r = await S.collection("labor_month").doc(id).get();
+  let d = r.exists ? r.data() : null, saved = !!d;
+  if (!d && L.seedMonth[id]) { const s = L.seedMonth[id]; d = Object.assign(blankMonth(m), { target: s.target, budgetPct: s.budgetPct, regPct: s.regPct, seedSrc: s.src }); }
+  monthCache[id] = { doc: d, saved };
+  return monthCache[id];
+}
+function daysOf(m) { const [y, mo] = m.split("-").map(Number); const n = new Date(y, mo, 0).getDate(); return Array.from({ length: n }, (_, i) => m + "-" + String(i + 1).padStart(2, "0")); }
+function dayCalc(doc, d) {
+  const t = +(doc?.target?.[d] || 0), bp = +(doc?.budgetPctDay?.[d] ?? doc?.budgetPct ?? 0);
+  const budget = t * bp / 100, hrs = t ? laborHours(budget) : 0, rp = +(doc?.regPct ?? 96) / 100;
+  return { t, bp, budget, hrs, reg: hrs * rp, ot: hrs * (1 - rp), prod: hrs ? t / hrs : 0 };
+}
+function dayBudget(d) { const c = monthCache[monthId(outlet, d.slice(0, 7))]; return c && c.doc && c.saved ? dayCalc(c.doc, d) : null; }
+
+// ---------- 1 MONTH ----------
+function renderMonth() {
+  const d = M, days = daysOf(month);
+  $("#bPct").value = d.budgetPct; $("#rPct").value = d.regPct; $("#oPct").value = 100 - d.regPct;
+  $("#rateR").value = d.rateReg; $("#rateO").value = d.rateOt;
+  const filled = days.filter(x => +d.target[x] > 0).length;
+  $("#mBanner").className = "banner" + (monthSaved ? " ok" : "");
+  $("#mBanner").innerHTML = monthSaved ? `✅ Sales target saved${d.savedBy ? " by " + esc(d.savedBy) : ""}${d.savedAt ? " · " + new Date(d.savedAt).toLocaleString("en-MY") : ""}. You can make the weekly schedule.`
+    : `Step 1 at the start of the month: key in the sales target for every day (${filled}/${days.length} done), set the budget %, then <b>Save</b>. The weekly schedule opens after this.` + (d.seedSrc ? `<br><span class="note">Filled from the current Excel (${esc(d.seedSrc)}). Please check and save.</span>` : "");
+  let T = { t: 0, b: 0, h: 0, r: 0, o: 0 };
+  const rows = days.map(x => {
+    const c = dayCalc(d, x), wd = pd(x).getDay(), we = wd === 0 || wd >= 5;
+    T.t += c.t; T.b += c.budget; T.h += c.hrs; T.r += c.reg; T.o += c.ot;
+    const own = d.budgetPctDay[x] != null;
+    return `<tr class="${we ? "we" : ""}"><td>${fmtD(x)}</td><td><input class="tg" type="number" min="0" step="100" data-d="${x}" value="${c.t || ""}" aria-label="Sales target ${fmtD(x)}"></td>
+      <td><input class="bp" type="number" min="10" max="120" data-p="${x}" value="${own ? d.budgetPctDay[x] : ""}" placeholder="${d.budgetPct}" aria-label="Budget % ${fmtD(x)}"></td>
+      <td class="num">${c.t ? rm(c.budget) : "–"}</td><td class="num"><b>${c.t ? h1(c.hrs) : "–"}</b></td><td class="num">${c.t ? h1(c.reg) : "–"}</td><td class="num">${c.t ? h1(c.ot) : "–"}</td><td class="num">${c.t ? "RM " + c.prod.toFixed(0) : "–"}</td></tr>`;
+  }).join("");
+  $("#mTable").innerHTML = `<thead><tr><th>Date</th><th>Sales target (RM)</th><th>Budget %</th><th class="num">Sales budget</th><th class="num">Labor hour budget</th><th class="num">Regular hrs</th><th class="num">OT hrs</th><th class="num">Sales per labor hour</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><td>Month</td><td class="num">${rm(T.t)}</td><td></td><td class="num">${rm(T.b)}</td><td class="num">${h1(T.h)}</td><td class="num">${h1(T.r)}</td><td class="num">${h1(T.o)}</td><td class="num">${T.h ? "RM " + (T.t / T.h).toFixed(0) : "–"}</td></tr></tfoot>`;
+  const cost = T.r * d.rateReg + T.o * d.rateOt;
+  $("#mKpi").innerHTML = kpi(rm(T.t), "Month sales target") + kpi(h1(T.h) + " h", "Labor hour budget") + kpi(h1(T.r) + " / " + h1(T.o), "Regular / OT hours") + kpi(rm(cost), "Budget labor cost") + kpi(T.t ? pct(cost / T.t) : "–", "Labor cost % of target (excl. 2% others)");
+  $$("#mTable input.tg").forEach(i => i.oninput = () => { const v = +i.value; if (v > 0) M.target[i.dataset.d] = v; else delete M.target[i.dataset.d]; dirtyM(); });
+  $$("#mTable input.bp").forEach(i => i.onchange = () => { if (i.value === "") delete M.budgetPctDay[i.dataset.p]; else M.budgetPctDay[i.dataset.p] = +i.value; dirtyM(); });
+}
+const kpi = (b, s, warn) => `<div class="kpi${warn ? " warn" : ""}"><b>${b}</b><span>${s}</span></div>`;
+let mTimer; function dirtyM() { monthDirty = true; clearTimeout(mTimer); mTimer = setTimeout(() => { const a = document.activeElement, sel = a && (a.dataset.d || a.dataset.p); renderMonth(); if (sel) { const n = $(`#mTable input[data-d="${sel}"]`) || $(`#mTable input[data-p="${sel}"]`); n && n.focus(); } bar(); }, 500); bar(); }
+$("#qFill").onclick = () => { const wd = +$("#qWd").value, we = +$("#qWe").value; if (!wd && !we) return; daysOf(month).forEach(x => { const g = pd(x).getDay(), isWe = g === 0 || g >= 5; const v = isWe ? we : wd; if (v) M.target[x] = v; }); monthDirty = true; renderMonth(); bar(); };
+$("#bPct").onchange = () => { M.budgetPct = +$("#bPct").value || 0; dirtyM(); };
+$("#rPct").onchange = () => { M.regPct = Math.max(0, Math.min(100, +$("#rPct").value || 0)); dirtyM(); };
+$("#rateR").onchange = () => { M.rateReg = +$("#rateR").value || 0; dirtyM(); };
+$("#rateO").onchange = () => { M.rateOt = +$("#rateO").value || 0; dirtyM(); };
+
+// ---------- 2 WEEK ----------
+function mondaysFor(m) { const f = pd(m + "-01"); const s = new Date(f); s.setDate(f.getDate() - ((f.getDay() + 6) % 7)); const out = []; const end = pd(daysOf(m).slice(-1)[0]); for (let d = new Date(s); d <= end; d.setDate(d.getDate() + 7)) out.push(ymd(d)); return out; }
+function weekDays(start) { return Array.from({ length: 7 }, (_, i) => addD(start, i)); }
+function shiftHours(c, type) {
+  if (!c || !WORK(c.shift) || !c.in || !c.out) return { reg: 0, ot: 0, tot: 0 };
+  const t = s => { const [h, m] = s.split(":").map(Number); return h + m / 60; };
+  let w = t(c.out) - t(c.in); if (w <= 0) w += 24;
+  if (c.bin && c.bout) { let b = t(c.bout) - t(c.bin); if (b > 0) w -= b; }
+  w = Math.max(0, w); const cap = type === "Contract" ? 11 : 7.5;
+  return { reg: Math.min(cap, w), ot: Math.max(0, w - cap), tot: w };
+}
+function dayPlan(d) {
+  let reg = 0, ot = 0; const roles = {};
+  W.staff.forEach(s => { const c = W.days[d]?.[s.id]; const h = shiftHours(c, s.type); reg += h.reg; ot += h.ot; if (c && WORK(c.shift) && h.tot > 0 && c.role) roles[c.role] = (roles[c.role] || 0) + 1; });
+  return { reg, ot, tot: reg + ot, roles };
+}
+const sid = () => "s" + Math.random().toString(36).slice(2, 8);
+async function newWeek(start) {
+  // start from the latest saved week of this outlet (staff + role), else the starting staff list
+  const prev = allWeeks.filter(w => w.outlet === outlet && w.start < start).sort((a, b) => b.start.localeCompare(a.start))[0];
+  const staff = prev ? prev.staff.map(s => ({ ...s })) : (L.seedStaff[outlet] || []).map(s => ({ id: sid(), section: s.section, name: s.name, type: s.type === "Troopes" ? "Troopers" : s.type, role: s.role }));
+  const days = {}; weekDays(start).forEach(d => { days[d] = {}; staff.forEach(s => days[d][s.id] = { role: s.role || "", shift: "W", in: "", out: "", bin: "", bout: "" }); });
+  return { outlet, start, staff, days, events: {} };
+}
+async function loadWeeks() { try { allWeeks = (await S.collection("labor_week").get()).docs.map(x => x.data()).filter(Boolean); } catch (e) { allWeeks = []; } }
+async function openWeek(start) {
+  const r = await S.collection("labor_week").doc(outlet + "_" + start).get();
+  weekSaved = r.exists; W = r.exists ? r.data() : await newWeek(start); weekDirty = false;
+  W.events = W.events || {};
+  for (const d of weekDays(start)) await getMonth(d.slice(0, 7));
+  curDay = curDay && weekDays(start).includes(curDay) ? curDay : start;
+  renderWeek();
+}
+function weekLockMsg() {
+  const miss = W ? weekDays(W.start).filter(d => !dayBudget(d)) : [];
+  if (!miss.length) return "";
+  const ms = [...new Set(miss.map(d => d.slice(0, 7)))].map(m => pd(m + "-01").toLocaleString("en", { month: "long", year: "numeric" }));
+  return `🔒 Save the sales target for <b>${ms.join(" and ")}</b> first (tab 1). The schedule needs the labor hour budget for every day of this week.`;
+}
+function renderWeek() {
+  const lock = weekLockMsg();
+  $("#wLock").hidden = !lock; $("#wLock").innerHTML = lock + (lock ? ` <button class="btn sm" type="button" onclick="go('m')">Go to sales target</button>` : "");
+  $("#wState").innerHTML = weekSaved ? `✅ Saved${W.savedBy ? " by " + esc(W.savedBy) : ""}${W.savedAt ? " · " + new Date(W.savedAt).toLocaleString("en-MY") : ""}` : "Not saved yet";
+  const wd = weekDays(W.start);
+  let B = 0, P = 0, PR = 0, PO = 0, BR = 0, BO = 0, T = 0;
+  $("#days").innerHTML = wd.map(d => {
+    const b = dayBudget(d), p = dayPlan(d); B += b ? b.hrs : 0; BR += b ? b.reg : 0; BO += b ? b.ot : 0; P += p.tot; PR += p.reg; PO += p.ot; T += b ? b.t : 0;
+    const over = b && p.tot > b.hrs + 0.01, w = b && b.hrs ? Math.min(100, p.tot / b.hrs * 100) : 0;
+    return `<button type="button" class="day${d === curDay ? " on" : ""}${over ? " over" : ""}" data-d="${d}"><b>${fmtD(d)}</b><small>${h1(p.tot)} / ${b ? h1(b.hrs) : "–"} h${W.events[d] ? " · " + esc(W.events[d]) : ""}</small><div class="meter${over ? " over" : ""}"><i style="width:${w}%"></i></div></button>`;
+  }).join("");
+  $$("#days .day").forEach(b => b.onclick = () => { curDay = b.dataset.d; renderWeek(); });
+  const over = P > B + 0.01;
+  $("#wKpi").innerHTML = kpi(h1(P) + " / " + h1(B) + " h", "Week: plan / budget hours", over) + kpi(h1(PR) + " / " + h1(BR), "Regular: plan / budget") + kpi(h1(PO) + " / " + h1(BO), "OT: plan / budget", PO > BO + 0.01) + kpi(P ? "RM " + (T / P).toFixed(0) : "–", "Sales per labor hour (plan)") + kpi(W.staff.length, "Staff in list");
+  renderDay(); renderStaff(); bar();
+}
+function opt(list, v, lab) { return list.map(x => `<option value="${esc(x)}"${x === v ? " selected" : ""}>${esc(lab ? lab(x) : x)}</option>`).join(""); }
+function renderDay() {
+  const d = curDay, b = dayBudget(d), p = dayPlan(d);
+  $("#dTitle").textContent = fmtD(d) + (b ? " · target " + rm(b.t) : "");
+  $("#dEvent").innerHTML = opt(EVENTS, W.events[d] || "", x => x || "No event");
+  const over = b && p.tot > b.hrs + 0.01, left = b ? b.hrs - p.tot : 0;
+  $("#dKpi").innerHTML = kpi(b ? h1(b.hrs) + " h" : "–", "Labor hour budget") + kpi(h1(p.tot) + " h", "Planned hours", over) + kpi(b ? (left >= 0 ? h1(left) + " h left" : h1(-left) + " h over") : "–", over ? "Over budget: cut hours or explain" : "Inside budget", over)
+    + kpi(h1(p.reg) + " / " + (b ? h1(b.reg) : "–"), "Regular: plan / budget") + kpi(h1(p.ot) + " / " + (b ? h1(b.ot) : "–"), "OT: plan / budget", b && p.ot > b.ot + 0.01) + kpi(p.tot && b ? "RM " + (b.t / p.tot).toFixed(0) : "–", "Sales per labor hour (plan)");
+  $("#dRoles").innerHTML = '<span style="background:none;color:var(--soft)">People per role (plan / guide):</span>' + ROLES.map(r => { const g = b ? guideHC(b.t, r) : 0, n = p.roles[r] || 0; return `<span class="${n < g ? "short" : ""}">${ROLE_LABEL(r)} ${n}/${g}</span>`; }).join("");
+  const T = (v, k, dis) => `<select data-k="${k}"${dis ? " disabled" : ""}><option value=""></option>${opt(TIMES, v)}</select>`;
+  $("#dTable").innerHTML = `<thead><tr><th>Name</th><th>Type</th><th>Role</th><th>Shift</th><th>In</th><th>Out</th><th>Break start</th><th>Break end</th><th class="num">Regular</th><th class="num">OT</th></tr></thead><tbody>` +
+    W.staff.map(s => { const c = (W.days[d] = W.days[d] || {})[s.id] = W.days[d][s.id] || { role: s.role || "", shift: "W" }; const h = shiftHours(c, s.type), off = !WORK(c.shift);
+      return `<tr data-s="${s.id}" class="${off ? "off" : ""}"><td class="nm">${esc(s.name)}</td><td>${esc(s.type)}</td><td><select data-k="role"><option value=""></option>${opt(ROLES, c.role, ROLE_LABEL)}</select></td>
+      <td><select data-k="shift">${Object.keys(SHIFTS).map(k => `<option value="${k}"${k === c.shift ? " selected" : ""}>${k} · ${SHIFTS[k]}</option>`).join("")}</select></td>
+      <td>${T(c.in, "in", off)}</td><td>${T(c.out, "out", off)}</td><td>${T(c.bin, "bin", off)}</td><td>${T(c.bout, "bout", off)}</td><td class="num">${h.reg ? h1(h.reg) : "–"}</td><td class="num ${h.ot ? "y" : ""}">${h.ot ? h1(h.ot) : "–"}</td></tr>`; }).join("") +
+    `</tbody><tfoot><tr><td colspan="8">Day total</td><td class="num">${h1(p.reg)}</td><td class="num">${h1(p.ot)}</td></tr></tfoot>`;
+  $$("#dTable select").forEach(el => el.onchange = () => { const s = el.closest("tr").dataset.s, c = W.days[d][s]; c[el.dataset.k] = el.value; if (el.dataset.k === "shift" && !WORK(el.value)) { c.in = c.out = c.bin = c.bout = ""; } weekDirty = true; renderWeek(); });
+}
+$("#dEvent").onchange = () => { W.events[curDay] = $("#dEvent").value; weekDirty = true; renderWeek(); };
+$("#copyPrev").onclick = () => { const p = addD(curDay, -1); if (!W.days[p]) { msg("No day before inside this week."); return; } W.days[curDay] = JSON.parse(JSON.stringify(W.days[p])); weekDirty = true; renderWeek(); };
+$("#copyAll").onclick = () => { if (!confirm("Copy " + fmtD(curDay) + " shifts to all 7 days of this week?")) return; weekDays(W.start).forEach(d => { if (d !== curDay) W.days[d] = JSON.parse(JSON.stringify(W.days[curDay])); }); weekDirty = true; renderWeek(); };
+$("#copyLastWeek").onclick = async () => {
+  const prev = allWeeks.filter(w => w.outlet === outlet && w.start < W.start).sort((a, b) => b.start.localeCompare(a.start))[0];
+  if (!prev) { msg("No saved week before this one."); return; }
+  if (!confirm("Copy all shifts from the week of " + fmtD(prev.start) + "? This replaces this week.")) return;
+  W.staff = prev.staff.map(s => ({ ...s })); const pd7 = weekDays(prev.start);
+  weekDays(W.start).forEach((d, i) => W.days[d] = JSON.parse(JSON.stringify(prev.days[pd7[i]] || {})));
+  weekDirty = true; renderWeek();
+};
+function renderStaff() {
+  $("#staffTable").innerHTML = `<thead><tr><th>Section</th><th>Name</th><th>Type</th><th>Usual role</th><th></th></tr></thead><tbody>` + W.staff.map(s => `<tr data-s="${s.id}"><td><select data-k="section">${opt(SECTIONS, s.section)}</select></td><td><input data-k="name" value="${esc(s.name)}"></td><td><select data-k="type">${opt(TYPES, s.type)}</select></td><td><select data-k="role"><option value=""></option>${opt(ROLES, s.role, ROLE_LABEL)}</select></td><td><button class="x" type="button" title="Remove" aria-label="Remove ${esc(s.name)}">✕</button></td></tr>`).join("") + "</tbody>";
+  $$("#staffTable tr[data-s]").forEach(tr => {
+    const s = W.staff.find(x => x.id === tr.dataset.s);
+    tr.querySelectorAll("[data-k]").forEach(el => el.onchange = () => { s[el.dataset.k] = el.value.trim(); weekDirty = true; renderWeek(); });
+    tr.querySelector(".x").onclick = () => { if (!confirm("Remove " + s.name + " from this week?")) return; W.staff = W.staff.filter(x => x !== s); Object.values(W.days).forEach(dd => delete dd[s.id]); weekDirty = true; renderWeek(); };
+  });
+}
+$("#addStaff").onclick = () => { const s = { id: sid(), section: "Floor", name: "New staff", type: "PT", role: "Server" }; W.staff.push(s); weekDays(W.start).forEach(d => (W.days[d] = W.days[d] || {})[s.id] = { role: s.role, shift: "W" }); weekDirty = true; renderWeek(); };
+$("#week").onchange = async () => { if (weekDirty && !confirm("This week has changes that are not saved. Leave it?")) { $("#week").value = W.start; return; } await openWeek($("#week").value); renderView(); };
+
+// ---------- 3 STAFF VIEW ----------
+function renderView() {
+  if (!W) { $("#printArea").innerHTML = '<p class="note">Open a week in tab 2 first.</p>'; return; }
+  const wd = weekDays(W.start);
+  const head = wd.map(d => { const b = dayBudget(d); return `<th>${fmtD(d)}${W.events[d] ? "<br><small>" + esc(W.events[d]) + "</small>" : ""}</th>`; }).join("");
+  const body = W.staff.map(s => {
+    let tot = 0; const cells = wd.map(d => { const c = W.days[d]?.[s.id]; const h = shiftHours(c, s.type); tot += h.tot;
+      if (!c || (!WORK(c.shift))) return c && c.shift && c.shift !== "Off" ? `<td class="lv">${esc(c.shift)}</td>` : `<td class="o">Off</td>`;
+      if (!h.tot) return `<td class="o">–</td>`;
+      return `<td class="w"><b>${c.in}–${c.out}</b><small>${esc(ROLE_LABEL(c.role || ""))}${c.shift === "Class" ? " · Class" : ""}</small></td>`; }).join("");
+    return `<tr><td class="nm">${esc(s.name)} <span class="note">${esc(s.type)}</span></td>${cells}<td>${h1(tot)}</td></tr>`;
+  }).join("");
+  const foot = wd.map(d => { const p = dayPlan(d), b = dayBudget(d); return `<td>${h1(p.tot)} / ${b ? h1(b.hrs) : "–"}</td>`; }).join("");
+  const o = OUTLETS[outlet];
+  $("#printArea").innerHTML = `<div class="svhead"><div><h2>Boat Noodle ${esc(o.name)} · Work Schedule</h2><div class="note">Week ${fmtD(wd[0])} – ${fmtD(wd[6])} ${pd(wd[6]).getFullYear()}${weekSaved ? " · saved" + (W.savedBy ? " by " + esc(W.savedBy) : "") : " · NOT SAVED"}</div></div><div class="legend">Time = shift in–out · AL annual leave · PH replace public holiday · MC sick leave · Off off day</div></div>
+   <table class="sv"><thead><tr><th>Name</th>${head}<th>Hours</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td class="nm">Plan / budget hours</td>${foot}<td></td></tr></tfoot></table>`;
+}
+$("#printBtn").onclick = () => { renderView(); window.print(); };
+$("#picBtn").onclick = async () => {
+  renderView(); $("#picMsg").textContent = "Making the picture…";
+  try {
+    if (!window.html2canvas) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const c = await html2canvas($("#printArea"), { scale: 2, backgroundColor: "#ffffff" });
+    const a = document.createElement("a"); a.download = `Work Schedule ${OUTLETS[outlet].name} week ${W.start}.png`; a.href = c.toDataURL("image/png"); a.click();
+    $("#picMsg").textContent = "Picture saved to Downloads.";
+  } catch (e) { $("#picMsg").textContent = "Could not make the picture here. Use a screenshot or Print instead."; }
+};
+
+// ---------- 4 PLAN VS ACTUAL ----------
+async function loadActual() {
+  const id = monthId(outlet, month); const r = await S.collection("labor_actual").doc(id).get();
+  A = r.exists ? r.data() : (L.seedActual[id] ? JSON.parse(JSON.stringify(L.seedActual[id])) : { days: {} });
+}
+function planHoursByDay() { const out = {}; allWeeks.filter(w => w.outlet === outlet).forEach(w => { const keep = W; W = w; weekDays(w.start).forEach(d => out[d] = dayPlan(d)); W = keep; }); if (W) weekDays(W.start).forEach(d => out[d] = dayPlan(d)); return out; }
+function renderActual() {
+  const plan = planHoursByDay(), days = daysOf(month), rate = M || blankMonth(month);
+  $("#aSrc").textContent = A.src ? "Actual from: " + A.src + (A.loadedAt ? " · loaded " + A.loadedAt : "") : "No actual loaded yet.";
+  let T = { t: 0, s: 0, bh: 0, ph: 0, ah: 0, ar: 0, ao: 0, n: 0, bhAct: 0 };
+  const rows = days.map(d => {
+    const b = M ? dayCalc(M, d) : null, p = plan[d], a = A.days[d];
+    const ah = a ? (+a.reg || 0) + (+a.ot || 0) : 0, has = a && +a.sales > 0;
+    if (b) T.t += b.t, T.bh += b.hrs; if (p) T.ph += p.tot;
+    if (has) { T.s += +a.sales; T.ah += ah; T.ar += +a.reg || 0; T.ao += +a.ot || 0; T.n++; T.bhAct += b ? b.hrs : 0; }
+    const over = has && b && ah > b.hrs + 0.01, salesDiff = has && b && b.t ? a.sales / b.t - 1 : null;
+    return `<tr><td>${fmtD(d)}</td><td class="num">${b && b.t ? rm(b.t) : "–"}</td><td class="num">${has ? rm(a.sales) : "–"}</td><td class="num ${salesDiff == null ? "" : salesDiff >= 0 ? "g" : "y"}">${salesDiff == null ? "" : (salesDiff >= 0 ? "+" : "") + (salesDiff * 100).toFixed(0) + "%"}</td>
+     <td class="num">${b && b.t ? h1(b.hrs) : "–"}</td><td class="num">${p && p.tot ? h1(p.tot) : "–"}</td><td class="num">${has ? h1(ah) : "–"}</td><td class="num">${has ? h1(+a.ot || 0) : "–"}</td>
+     <td class="num">${has && ah ? "RM " + (a.sales / ah).toFixed(0) : "–"}</td><td>${has ? (over ? `<span class="tag o">${h1(ah - b.hrs)} h over</span>` : `<span class="tag">inside budget</span>`) : ""}</td></tr>`;
+  }).join("");
+  const cost = T.ar * rate.rateReg + T.ao * rate.rateOt;
+  $("#aTable").innerHTML = `<thead><tr><th>Date</th><th class="num">Sales target</th><th class="num">Actual sales</th><th class="num">vs target</th><th class="num">Budget hrs</th><th class="num">Plan hrs</th><th class="num">Actual hrs</th><th class="num">of which OT</th><th class="num">Sales per labor hour</th><th>Hours</th></tr></thead><tbody>${rows}</tbody>`;
+  $("#aKpi").innerHTML = T.n ? kpi(rm(T.s), `Actual sales (${T.n} days)`) + kpi(T.bhAct ? h1(T.ah) + " / " + h1(T.bhAct) : "–", "Actual / budget hours", T.ah > T.bhAct) + kpi(h1(T.ao) + " h", "OT hours actual (" + (T.ah ? pct(T.ao / T.ah) : "–") + " of hours)", T.ah && T.ao / T.ah > (100 - rate.regPct) / 100) + kpi(T.ah ? "RM " + (T.s / T.ah).toFixed(0) : "–", "Sales per labor hour (actual)") + kpi(T.s ? pct(cost / T.s) : "–", "Labor cost % (est., excl. 2% others)")
+    : '<p class="note">No actual yet for this month. Load the tracker file.</p>';
+}
+$("#trk").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; $("#aSrc").textContent = "Reading " + f.name + "…";
+  try {
+    if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const wb = XLSX.read(await f.arrayBuffer(), { type: "array", cellDates: true });
+    const days = readTracker(wb, outlet);
+    const n = Object.keys(days).length; if (!n) throw new Error("This outlet (" + outlet + ") was not found in any Tracking sheet.");
+    const byMonth = {}; Object.entries(days).forEach(([d, v]) => (byMonth[d.slice(0, 7)] = byMonth[d.slice(0, 7)] || {})[d] = v);
+    const when = new Date().toLocaleString("en-MY");
+    for (const [m, dd] of Object.entries(byMonth)) await S.collection("labor_actual").doc(monthId(outlet, m)).set({ outlet, month: m, days: dd, src: f.name, loadedAt: when, loadedBy: $("#who").value.trim() });
+    await loadActual(); renderActual(); msg(`Loaded ${n} days of actual from ${f.name} and saved for everyone.`);
+  } catch (err) { $("#aSrc").textContent = "Could not read the file: " + err.message; }
+  e.target.value = "";
+};
+function readTracker(wb, code) {
+  // In "Tracking <DC>" sheets each outlet is a block: row 1 = headers, row 2 = outlet name, rows 8+ = one row per day.
+  const out = {};
+  wb.SheetNames.filter(n => /^Tracking/i.test(n)).forEach(n => {
+    const ws = wb.Sheets[n], rg = XLSX.utils.decode_range(ws["!ref"]);
+    const v = (r, c) => { const x = ws[XLSX.utils.encode_cell({ r, c })]; return x ? x.v : undefined; };
+    for (let c = rg.s.c; c <= rg.e.c; c++) {
+      if (!String(v(1, c) || "").startsWith(code + "-")) continue;
+      const col = {}; for (let k = c - 2; k <= c + 14; k++) { const h = String(v(0, k) || "").trim(); if (h && !(h in col)) col[h] = k; }
+      const need = ["Date", "Gross Sales", "Pax", "Regular Hour Actual", "OT Hour Actual"]; if (need.some(h => !(h in col))) continue;
+      for (let r = 7; r <= rg.e.r; r++) {
+        const d = v(r, col.Date); if (!(d instanceof Date)) continue;
+        const s = +v(r, col["Gross Sales"]) || 0; if (!s) continue;
+        const key = ymd(new Date(d.getTime() + 12 * 3600e3));   // safe against time-zone shifts in Excel dates
+        out[key] = { sales: Math.round(s * 100) / 100, pax: +v(r, col.Pax) || 0, reg: +v(r, col["Regular Hour Actual"]) || 0, ot: +v(r, col["OT Hour Actual"]) || 0 };
+      }
+    }
+  });
+  return out;
+}
+
+// ---------- tabs, save, start ----------
+function go(t) {
+  if (t === "w" && !monthSaved && !W) { /* still allow: lock banner explains */ }
+  tab = t; $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  for (const [k, id] of [["m", "#pm"], ["w", "#pw"], ["v", "#pv"], ["a", "#pa"]]) { const el = $(id); el.hidden = k !== t; el.style.display = k === t ? "flex" : "none"; if (k === "v" && k === t) el.style.display = "block"; }
+  if (t === "v") renderView(); if (t === "a") renderActual();
+  bar(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+window.go = go;
+$$(".tab").forEach(b => b.onclick = () => go(b.dataset.t));
+function msg(t) { $("#barMsg").textContent = t; }
+function bar() {
+  $$(".tab")[1].classList.toggle("lock", !monthSaved);
+  const show = tab === "m" || tab === "w"; $("#saveBtn").hidden = !show;
+  if (tab === "m") { $("#barChip").textContent = monthDirty ? "Sales target: not saved" : monthSaved ? "Sales target saved" : "Sales target: not saved"; $("#saveBtn").textContent = "💾 Save sales target"; }
+  else if (tab === "w" && W) { $("#barChip").textContent = (weekDirty || !weekSaved ? "Schedule: not saved · " : "Schedule saved · ") + "week " + fmtD(W.start); $("#saveBtn").textContent = "💾 Save schedule"; $("#saveBtn").disabled = !!weekLockMsg(); }
+  else $("#barChip").textContent = OUTLETS[outlet].name + " · " + pd(month + "-01").toLocaleString("en", { month: "long", year: "numeric" });
+  if (tab !== "w") $("#saveBtn").disabled = false;
+}
+$("#saveBtn").onclick = async () => {
+  const who = $("#who").value.trim(); if (!who) { msg("Type your name at the top first."); $("#who").focus(); return; }
+  ls.set("bn-labor-who", who); $("#saveBtn").disabled = true; msg("Saving…");
+  try {
+    if (tab === "m") {
+      const miss = daysOf(month).filter(d => !(+M.target[d] > 0));
+      if (miss.length && !confirm(miss.length + " day(s) have no sales target (e.g. " + fmtD(miss[0]) + "). Save anyway?")) { $("#saveBtn").disabled = false; msg(""); return; }
+      M.savedBy = who; M.savedAt = new Date().toISOString(); delete M.seedSrc;
+      await S.collection("labor_month").doc(monthId(outlet, month)).set(M);
+      monthCache[monthId(outlet, month)] = { doc: M, saved: true }; monthSaved = true; monthDirty = false; renderMonth();
+      msg("Sales target saved. Next: tab 2, weekly schedule.");
+    } else if (tab === "w") {
+      const wd = weekDays(W.start), overs = wd.filter(d => { const b = dayBudget(d); return b && dayPlan(d).tot > b.hrs + 0.01; });
+      let note = W.overNote || "";
+      if (overs.length) { note = prompt("Over the labor hour budget on " + overs.map(fmtD).join(", ") + ". Write the reason for your DC (e.g. new staff training, event):", note); if (note === null) { $("#saveBtn").disabled = false; msg(""); return; } }
+      W.overNote = note; W.savedBy = who; W.savedAt = new Date().toISOString();
+      W.planHours = h1(wd.reduce((a, d) => a + dayPlan(d).tot, 0)); W.budgetHours = h1(wd.reduce((a, d) => a + (dayBudget(d)?.hrs || 0), 0));
+      await S.collection("labor_week").doc(outlet + "_" + W.start).set(W);
+      weekSaved = true; weekDirty = false; await loadWeeks(); renderWeek();
+      msg("Schedule saved for everyone. Print or save a picture in tab 3.");
+    }
+  } catch (e) { msg("Not saved: " + e.message); }
+  $("#saveBtn").disabled = false; bar();
+};
+async function loadMonth() {
+  const c = await getMonth(month); M = c.doc || blankMonth(month); M.budgetPctDay = M.budgetPctDay || {}; monthSaved = c.saved; monthDirty = false;
+  if (!c.doc) monthCache[monthId(outlet, month)] = { doc: M, saved: false }; else c.doc = M;
+  renderMonth();
+  const mondays = mondaysFor(month); weekList = mondays;
+  $("#week").innerHTML = mondays.map(s => `<option value="${s}">${fmtD(s)} – ${fmtD(addD(s, 6))}</option>`).join("");
+  const today = ymd(new Date()), cur = mondays.find(s => today >= s && today <= addD(s, 6)), nxt = cur ? addD(cur, 7) : mondays[0];
+  const pick = mondays.includes(nxt) ? nxt : (cur || mondays[0]); $("#week").value = pick;
+  await openWeek(pick); await loadActual(); if (tab === "a") renderActual(); if (tab === "v") renderView();
+}
+async function start() {
+  $("#outlet").innerHTML = Object.entries(OUTLETS).map(([k, o]) => `<option value="${k}">${esc(o.name)} (${k})</option>`).join("");
+  const now = new Date(); month = ymd(now).slice(0, 7); $("#month").value = month;
+  $("#who").value = ls.get("bn-labor-who", "");
+  await loadWeeks(); await loadMonth(); bar();
+}
+$("#month").onchange = async () => { if ((monthDirty || weekDirty) && !confirm("You have changes that are not saved. Leave?")) { $("#month").value = month; return; } month = $("#month").value; curDay = null; await loadMonth(); };
+window.addEventListener("beforeunload", e => { if (monthDirty || weekDirty) { e.preventDefault(); e.returnValue = ""; } });
+start();
+</script>
+</body></html>
