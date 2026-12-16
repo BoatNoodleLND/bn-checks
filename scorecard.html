@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Scorecard · Boat Noodle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261216s">
+<script src="js/config.js?v=20261216s"></script><script src="js/store.js?v=20261216s"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<style>
+.wrap{max-width:900px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.views{display:flex;gap:8px;flex-wrap:wrap}
+.vbtn{font:600 14px var(--body);padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:42px}
+.vbtn.on{background:var(--green);border-color:var(--green);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kpi{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}.kpi b{display:block;font:700 20px var(--head);color:var(--green)}.kpi span{font-size:12px;color:var(--soft)}
+.kpi.o{border-color:var(--gold);background:var(--goldt)}.kpi.o b{color:var(--mid)}
+.stage{width:100%;overflow:hidden;border:1.5px solid var(--line);border-radius:12px;background:#E9EFEA}
+.stage iframe{border:0;width:794px;display:block;transform-origin:0 0;background:#fff}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:560px){.ctl{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>📊 Daily Scorecard</h1><p class="sub">Yesterday's sales, stations and Noodle score, plus month to date. Pick the outlet and the day.</p></header>
+
+<div class="box ctl">
+ <label>Outlet<select id="outlet"></select></label>
+ <label>Day<select id="day"></select></label>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="rowbtns">
+ <div class="views" role="tablist"><button class="vbtn on" data-v="daily" type="button">Daily</button><button class="vbtn" data-v="mtd" type="button">Month to date</button><button class="vbtn" data-v="both" type="button">Both</button></div>
+ <span style="flex:1"></span>
+ <button class="btn ghost" id="print" type="button">🖨️ Print</button><button class="btn ghost" id="pic" type="button">📷 Save picture</button>
+</div>
+<p class="note" id="msg"></p>
+<div class="stage" id="stage"><iframe id="frame" title="Scorecard" sandbox="allow-same-origin allow-modals"></iframe></div>
+<p class="note">Made every morning from the Labor Performance Tracker and POS sales. Gross sales, as in the tracker.</p>
+</div>
+<script>
+const S = window.BN_STORE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => Math.round(+n || 0).toLocaleString("en-MY");
+let index = [], rec = null, view = "daily";
+const ls = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
+
+async function loadIndex() {
+  $("#msg").textContent = "Loading…";
+  try { index = (await S.collection("scorecard_index").get()).docs.map(d => d.data()).filter(x => x && x.code && x.date); }
+  catch (e) { index = []; }
+  index.sort((a, b) => b.date.localeCompare(a.date));
+  const outlets = [...new Map(index.map(x => [x.code, x.outlet])).entries()];
+  $("#outlet").innerHTML = outlets.map(([c, n]) => `<option value="${esc(c)}">${esc(n)} (${esc(c)})</option>`).join("") || '<option value="">No scorecard yet</option>';
+  const keep = ls.get("bn-sc-outlet", ""); if (outlets.some(o => o[0] === keep)) $("#outlet").value = keep;
+  fillDays(); $("#msg").textContent = "";
+}
+function fillDays() {
+  const c = $("#outlet").value, days = index.filter(x => x.code === c);
+  $("#day").innerHTML = days.map(x => `<option value="${esc(x.date)}">${esc(x.label || x.date)}</option>`).join("") || '<option value="">–</option>';
+  show();
+}
+async function show() {
+  const c = $("#outlet").value, d = $("#day").value;
+  if (!c || !d) { $("#kpis").innerHTML = ""; render(""); $("#msg").textContent = index.length ? "" : "No scorecard saved yet."; return; }
+  ls.set("bn-sc-outlet", c);
+  $("#msg").textContent = "Loading…";
+  try { const r = await S.collection("scorecard").doc(c + "_" + d).get(); rec = r.exists ? r.data() : null; } catch (e) { rec = null; }
+  if (!rec) { $("#msg").textContent = "This day could not be loaded. Try again."; render(""); return; }
+  $("#msg").textContent = rec.builtAt ? "Made " + rec.builtAt : "";
+  const k = (b, s, bad) => `<div class="kpi${bad ? " o" : ""}"><b>${b}</b><span>${s}</span></div>`;
+  const p = (a, t) => t ? Math.round(a / t * 100) + "%" : "–";
+  $("#kpis").innerHTML = k("RM " + fmt(rec.sales), "sales · " + p(rec.sales, rec.target) + " of target", rec.sales < rec.target)
+    + k("RM " + fmt(rec.mtd), "month to date · " + p(rec.mtd, rec.mtdTarget) + " of target", rec.mtd < rec.mtdTarget);
+  draw();
+}
+function draw() {
+  if (!rec) return;
+  const pages = view === "daily" ? rec.daily : view === "mtd" ? rec.mtdHtml : rec.daily + rec.mtdHtml;
+  render(pages || "");
+}
+function render(body) {
+  // the report is shown in a frame that cannot run scripts; its text comes from the shared record
+  const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base href="${esc(location.href)}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/scorecard.css?v=20261216s"><style>body{margin:0;background:#fff}.pg{margin:0 auto}@media print{.pg{break-after:page}}</style></head><body>${body}</body></html>`;
+  const f = $("#frame"); f.srcdoc = doc;
+  f.onload = fit;
+}
+function fit() {
+  const f = $("#frame"), st = $("#stage"); let h = 1123;
+  try { h = f.contentDocument.body.scrollHeight || h; } catch (e) { }
+  const sc = Math.min(1, st.clientWidth / 794);
+  f.style.height = h + "px"; f.style.transform = `translateX(${Math.max(0, (st.clientWidth - 794) / 2)}px) scale(${sc})`; st.style.height = (h * sc) + "px";
+}
+window.addEventListener("resize", fit);
+$("#outlet").onchange = fillDays; $("#day").onchange = show;
+$$(".vbtn").forEach(b => b.onclick = () => { view = b.dataset.v; $$(".vbtn").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+$("#print").onclick = () => { try { $("#frame").contentWindow.print(); } catch (e) { $("#msg").textContent = "Print did not work here. Use a screenshot."; } };
+$("#pic").onclick = async () => {
+  if (!rec) return; $("#msg").textContent = "Making the picture…";
+  try {
+    if (!window.html2canvas) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const body = $("#frame").contentDocument.body;
+    const c = await html2canvas(body, { scale: 2, backgroundColor: "#ffffff", windowWidth: 794 });
+    const a = document.createElement("a"); a.download = `Scorecard ${rec.outlet} ${rec.date} ${view}.png`; a.href = c.toDataURL("image/png"); a.click();
+    $("#msg").textContent = "Picture saved to Downloads.";
+  } catch (e) { $("#msg").textContent = "Could not make the picture here. Use a screenshot instead."; }
+};
+loadIndex();
+</script>
+</body></html>
