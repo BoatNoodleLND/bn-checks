@@ -65,6 +65,11 @@ async function show() {
   ls.set("bn-sc-outlet", c);
   $("#msg").textContent = "Loading…";
   try { const r = await S.collection("scorecard").doc(c + "_" + d).get(); rec = r.exists ? r.data() : null; } catch (e) { rec = null; }
+  if (rec && rec.gz && !rec.daily) {
+    try { const bin = Uint8Array.from(atob(rec.gz), c => c.charCodeAt(0));
+      const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+      Object.assign(rec, JSON.parse(txt)); } catch (e) { rec = null; }
+  }
   if (!rec) { $("#msg").textContent = "This day could not be loaded. Try again."; render(""); return; }
   $("#msg").textContent = rec.builtAt ? "Made " + rec.builtAt : "";
   const k = (b, s, bad) => `<div class="kpi${bad ? " o" : ""}"><b>${b}</b><span>${s}</span></div>`;
