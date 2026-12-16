@@ -31,7 +31,7 @@
 <div class="rowbtns">
  <div class="views" role="tablist"><button class="vbtn on" data-v="daily" type="button">Daily</button><button class="vbtn" data-v="mtd" type="button">Month to date</button><button class="vbtn" data-v="both" type="button">Both</button></div>
  <span style="flex:1"></span>
- <button class="btn ghost" id="print" type="button">🖨️ Print</button><button class="btn ghost" id="pic" type="button">📷 Save picture</button>
+ <button class="btn" id="pdf" type="button">⬇️ Download PDF</button><button class="btn ghost" id="share" type="button" hidden>📤 Share PDF</button><button class="btn ghost" id="print" type="button">🖨️ Print</button><button class="btn ghost" id="pic" type="button">📷 Picture</button>
 </div>
 <p class="note" id="msg"></p>
 <div class="stage" id="stage"><iframe id="frame" title="Scorecard" sandbox="allow-same-origin allow-modals"></iframe></div>
@@ -105,6 +105,34 @@ $("#pic").onclick = async () => {
     const a = document.createElement("a"); a.download = `Scorecard ${rec.outlet} ${rec.date} ${view}.png`; a.href = c.toDataURL("image/png"); a.click();
     $("#msg").textContent = "Picture saved to Downloads.";
   } catch (e) { $("#msg").textContent = "Could not make the picture here. Use a screenshot instead."; }
+};
+// ---------- PDF: each A4 page of the report becomes one PDF page (same as the printed report)
+const loadJs = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+async function makePdf() {
+  if (!rec) throw new Error("no report");
+  if (!window.html2canvas) await loadJs("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+  if (!window.jspdf) await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const pages = [...$("#frame").contentDocument.querySelectorAll(".pg")];
+  const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  for (let i = 0; i < pages.length; i++) {
+    const c = await html2canvas(pages[i], { scale: 2, backgroundColor: "#ffffff", windowWidth: 794 });
+    if (i) pdf.addPage();
+    pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
+  }
+  const name = `${rec.outlet} Scorecard - ${rec.label}${view === "daily" ? " - Daily" : view === "mtd" ? " - MTD" : ""}.pdf`;
+  return { blob: pdf.output("blob"), name };
+}
+$("#pdf").onclick = async () => {
+  $("#msg").textContent = "Making the PDF…";
+  try { const { blob, name } = await makePdf(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); $("#msg").textContent = "PDF saved to Downloads: " + name; }
+  catch (e) { $("#msg").textContent = "Could not make the PDF here. Use Print and choose 'Save as PDF'."; }
+};
+try { if (navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })) $("#share").hidden = false; } catch (e) { }
+$("#share").onclick = async () => {
+  $("#msg").textContent = "Making the PDF…";
+  try { const { blob, name } = await makePdf(); const file = new File([blob], name, { type: "application/pdf" });
+    await navigator.share({ files: [file], title: name, text: name }); $("#msg").textContent = ""; }
+  catch (e) { $("#msg").textContent = e && e.name === "AbortError" ? "" : "Could not share. Use Download PDF instead."; }
 };
 loadIndex();
 </script>
