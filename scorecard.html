@@ -3,7 +3,7 @@
 <title>Daily Scorecard · Boat Noodle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261216s">
-<script src="js/config.js?v=20261216s"></script><script src="js/store.js?v=20261216s"></script>
+<script src="js/config.js?v=20261216s"></script><script src="js/store.js?v=20261216s"></script><script src="js/sc-base.js?v=1"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
 .wrap{max-width:900px}
@@ -121,13 +121,18 @@ async function getRec(c, d) {
   if (x && x.gz && !x.daily) {
     try { const bin = Uint8Array.from(atob(x.gz), c => c.charCodeAt(0));
       const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-      Object.assign(x, JSON.parse(txt)); } catch (e) { x = null; }
+      Object.assign(x, JSON.parse(txt));
+      const B = (window.BN_SC_BASE || {})[x.v];
+      if (x.v) { x.daily = unpack(B.daily, x.daily); x.mtdHtml = unpack(B.mtd, x.mtdHtml);
+        if (x.plans) { const t = x.plans.tpl, f = unpack(B.plan, t[0]); x.plans.tpl = t.map((d, i) => i ? unpack(f, d) : f); } } } catch (e) { x = null; }
   }
   return x && (cache[key] = x);
 }
-function template(p, k) {                                    // template 2 and 3 are stored as the differences from template 1
-  const t = p.tpl[k]; if (typeof t === "string") return t;
-  const a = p.tpl[0].split(/(>[^<]+<|"[^"]*")/); Object.keys(t).forEach(i => { a[+i] = t[i]; }); return a.join("");
+function unpack(base, d) {                                   // same as pack.py: base layout + the parts that differ
+  const a = base.split(/(\d+(?:[.,]\d+)*)/), out = []; let i = 0;
+  const put = (s, n, t) => { for (let k = 0; k < s; k++) out.push(a[i + k]); i += s + n; if (t !== 0) out.push(t.split("\x01").join("")); };
+  d.forEach(x => typeof x === "string" ? x.split(" ").forEach(v => put(1, 1, v)) : put(x[0], x[1], x[2]));
+  return out.concat(a.slice(i)).join("");
 }
 let plan = null, latest = null, planSeq = 0;                 // plan = {date, doc, c: numbers from the report, v: the manager's choices, chk: ticks}
 const planDefault = c => ({ t: c.target, n: c.staff, pct: { ...c.rec }, up: [c.urec[0] || "", c.urec[1] || ""] });
@@ -158,7 +163,7 @@ async function loadPlan() {
   for (const n of [2, 3, 4, 1]) { const d = addDays(date, -n); if (!saved.includes(d)) continue; const x = await getRec(code, d); if (has(x)) { src = x; break; } }
   if (!src && has(latest)) src = latest;
   if (seq !== planSeq || !src) return;
-  const day = has(src), doc = new DOMParser().parseFromString(template(src.plans, day.k), "text/html"); let c;
+  const day = has(src), doc = new DOMParser().parseFromString(src.plans.tpl[day.k], "text/html"); let c;
   try { c = JSON.parse(doc.querySelector(".plan").dataset.cfg); } catch (e) { return; }
   c.base = c.target; c.target = day.t; c.rec = day.rec; c.set = day.set;
   const nm = dayName(date);
