@@ -3,7 +3,7 @@
 <title>Daily Scorecard · Boat Noodle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261216s">
-<script src="js/config.js?v=20261216s"></script><script src="js/store.js?v=20261216s"></script><script src="js/sc-base.js?v=1"></script><script src="js/prep-parts.js?v=3"></script>
+<script src="js/config.js?v=20261216s"></script><script src="js/store.js?v=20261216s"></script><script src="js/sc-base.js?v=1"></script><script src="js/prep-parts.js?v=4"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
 .wrap{max-width:900px}
@@ -256,7 +256,7 @@ const partsOf = p => [listItems(p).map(x => ({ id: x.id, s: x.s, nm: x.nm, n: [x
 function checkList(p, m) {
   if (m === "m") return listItems(p);
   return BN_PARTS[m === "i" ? "ingredients" : "ware"](...partsOf(p)).map(x => ({ id: m + "_" + x.id, s: x.s, g: x.g, gt: "", nm: x.nm, note: x.note, n: { l: x.q[0], d: x.q[1] },
-    tx: ["l", "d"].reduce((o, w, i) => ({ ...o, [w]: esc(x.t[i]) + (/ /.test(x.t[i]) || x.unit === "pc" ? "" : ` <small>${x.unit}${x.t[i] === "1" ? "" : "s"}</small>`) + (m === "i" && BN_PARTS.setTxt(x, i) ? `<small class="se">${BN_PARTS.setTxt(x, i)}</small>` : "") }), {}) }));
+    tx: ["l", "d"].reduce((o, w, i) => ({ ...o, [w]: esc(x.t[i]) + (/ /.test(x.t[i]) || x.unit === "pc" ? "" : ` <small>${x.unit}${x.t[i] === "1" ? "" : "s"}</small>`) + (m === "i" && BN_PARTS.setTxt(x, i) ? `<small class="se">${[BN_PARTS.setTxt(x, i), BN_PARTS.packTxt(x, i)].filter(Boolean).join(" · ")}</small>` : "") }), {}) }));
 }
 const partsPages = p => BN_PARTS.pages(...partsOf(p), { outlet: p.outlet, day: dayName(p.date), year: p.date.slice(0, 4), target: p.v.t, chk: p.chk });
 let mode = "i", when = today().getUTCHours() >= 15 && today().getUTCHours() < 21 ? "d" : "l", stn = "";
@@ -317,7 +317,7 @@ function render(body) {
   // the report is shown in a frame that cannot run scripts; its text comes from the shared record
   const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base href="${esc(location.href)}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/scorecard.css?v=20261217s"><style>body{margin:0;background:#fff}.pg{margin:0 auto}@media print{.pg{break-after:page}}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips .vbtn b{font-weight:700}
+<link rel="stylesheet" href="css/scorecard.css?v=20261217t"><style>body{margin:0;background:#fff}.pg{margin:0 auto}@media print{.pg{break-after:page}}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips .vbtn b{font-weight:700}
 .prog{height:12px;border-radius:99px;background:var(--tint);overflow:hidden}.prog i{display:block;height:100%;background:var(--green);width:0}
 .pst{display:grid;gap:0}.pst h3{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0 2px}.pst .gt{font-size:13px;color:var(--soft);background:var(--tint);border-radius:8px;padding:5px 10px;margin-top:6px}.pst .gt b{color:var(--green)}
 .pit{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:#fff;font:15px var(--body);color:var(--ink);text-align:left;cursor:pointer}

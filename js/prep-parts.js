@@ -6,25 +6,27 @@
   const KS = ["BN93", "BN94", "BN100"], KD = ["BN95", "BN96", "BN101"], KSO = KS.concat(KD), TY = ["BN103", "BN104", "BN105"];
   const BIG = KSO.concat(TY, ["BN102", "BN106", "BN107", "CB01", "CB02", "CB03", "CB04", "CB05", "CB06"]), TOP5 = ["AT01", "AT02", "AT03", "AT04", "AT05", "AT06"];
   const all = (c, q) => Object.fromEntries(c.map(x => [x, q])), mix = (...a) => Object.assign({}, ...a);
+  // packs (Wan, 17 Dec 2026): weight in the list that 1 pack gives. Springy 700 g -> 1,400 g cooked, egg noodle 180 g -> 360 g cooked
+  const PACK = { rn: 1000, sn: 1400, bf: 1000, ck: 500, en: 360, cm: 2000 };
   // [id, station, group, name, unit, {item code: amount for 1 serving}, note]
   const ING = [
-    ["rn", "Noodle", "Signature bowls", "Rice noodle", "g", mix(all(RICE, 20), { BN102: 80 }), "20 g a bowl, Namsai 80 g"], ["sn", "Noodle", "Signature bowls", "Springy noodle", "g", all(SPR, 20), "20 g a bowl"],
+    ["rn", "Noodle", "Signature bowls", "Rice noodle", "g", mix(all(RICE, 20), { BN102: 80 }), "20 g a bowl, Namsai 80 g · pack 1 kg"], ["sn", "Noodle", "Signature bowls", "Springy noodle", "g", all(SPR, 20), "20 g a bowl · pack 700 g = 1.4 kg cooked"],
     ["kk", "Noodle", "Signature bowls", "Kangkung, chopped", "g", all(SIG, 10), "10 g a bowl"], ["bs", "Noodle", "Signature bowls", "Bean sprouts", "g", mix(all(SIG, 3), { BN102: 40 }), "3 g a bowl, Namsai 40 g"],
-    ["hm", "Noodle", "Signature bowls", "Homemade chicken meatball", "pc", all(SIG, 1), "1 a bowl · time outside: to confirm"],   // 17 Dec 2026: no more beef / chicken meatball (Wan)
-    ["bf", "Noodle", "Signature bowls", "Beef slices, cooked", "g", all(BEEF, 10), "10 g a bowl · max 4 h outside"], ["ck", "Noodle", "Signature bowls", "Chicken slices, cooked", "g", all(CHIC, 10), "10 g a bowl · max 4 h outside"],
+    ["hm", "Noodle", "Signature bowls", "Homemade chicken meatball", "pc", all(SIG, 1), "1 a bowl · pack 500 g"],   // 17 Dec 2026: no more beef / chicken meatball (Wan)
+    ["bf", "Noodle", "Signature bowls", "Beef slices, cooked", "g", all(BEEF, 10), "10 g · pack 1 kg · max 4 h outside"], ["ck", "Noodle", "Signature bowls", "Chicken slices, cooked", "g", all(CHIC, 10), "10 g · pack 500 g · max 4 h outside"],
     ["sp", "Noodle", "Signature bowls", "Pathumthani soup", "ml", mix(all(PAT, 60), { AT04: 60 }), "60 ml a bowl"], ["sa", "Noodle", "Signature bowls", "Ayutthaya soup", "ml", all(AYU, 60), "60 ml a bowl"],
     ["bl", "Noodle", "Signature bowls", "Basil leaves", "pc", all(SIG, 1), "1 leaf a bowl"], ["go", "Noodle", "Signature bowls", "Fried garlic with oil", "spoon", mix(all(SIG, 1), { AT04: 1, BN102: 1 }), "3 cm spoon"],
     ["fs", "Noodle", "Toppings", "Fried chicken skin", "g", { AT01: 40 }, "40 g a bowl"], ["fe", "Noodle", "Toppings", "Fried enoki", "g", { AT02: 30 }, "30 g a bowl"], ["fw", "Noodle", "Toppings", "Fried wantan skin", "g", { AT03: 50 }, "50 g a bowl"],
     ["eg", "Noodle", "Toppings", "Boiled eggs", "pc", mix({ AT04: 1 }, all(KSO, .5)), "Khao Soi uses half"],
-    ["en", "Noodle", "Khao Soi", "Egg noodle, blanched", "g", mix(all(KS, 120), all(KD, 150)), "soup 120 g, dry 150 g"], ["kp", "Noodle", "Khao Soi", "Khao Soi soup", "ml", mix(all(KS, 240), all(KD, 60)), "soup 240 ml, dry 60 ml"],
+    ["en", "Noodle", "Khao Soi", "Egg noodle, blanched", "g", mix(all(KS, 120), all(KD, 150)), "soup 120 g, dry 150 g · pack 180 g = 360 g cooked"], ["kp", "Noodle", "Khao Soi", "Khao Soi soup", "ml", mix(all(KS, 240), all(KD, 60)), "soup 240 ml, dry 60 ml"],
     ["kb", "Noodle", "Khao Soi", "Beef to torch", "g", { BN94: 70, BN96: 70 }, "70 g a bowl"], ["kl", "Noodle", "Khao Soi", "Chicken leg to torch", "pc", { BN93: 1, BN95: 1 }, "1 a bowl"], ["kd", "Noodle", "Khao Soi", "Smoked duck, for bowls", "set", { BN100: 1, BN101: 1, BN105: 1 }, "grams to confirm"], ["fn", "Noodle", "Khao Soi", "Fried egg noodle", "pc", all(KSO, 1), "1 a bowl"],
     ["sh", "Noodle", "Khao Soi", "Shallot slices", "g", all(KSO, 14), "14 g a bowl"], ["pm", "Noodle", "Khao Soi", "Pickled mustard", "g", all(KSO, 25), "25 g a bowl"], ["cc", "Noodle", "Khao Soi", "Chinese celery", "g", all(KSO, 5), "5 g a bowl"],
     ["tn", "Noodle", "Tom Yum, Namsai, salads", "Cooked Pama noodle", "set", mix(all(TY, 1), { ES07: 1 }), "keep in chiller"], ["tp", "Noodle", "Tom Yum, Namsai, salads", "Prawns to torch", "pc", { BN103: 2, BN104: 1 }, "max 2 h outside"], ["ws", "Noodle", "Tom Yum, Namsai, salads", "Fried wantan skin, pieces", "pc", mix(all(TY, 2), { BN102: 2 }), "2 a bowl"],
     ["ls", "Noodle", "Tom Yum, Namsai, salads", "Lime slices", "pc", all(TY, 3), "3 a bowl"], ["nc", "Noodle", "Tom Yum, Namsai, salads", "Namsai set: chicken, corn, 2 radish", "set", { BN102: 1 }, "1 set a bowl"],
     ["gn", "Noodle", "Tom Yum, Namsai, salads", "Glass noodle", "g", { ES63: 100 }, "100 g a plate"], ["ys", "Noodle", "Tom Yum, Namsai, salads", "Salad set: sauce + vegetable pack", "set", { ES07: 1, ES63: 1, ES62: 1 }, "1 a plate"],
-    ["cm", "Wok", "Krapow", "Chicken mince", "g", { DW08: 80 }, "80 g a plate · bowl 2"], ["kbf", "Wok", "Krapow", "Beef short plate slices", "g", { DW13: 70 }, "70 g a plate · bowl 2"], ["kdk", "Wok", "Krapow", "Smoked duck cubes", "g", { DW26: 80 }, "80 g a plate · bowl 2"], ["kr", "Wok", "Krapow", "Cooked white rice", "g", { DW08: 120, DW13: 120, DW26: 120 }, "120 g a plate"], ["kb3", "Wok", "Krapow", "Krapow prep bowls 1 and 3", "set", { DW08: 1, DW13: 1, DW26: 1 }, "1 set a plate"],
-    ["le", "Wok", "Krapow", "Eggs for lava egg", "pc", { MDF53: 1 }, "cook at order"], ["se", "Wok", "Krapow", "Sunny-side eggs", "pc", { MDF52: 1, HA01: 1 }, "cook at order, with extra fried egg"],
-    ["cr", "Wok", "Kaw Pad and Pad Thai", "Cold rice", "g", { DW02: 180 }, "180 g a plate"], ["ke", "Wok", "Kaw Pad and Pad Thai", "Eggs for Kaw Pad", "pc", { DW02: 2 }, "1 in rice, 1 fried"], ["cs", "Wok", "Kaw Pad and Pad Thai", "Fried crabstick", "g", { DW02: 30 }, "30 g a plate"],
+    ["cm", "Wok", "Krapow", "Chicken mince", "g", { DW08: 80 }, "80 g a plate · bowl 2 · pack 2 kg"], ["kbf", "Wok", "Krapow", "Beef short plate slices", "g", { DW13: 70 }, "70 g a plate · bowl 2"], ["kdk", "Wok", "Krapow", "Smoked duck cubes", "g", { DW26: 80 }, "80 g a plate · bowl 2"], ["kr", "Wok", "Krapow", "Cooked white rice", "g", { DW08: 120, DW13: 120, DW26: 120 }, "120 g a plate"], ["kb3", "Wok", "Krapow", "Krapow prep bowls 1 and 3", "set", { DW08: 1, DW13: 1, DW26: 1 }, "1 set a plate"], ["pn", "Wok", "Krapow", "Prik nam pla sauce", "set", { DW08: 1, DW13: 1, DW26: 1, DW02: 1 }, "1 KNT bowl a plate, with Kaw Pad"],
+    ["le", "Wok", "Krapow", "Eggs for lava egg", "egg", { MDF53: 1 }, "1 egg each (to confirm) · cook at order"], ["se", "Wok", "Krapow", "Sunny-side eggs", "egg", { MDF52: 1, HA01: 1 }, "cook at order, with extra fried egg"],
+    ["cr", "Wok", "Kaw Pad and Pad Thai", "Cold rice", "g", { DW02: 180 }, "180 g a plate"], ["ke", "Wok", "Kaw Pad and Pad Thai", "Eggs for Kaw Pad", "egg", { DW02: 2 }, "1 in rice, 1 fried"], ["cs", "Wok", "Kaw Pad and Pad Thai", "Fried crabstick", "g", { DW02: 30 }, "30 g a plate"],
     ["kw", "Wok", "Kaw Pad and Pad Thai", "Kaw Pad prep bowls", "set", { DW02: 1 }, "bowl 1 and 3"], ["pt", "Wok", "Kaw Pad and Pad Thai", "Pad Thai prep bowls (set of 4)", "set", { DW03: 1 }, "1 set a plate"], ["bn", "Wok", "Kaw Pad and Pad Thai", "Banana leaf", "pc", { DW02: 1, DW03: 1 }, "1 a plate"], ["gc", "Wok", "Kaw Pad and Pad Thai", "Green curry", "g", { ES60: 100 }, "100 g + 6 pieces bread"],
     ["al", "Side", "Fried sides", "Ayam Legend", "pc", { ES01: 1, DW07: 1 }, "max 4 h outside"], ["cw", "Side", "Fried sides", "Chicken wanton, frozen", "pc", { AT05: 5 }, "5 a bowl · do not thaw"], ["sr", "Side", "Fried sides", "Spring roll, frozen", "pc", { AT06: 3 }, "3 a bowl · do not thaw"], ["fc", "Side", "Fried sides", "Thai fried chicken", "set", { ES05: 1 }, ""],
     ["gl", "Side", "Fried sides", "Green coral lettuce", "g", { ES01: 10, ES05: 10, ES07: 10, ES63: 10 }, "10 g a plate, with salads"], ["sc", "Side", "Fried sides", "Dipping and chili sauce", "g", { AT05: 15, AT06: 15, ES05: 15 }, "15 g each"],
@@ -35,7 +37,7 @@
   ];
   const WARE = [
     ["w6", "Noodle", "Bowls", "6-inch noodle bowl", "pc", all(SIG, 1), "Pathumthani, Ayutthaya"], ["w8", "Noodle", "Bowls", "8-inch big bowl", "pc", all(BIG, 1), "Khao Soi, Tom Yum, Namsai"], ["w5", "Noodle", "Bowls", "5-inch topping bowl", "pc", all(TOP5, 1), "toppings, wanton, spring roll"], ["wr", "Noodle", "Bowls", "Salad plate", "pc", { ES07: 1, ES62: 1, ES63: 1 }, "Yum Mama, glass noodle, fruity"],
-    ["wk", "Kitchen", "Plates", "Krapow plate", "pc", { DW08: 1, DW13: 1, DW26: 1 }, "Krapow"], ["wd", "Kitchen", "Plates", "Round plate", "pc", { DW02: 1, DW03: 1, FD08: 1 }, "Kaw Pad, Pad Thai, mango"], ["wo", "Kitchen", "Plates", "Oval plate", "pc", { ES01: 1, ES05: 1 }, "Ayam Legend, fried chicken"], ["wn", "Kitchen", "Plates", "Small sauce bowl (KNT)", "pc", { AT05: 1, AT06: 1, ES05: 1, FD08: 1 }, "dips and sauce"], ["wb", "Kitchen", "Plates", "Bamboo basket", "pc", { FD01: 1, ES60: 1 }, "Sangkayaa, green curry"],
+    ["wk", "Kitchen", "Plates", "Krapow plate", "pc", { DW08: 1, DW13: 1, DW26: 1 }, "Krapow"], ["wd", "Kitchen", "Plates", "Round plate", "pc", { DW02: 1, DW03: 1, FD08: 1 }, "Kaw Pad, Pad Thai, mango"], ["wo", "Kitchen", "Plates", "Oval plate", "pc", { ES01: 1, ES05: 1 }, "Ayam Legend, fried chicken"], ["wn", "Kitchen", "Plates", "KNT bowl", "pc", { DW08: 1, DW13: 1, DW26: 1, DW02: 1, ES05: 1, AT05: 1, AT06: 1, FD08: 1, FD20: 3 }, "1 a set: Krapow, Kaw Pad, fried chicken, wanton, spring roll, mango. Kanom Tuay 3"], ["wa", "Kitchen", "Plates", "Ramekin sauce bowl", "pc", { ES01: 1, DW07: 1, FD01: 1 }, "Ayam Legend, Sangkayaa"], ["wb", "Kitchen", "Plates", "Bamboo basket", "pc", { FD01: 1, ES60: 1 }, "Sangkayaa, green curry"],
     ["wt", "Pantry", "Glasses", "20 oz tumbler", "pc", all(["GB01", "GB02", "GB03", "GB05", "GB30"], 1), "Thai drinks"], ["wm", "Pantry", "Glasses", "Mug", "pc", all(["GB13", "GB16", "GB18", "GB26"], 1), "juice, blue butterfly"], ["wg", "Pantry", "Glasses", "Glass", "pc", all(["GB20", "GB21"], 1), "honey lemon, nam daeng"],
     ["fp", "Floor", "Cutlery", "Chopsticks, in sleeve", "pair", "cust", "1 pair a seat"], ["fz", "Floor", "Cutlery", "Soup spoon", "pc", "cust", "1 a seat, to confirm"], ["fv", "Floor", "Cutlery", "Serviette", "pc", "cust", "1 a seat, to confirm"], ["fr", "Floor", "Cutlery", "Spoon and fork for rice dishes", "set", { DW08: 1, DW13: 1, DW26: 1, DW02: 1, DW03: 1, DW07: 1 }, "to confirm, not in the SOP"],
     ["ft", "Floor", "Khao Soi tray", "Khao Soi tray, mat and card", "set", all(KSO, 1), "1 a bowl"]
@@ -49,7 +51,6 @@
     return String(Math.ceil(v - 1e-9));
   }
   // items = the prep list [{id, s, nm, n: [lunch, dinner, all day]}], cust = customers for the day, dow = 0 Sunday … 6 Saturday
-  const GROUP0 = "By set (no recipe in the SOP)", ORDER = ["Noodle", "Wok", "Side", "Pantry"];
   function compute(list, items, cust, dow) {
     const k = SHARE[dow === 5 ? 1 : dow === 0 || dow === 6 ? 2 : 0], c = [cust * k[0], cust * k[1], cust], n = Object.fromEntries(items.map(x => [x.id, x.n]));
     return list.map(([id, s, g, nm, unit, use, note]) => {
@@ -58,15 +59,14 @@
       return { id, s, g, nm, unit, note, q, sets, t: q.map(v => show(v, unit)) };
     }).filter(x => x.q[2] > 0);
   }
-  function ingredients(items, cust, dow) {                   // menu items without a recipe stay in the list as full portions
-    const has = new Set(ING.flatMap(x => Object.keys(x[5]))), o = compute(ING, items, cust, dow), rest = items.filter(x => !has.has(x.id) && x.n[2]);
-    return ORDER.flatMap(s => o.filter(x => x.s === s).concat(rest.filter(x => x.s === s).map(x => ({ id: "m_" + x.id, s, g: GROUP0, nm: x.id === "ES61" ? "Meatball side dish" : x.nm, unit: "set", note: "", q: x.n, t: x.n.map(v => show(v, "set")) }))));
-  }
+  const ORDER = ["Noodle", "Wok", "Side", "Pantry"];         // items without a recipe are only on the "By menu" list
+  const ingredients = (items, cust, dow) => { const o = compute(ING, items, cust, dow); return ORDER.flatMap(s => o.filter(x => x.s === s)); };
   const ware = (items, cust, dow) => compute(WARE, items, cust, dow);
   // ---------- 3 printed pages (A4): Noodle, kitchen + pantry, bowls + cutlery. m = {outlet, day, year, target, cust, chk: {l, d}}
   const IC = { Noodle: "🍜", Wok: "🔥", Side: "🥟", Pantry: "🧋", Kitchen: "🍳", Floor: "🙋" }, esc = v => String(v).replace(/[&<>"]/g, x => "&#" + x.charCodeAt(0) + ";");
-  const val = (x, i) => x.t[i] + (x.q[i] && !/ /.test(x.t[i]) && x.unit !== "pc" ? `<i> ${x.unit}${x.unit === "set" || x.unit === "spoon" || x.unit === "pair" ? (x.t[i] === "1" ? "" : "s") : ""}</i>` : "");
-  const setTxt = (x, i) => x.sets && x.sets[i] ? x.sets[i] + (x.sets[i] === 1 ? " set" : " sets") : "", sets = (x, i) => setTxt(x, i) ? `<em>${setTxt(x, i)}</em>` : "";
+  const val = (x, i) => x.t[i] + (x.q[i] && !/ /.test(x.t[i]) && x.unit !== "pc" ? `<i> ${x.unit}${x.unit === "set" || x.unit === "egg" || x.unit === "spoon" || x.unit === "pair" ? (x.t[i] === "1" ? "" : "s") : ""}</i>` : "");
+  const packTxt = (x, i) => { const p = PACK[x.id], k = p && Math.ceil(x.q[i] / p - 1e-9); return k ? k + (k === 1 ? " pack" : " packs") : ""; };
+  const setTxt = (x, i) => x.sets && x.sets[i] ? x.sets[i] + (x.sets[i] === 1 ? " set" : " sets") : "", sets = (x, i) => setTxt(x, i) ? `<em>${setTxt(x, i)}</em>${packTxt(x, i) ? `<em class="pk">${packTxt(x, i)}</em>` : ""}` : "";
   function block(rows, s, m, p, day, gs) {             // gs = only these groups
     const r = rows.filter(x => x.s === s && (!gs || gs.includes(x.g))); let g = "", o = "";
     r.forEach(x => { if (x.g !== g) o += `<tr class="gh"><td colspan="${day ? 4 : 3}"><b>${esc(g = x.g)}</b></td></tr>`;
@@ -79,10 +79,10 @@
     const head = (k, h, s) => `<div class="hd"><div class="k">${esc(m.outlet)} · ${k} · ${esc(m.day.toUpperCase())} ${esc(m.year)}</div><h1>${esc(m.day)}: ${h}</h1><div class="s">${s}</div></div>`;
     const sign = '<div class="sg"><span>Lunch checked by: ______________ Time: ________</span><span>Dinner checked by: ______________ Time: ________</span></div>';
     const seats = w.find(x => x.id === "fp"), bowls = w.find(x => x.id === "w6"), one = (b, t) => `<div><b>${b}</b><span>${t}</span></div>`;
-    const G1 = ["Signature bowls", GROUP0], G2 = [...new Set(a.filter(x => x.s === "Noodle").map(x => x.g))].filter(g => !G1.includes(g));
+    const G1 = ["Signature bowls", "Toppings"], G2 = [...new Set(a.filter(x => x.s === "Noodle").map(x => x.g))].filter(g => !G1.includes(g));
     const qty = id => (w.find(x => x.id === id) || { t: ["–"] }).t[0];
     const rb = bowls ? bowls.q[0] : 0, r1 = 5 * Math.round(rb * .6 / 5), by = `Enough to reach RM ${rm}. Tick ☐ when ready. Dinner: ready by 5:45 pm.`;
-    const foot = `<div class="kn"><b>Set</b> = 1 serving. <b>All day</b> = total to cut, thaw or portion. <b>–</b> = use what is left from lunch. Follow the shelf life guide: do not put everything outside at once. <b>Noodles</b> stay in the big containers, add at order.</div>${sign}
+    const foot = `<div class="kn"><b>Set</b> = 1 serving. <b>Pack</b> = packs to open. <b>All day</b> = total to cut, thaw or portion. <b>–</b> = use what is left from lunch. Follow the shelf life guide: do not put everything outside at once. <b>Noodles</b> stay in the big containers, add at order.</div>${sign}
 <div class="ft">Ingredient = portions on the prep list × amount for 1 serving in the SOP quick guide.</div></div>`;
     return `<div class="pg plan prep parts">${head("🍜 NOODLE INGREDIENTS", "Noodle ingredients, ready by 11:45 am", by)}
 <div class="sec"><div class="k3">${one("RM " + rm, "sales target")}${one(r1, "ready bowls by 11:45 am")}${one(rb - r1, "more ready bowls at 12:45 pm")}</div></div>
@@ -96,5 +96,5 @@
 <div class="kn"><b>Not enough bowls?</b> Wash and bring back used bowls during the peak. Check: clean, dry, no cracks.</div>${sign}
 <div class="ft">Bowls and plates = portions on the prep list. Cutlery = customers for the day (${esc(cust)}) × share that eat in at 12–2 pm and 6–9 pm (POS, 17 Nov–16 Dec).</div></div>`;
   }
-  window.BN_PARTS = { ingredients, ware, pages, setTxt };
+  window.BN_PARTS = { ingredients, ware, pages, setTxt, packTxt };
 })();
