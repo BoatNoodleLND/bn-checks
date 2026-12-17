@@ -21,30 +21,47 @@
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .pgrid label{font-weight:600}.pgrid select,.pgrid input{width:100%;min-height:44px;box-sizing:border-box}.pgrid small{display:block;color:var(--soft);font-weight:400;margin-top:3px}
 @media(max-width:560px){.ctl{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips .vbtn b{font-weight:700}
+.prog{height:12px;border-radius:99px;background:var(--tint);overflow:hidden}.prog i{display:block;height:100%;background:var(--green);width:0}
+.pst{display:grid;gap:0}.pst h3{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0 2px}.pst .gt{font-size:13px;color:var(--soft);background:var(--tint);border-radius:8px;padding:5px 10px;margin-top:6px}.pst .gt b{color:var(--green)}
+.pit{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:#fff;font:15px var(--body);color:var(--ink);text-align:left;cursor:pointer}
+.pit .bx{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--green);display:grid;place-items:center;color:transparent;font-weight:700}.pit[aria-checked=true] .bx{background:var(--green);color:#fff}.pit[aria-checked=true] .nm{color:var(--soft)}
+.pit .nm{flex:1}.pit .nm em{font-style:normal;background:var(--gold);border-radius:5px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:4px}.pit .qt{font:700 20px var(--head);color:var(--green)}.pit:focus-visible{outline:2px solid var(--green)}
 </style></head><body>
 <div class="wrap">
 <div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
-<header><h1>📊 Daily Scorecard</h1><p class="sub">Yesterday's result, today's plan for the team, and month to date. Pick the outlet and the day.</p></header>
+<header><h1>📊 Daily Scorecard</h1><p class="sub">Yesterday's result, the plan and prep list for the next days, and month to date.</p></header>
 
 <div class="box ctl">
  <label>Outlet<select id="outlet"></select></label>
- <label>Day<select id="day"></select></label>
+ <label id="dayL">Result of<select id="day"></select></label>
+ <label id="pdayL" hidden>Plan for<select id="pday"></select></label>
 </div>
 <div class="kpis" id="kpis"></div>
 <div class="rowbtns">
- <div class="views" role="tablist"><button class="vbtn on" data-v="daily" type="button">Daily</button><button class="vbtn" data-v="plan" id="vplan" type="button" hidden>Today's plan</button><button class="vbtn" data-v="mtd" type="button">Month to date</button><button class="vbtn" data-v="both" type="button">All</button></div>
+ <div class="views" role="tablist"><button class="vbtn on" data-v="daily" type="button">Daily</button><button class="vbtn" data-v="plan" id="vplan" type="button" hidden>Plan</button><button class="vbtn" data-v="prep" id="vprep" type="button" hidden>Prep list</button><button class="vbtn" data-v="mtd" type="button">Month to date</button><button class="vbtn" data-v="both" type="button">All</button></div>
  <span style="flex:1"></span>
  <button class="btn" id="pdf" type="button">⬇️ Download PDF</button><button class="btn ghost" id="share" type="button" hidden>📤 Share PDF</button><button class="btn ghost" id="print" type="button">🖨️ Print</button><button class="btn ghost" id="pic" type="button">📷 Picture</button>
 </div>
 <p class="note" id="msg"></p>
 <div class="box pick" id="pick" hidden>
- <h2>Choose today's plan</h2>
+ <h2>Choose the plan for <span id="pname"></span></h2>
  <div class="pgrid" id="pgrid"></div>
- <p class="note" style="margin:0">⭐ = system suggestion. Prep %: what was really sold on at least 7 of 10 days. Higher = less waiting, but more leftover. Items: the best-selling ready topping, and the best seller from Side or Pantry, whichever is further below its month target. Your choice is kept on this device for this day.</p>
- <div><button class="btn ghost" id="preset" type="button">Use system suggestion</button></div>
+ <p class="note" style="margin:0">⭐ = system suggestion. Prep %: what was really sold on at least 7 of 10 days. Higher = less waiting, but more leftover. Items: the best-selling ready topping, and the best seller from Side or Pantry, whichever is further below its month target. Press "Save for the team" so every phone shows your choice.</p>
+ <div><button class="btn" id="pshare" type="button">Save for the team</button> <button class="btn ghost" id="preset" type="button">Use system suggestion</button></div>
+ <p class="note" id="pmsg" role="status" style="margin:0"></p>
+</div>
+<div class="box pick" id="prepbox" hidden>
+ <h2>Prep check for <span id="cname"></span></h2>
+ <div class="chips" id="cwhen"><button class="vbtn" data-w="l" type="button">Lunch · ready by 11:45 am</button><button class="vbtn" data-w="d" type="button">Dinner · ready by 5:45 pm</button></div>
+ <div class="prog"><i id="cbar"></i></div><b id="csum"></b>
+ <div class="chips" id="cst"></div>
+ <div class="pst" id="clist"></div>
+ <label>Checked by<input id="cby" maxlength="40" placeholder="Name"></label>
+ <p class="note" id="cmsg" role="status" style="margin:0">Tap an item when it is ready. Ticks are saved for the team.</p>
 </div>
 <div class="stage" id="stage"><iframe id="frame" title="Scorecard" sandbox="allow-same-origin allow-modals"></iframe></div>
-<p class="note">Made every morning from the Labor Performance Tracker and POS sales. Gross sales, as in the tracker.</p>
+<p class="note">Made every day from the Labor Performance Tracker and POS sales. Gross sales, as in the tracker.</p>
 </div>
 <script>
 const S = window.BN_STORE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -66,21 +83,15 @@ async function loadIndex() {
 function fillDays() {
   const c = $("#outlet").value, days = index.filter(x => x.code === c);
   $("#day").innerHTML = days.map(x => `<option value="${esc(x.date)}">${esc(x.label || x.date)}</option>`).join("") || '<option value="">–</option>';
-  show();
+  show(); loadPlans().then(draw);
 }
 async function show() {
   const c = $("#outlet").value, d = $("#day").value;
   if (!c || !d) { $("#kpis").innerHTML = ""; render(""); $("#msg").textContent = index.length ? "" : "No scorecard saved yet."; return; }
   ls.set("bn-sc-outlet", c);
   $("#msg").textContent = "Loading…";
-  try { const r = await S.collection("scorecard").doc(c + "_" + d).get(); rec = r.exists ? r.data() : null; } catch (e) { rec = null; }
-  if (rec && rec.gz && !rec.daily) {
-    try { const bin = Uint8Array.from(atob(rec.gz), c => c.charCodeAt(0));
-      const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-      Object.assign(rec, JSON.parse(txt)); } catch (e) { rec = null; }
-  }
+  rec = await getRec(c, d);
   if (!rec) { $("#msg").textContent = "This day could not be loaded. Try again."; render(""); return; }
-  loadPlan();
   $("#msg").textContent = rec.builtAt ? "Made " + rec.builtAt : "";
   const k = (b, s, bad) => `<div class="kpi${bad ? " o" : ""}"><b>${b}</b><span>${s}</span></div>`;
   const p = (a, t) => t ? Math.round(a / t * 100) + "%" : "–";
@@ -88,42 +99,117 @@ async function show() {
     + k("RM " + fmt(rec.mtd), "month to date · " + p(rec.mtd, rec.mtdTarget) + " of target", rec.mtd < rec.mtdTarget);
   draw();
 }
-// ---------- Today's plan: the manager can change the target, prep % per station, floor staff and the 1-2 items to offer
+// ---------- Plan and prep list. Each record holds plans for the next 4 days, so tomorrow's plan is ready before closing.
+// The manager can change the target, prep % per station, floor staff and the 1-2 items to offer.
 const ST = ["Noodle", "Pantry", "Wok", "Side"], rnd = v => v >= 25 ? 5 * Math.round(v / 5) : Math.max(1, Math.ceil(v - 1e-9));
-let plan = null;                                             // {doc, c: numbers from the report, v: the manager's choices}
-const planKey = () => "bn-plan-" + rec.code + "_" + rec.date;
+const IC = { Noodle: "🍜", Pantry: "🧋", Wok: "🔥", Side: "🥟" };
+const amount = (v, least) => v < .35 ? least : rnd(v);
+function split(total, parts) {                               // share a whole number over parts (largest remainder), same as prep.py
+  const s = parts.reduce((a, b) => a + b, 0); if (!s || !total) return parts.map(() => 0);
+  const raw = parts.map(p => total * p / s), out = raw.map(x => Math.floor(x + 1e-9)), left = total - out.reduce((a, b) => a + b, 0);
+  parts.map((_, i) => i).sort((i, j) => (+(raw[j] - out[j]).toFixed(9)) - (+(raw[i] - out[i]).toFixed(9)) || i - j).slice(0, left).forEach(i => out[i]++);
+  return out;
+}
+const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dayName = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).replace(",", "");
+const today = () => new Date(Date.now() + 8 * 36e5);         // Malaysia time
+const cache = {};
+async function getRec(c, d) {
+  const key = c + "_" + d; if (cache[key]) return cache[key];
+  let x = null;
+  try { const r = await S.collection("scorecard").doc(key).get(); x = r.exists ? r.data() : null; } catch (e) { }
+  if (x && x.gz && !x.daily) {
+    try { const bin = Uint8Array.from(atob(x.gz), c => c.charCodeAt(0));
+      const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+      Object.assign(x, JSON.parse(txt)); } catch (e) { x = null; }
+  }
+  return x && (cache[key] = x);
+}
+function template(p, k) {                                    // template 2 and 3 are stored as the differences from template 1
+  const t = p.tpl[k]; if (typeof t === "string") return t;
+  const a = p.tpl[0].split(/(>[^<]+<|"[^"]*")/); Object.keys(t).forEach(i => { a[+i] = t[i]; }); return a.join("");
+}
+let plan = null, latest = null, planSeq = 0;                 // plan = {date, doc, c: numbers from the report, v: the manager's choices, chk: ticks}
 const planDefault = c => ({ t: c.target, n: c.staff, pct: { ...c.rec }, up: [c.urec[0] || "", c.urec[1] || ""] });
-function loadPlan() {
-  plan = null; let c = null;
-  const doc = rec && rec.planHtml ? new DOMParser().parseFromString(rec.planHtml, "text/html") : null;
-  try { c = JSON.parse(doc.querySelector(".plan").dataset.cfg); } catch (e) { }
-  $("#vplan").hidden = !c;
-  if (!c) { if (view === "plan") setView("daily"); return; }
-  let k = {}; try { k = JSON.parse(ls.get(planKey(), "{}")) || {}; } catch (e) { }
-  const v = planDefault(c); if (+k.t > 0) v.t = +k.t; if (+k.n > 0) v.n = +k.n;
-  ST.forEach(s => { if (+((k.pct || {})[s]) > 0) v.pct[s] = +k.pct[s]; });
+async function loadPlans() {                                 // days that have a plan: from the newest record
+  const c = $("#outlet").value, idx = index.filter(x => x.code === c); plan = null; latest = null;
+  if (idx[0]) latest = await getRec(c, idx[0].date);
+  const days = latest && latest.plans ? latest.plans.days : [];
+  $("#vplan").hidden = $("#vprep").hidden = !days.length;
+  if (!days.length) { if (view === "plan" || view === "prep") setView("daily"); return; }
+  const now = today(), t = now.toISOString().slice(0, 10), want = now.getUTCHours() >= 21 ? addDays(t, 1) : t;   // from 9 pm: tomorrow
+  const tag = d => d === t ? " (today)" : d === addDays(t, 1) ? " (tomorrow)" : "";
+  $("#pday").innerHTML = days.map(x => `<option value="${esc(x.d)}">${esc(dayName(x.d) + tag(x.d))}</option>`).join("");
+  $("#pday").value = (days.find(x => x.d >= want) || days[days.length - 1]).d;
+  await loadPlan();
+}
+function clean(k, c) {                                       // only accept choices that make sense
+  const v = planDefault(c); k = k || {};
+  if (+k.t >= 500 && +k.t <= 100000) v.t = Math.round(+k.t); if (+k.n >= 1 && +k.n <= 6) v.n = Math.round(+k.n);
+  ST.forEach(s => { const x = +((k.pct || {})[s]); if (x >= 30 && x <= 150) v.pct[s] = Math.round(x); });
   if (Array.isArray(k.up)) v.up = [0, 1].map(i => c.ups.some(u => u.id === k.up[i]) || (i && k.up[i] === "") ? k.up[i] : v.up[i]);
-  plan = { doc, c, v }; pickers();
+  return v;
+}
+async function loadPlan() {
+  const seq = ++planSeq, code = $("#outlet").value, date = $("#pday").value, has = x => x && x.plans && x.plans.days.find(y => y.d === date);
+  plan = null;
+  // keep the plan that was made the day before, so the numbers do not change while the team is preparing
+  let src = null; const saved = index.filter(x => x.code === code && x.plan).map(x => x.date);
+  for (const n of [2, 3, 4, 1]) { const d = addDays(date, -n); if (!saved.includes(d)) continue; const x = await getRec(code, d); if (has(x)) { src = x; break; } }
+  if (!src && has(latest)) src = latest;
+  if (seq !== planSeq || !src) return;
+  const day = has(src), doc = new DOMParser().parseFromString(template(src.plans, day.k), "text/html"); let c;
+  try { c = JSON.parse(doc.querySelector(".plan").dataset.cfg); } catch (e) { return; }
+  c.base = c.target; c.target = day.t; c.rec = day.rec; c.set = day.set;
+  const nm = dayName(date);
+  doc.querySelectorAll("[data-dn]").forEach(e => e.textContent = nm); doc.querySelectorAll("[data-dk]").forEach(e => e.textContent = nm.toUpperCase() + " " + date.slice(0, 4));
+  if (latest !== src && latest.date < date && latest.plans) { // newest result, for the briefing
+    const l = new DOMParser().parseFromString(latest.plans.tpl[0], "text/html");
+    [".fo", "[data-res]"].forEach(q => { const a = doc.querySelector(q), b = l.querySelector(q); if (a && b) a.replaceWith(doc.importNode(b, true)); });
+  }
+  let sh = null; try { const r = await S.collection("prepcheck").doc(code + "_" + date).get(); sh = r.exists ? r.data() : null; } catch (e) { }
+  if (seq !== planSeq) return;
+  plan = { id: code + "_" + date, code, outlet: src.outlet, date, doc, c, v: clean(sh && sh.choice, c), chk: ticksOf(sh), shared: !!(sh && sh.choice) };
+  $("#pname").textContent = $("#cname").textContent = nm; $("#cby").value = (sh && sh.by) || ls.get("bn-prep-by", "");
+  $("#pmsg").textContent = plan.shared ? "Showing the choice saved for the team." : "Showing the system suggestion. Nothing saved for the team yet.";
+  $("#cmsg").textContent = "Tap an item when it is ready. Ticks are saved for the team.";
+  pickers();
 }
 function pickers() {
   const { c, v } = plan, opt = (val, txt, on) => `<option value="${esc(val)}"${on ? " selected" : ""}>${esc(txt)}</option>`;
   const pct = s => [...new Set([60, 70, 80, 90, 100, c.rec[s], v.pct[s]])].sort((a, b) => a - b).map(x => opt(x, x + "%" + (x === c.rec[s] ? " ⭐" : ""), x === v.pct[s])).join("");
   const nm = id => (c.ups.find(u => u.id === id) || {}).name || "";
   const item = i => (i ? opt("", "None (1 item only)", v.up[1] === "") : "") + c.ups.map(u => opt(u.id, u.name + (u.id === c.urec[i] ? " ⭐" : ""), u.id === v.up[i])).join("");
-  $("#pgrid").innerHTML = `<label>Sales target today (RM)<input id="ptgt" type="number" inputmode="numeric" min="500" max="100000" step="100" value="${esc(v.t)}"><small>From the tracker: ${fmt(c.target)}</small></label>`
+  $("#pgrid").innerHTML = `<label>Sales target (RM)<input id="ptgt" type="number" inputmode="numeric" min="500" max="100000" step="100" value="${esc(v.t)}"><small>${c.set === false ? "No target in the tracker yet. Usual sales" : "From the tracker"}: ${fmt(c.target)}</small></label>`
     + ST.map(s => `<label>${s}<select data-st="${s}">${pct(s)}</select><small>System suggests ${esc(c.rec[s])}%</small></label>`).join("")
-    + `<label>Floor staff today<select id="fstaff">${[1, 2, 3, 4, 5, 6].map(x => opt(x, x, x === v.n)).join("")}</select><small>Hostess not included</small></label>`
+    + `<label>Floor staff<select id="fstaff">${[1, 2, 3, 4, 5, 6].map(x => opt(x, x, x === v.n)).join("")}</select><small>Hostess not included</small></label>`
     + [0, 1].map(i => `<label>Item to offer ${i + 1}<select data-up="${i}">${item(i)}</select><small>System suggests ${esc(nm(c.urec[i]))}</small></label>`).join("");
   $$("#pgrid [data-st]").forEach(e => e.onchange = () => { v.pct[e.dataset.st] = +e.value; savePlan(); });
   $$("#pgrid [data-up]").forEach(e => e.onchange = () => { v.up[+e.dataset.up] = e.value; if (v.up[0] === v.up[1]) { v.up[1] = ""; pickers(); } savePlan(); });
   $("#fstaff").onchange = e => { v.n = +e.target.value; savePlan(); };
   $("#ptgt").onchange = e => { const x = Math.round(+e.target.value); v.t = x >= 500 && x <= 100000 ? x : c.target; e.target.value = v.t; savePlan(); };
 }
-function savePlan() { ls.set(planKey(), JSON.stringify(plan.v)); draw(); }
-function planHtml() {
-  if (!plan) return "";
-  const { c, v } = plan, d = plan.doc.cloneNode(true), all = q => [...d.querySelectorAll(q)], put = (q, x) => all(q).forEach(e => e.textContent = x);
-  all("[data-q]").forEach(e => e.textContent = rnd(+e.dataset.q * v.t / c.target * v.pct[e.dataset.s] / 100));
+function savePlan() { $("#pmsg").textContent = 'Changed on this phone only. Press "Save for the team".'; draw(); }
+// ---------- shared record: one per outlet and day. choice = the manager's plan, ticks = item -> [ready 0/1, time]
+const ticksOf = r => ({ l: { ...((r && r.ticks && r.ticks.l) || {}) }, d: { ...((r && r.ticks && r.ticks.d) || {}) } });
+const merge = (a, b) => { const o = { l: { ...a.l }, d: { ...a.d } }; ["l", "d"].forEach(w => Object.entries(b[w]).forEach(([k, x]) => { if (!o[w][k] || x[1] >= o[w][k][1]) o[w][k] = x; })); return o; };
+let saving = Promise.resolve(), timer = 0;
+function saveShared(p, choice) {
+  const { id, outlet, code } = p, by = $("#cby").value.trim().slice(0, 40);
+  return saving = saving.then(async () => {
+    let old = null; try { const r = await S.collection("prepcheck").doc(id).get(); old = r.exists ? r.data() : null; } catch (e) { }
+    p.chk = merge(ticksOf(old), p.chk);                      // another phone may have ticked other items
+    const n = w => listItems(p).filter(x => x.n[w]), ok = w => n(w).filter(x => (p.chk[w][x.id] || [])[0]).length;
+    await S.collection("prepcheck").doc(id).set({ ...(old || {}), outlet, code, date: p.date, target: choice ? p.v.t : (old && old.target) || p.c.target, by,
+      lunchReady: ok("l"), lunchItems: n("l").length, dinnerReady: ok("d"), dinnerItems: n("d").length,
+      ...(choice ? { choice: p.v } : {}), ticks: p.chk, savedAt: today().toISOString().slice(0, 16).replace("T", " ") });
+    return S.pending() === 0;
+  }).catch(() => false);
+}
+$("#pshare").onclick = async () => { if (!plan) return; $("#pmsg").textContent = "Saving…"; const ok = await saveShared(plan, true); $("#pmsg").textContent = ok ? "Saved for the team ✓" : "No connection. Saved on this phone, will be sent later."; };
+function planDoc(p) {
+  const { c, v } = p, d = p.doc.cloneNode(true), all = q => [...d.querySelectorAll(q)], put = (q, x) => all(q).forEach(e => e.textContent = x);
+  all("[data-q]").forEach(e => e.textContent = rnd(+e.dataset.q * v.t / c.base * v.pct[e.dataset.s] / 100));
   ST.forEach(s => put(`[data-pct="${s}"]`, v.pct[s] + "%"));
   const bowls = all('td [data-s="Noodle"]').filter((e, i) => i === 0 || i === 2).reduce((a, e) => a + +e.textContent, 0), r1 = 5 * Math.round(bowls * .6 / 5);
   put("[data-r1]", r1); put("[data-r2]", bowls - r1); put("[data-sn]", v.n);
@@ -133,20 +219,87 @@ function planHtml() {
   all("[data-up]").forEach((e, i) => { const u = pick[i]; if (!u) { e.remove(); return; }
     e.querySelector("u").textContent = Math.max(1, Math.round(u.goal / (v.n * c.hours))); e.querySelector("i").textContent = u.name; e.querySelector("em").textContent = u.price.toFixed(2); e.querySelector("q").textContent = u.say; });
   put("[data-offer]", pick.filter(Boolean).map(u => u.name.toLowerCase()).join(" and "));
-  return d.body.innerHTML;
+  // prep list: every item; items that share a total with the plan page always add up to it
+  const pr = d.querySelector(".prep"), f = v.t / c.base;
+  if (pr) {
+    const share = JSON.parse(pr.dataset.share), rows = [...pr.querySelectorAll("tr[data-c]")].map(tr => ({ tr, s: tr.closest(".pl").dataset.st, k: tr.dataset.sh, b: [...tr.querySelectorAll("[data-a]")] }));
+    rows.forEach(x => { x.q = x.b.map(e => +e.dataset.a); const m = f * v.pct[x.s] / 100; if (!x.k) x.n = [amount(x.q[0] * m, 1), amount(x.q[1] * m, 0), rnd(x.q[2] * m)]; });
+    Object.keys(share).forEach(k => { const g = rows.filter(x => x.k === k); if (!g.length) return; const m = f * v.pct[g[0].s] / 100;
+      const col = [0, 1, 2].map(i => split(rnd(share[k][i] * m), g.map(x => x.q[i]))); g.forEach((x, j) => x.n = col.map(y => y[j])); });
+    rows.forEach(x => { x.n[2] = Math.max(x.n[2], x.n[0] + x.n[1]); x.b.forEach((e, i) => e.textContent = x.n[i] || "–");
+      x.tr.querySelectorAll("s").forEach((e, i) => e.className = !x.n[i] ? "z" : (p.chk["ld"[i]][x.tr.dataset.c] || [])[0] ? "ok" : ""); });
+  }
+  return d;
 }
+const part = q => { if (!plan) return ""; const e = planDoc(plan).querySelector(q); return e ? e.outerHTML : ""; };
+// ---------- prep check on the phone
+function listItems(p) {
+  return [...planDoc(p).querySelectorAll(".prep tr")].reduce((a, tr) => {
+    if (tr.className === "gh") a.g = tr.textContent.trim(), a.gb = tr.querySelector("b").textContent;
+    else if (tr.dataset.c) { const n = [...tr.querySelectorAll("[data-a]")].map(e => +e.textContent || 0), td = tr.cells[0].cloneNode(true), u = td.querySelector("u"); if (u) u.remove();
+      a.push({ id: tr.dataset.c, s: tr.closest(".pl").dataset.st, g: a.gb, gt: a.g.slice(a.gb.length).trim(), nm: td.textContent.trim(), isNew: !!u, n: { l: n[0], d: n[1] } }); }
+    return a; }, []);
+}
+let when = today().getUTCHours() >= 15 && today().getUTCHours() < 21 ? "d" : "l", stn = "";
+function drawCheck() {
+  if (!plan) return;
+  const all = listItems(plan).filter(x => x.n[when]), on = x => !!(plan.chk[when][x.id] || [])[0], ok = all.filter(on).length;
+  $$("#cwhen .vbtn").forEach(b => b.classList.toggle("on", b.dataset.w === when));
+  $("#cbar").style.width = (all.length ? ok / all.length * 100 : 0) + "%";
+  $("#csum").textContent = `${ok} of ${all.length} items ready` + (ok === all.length ? " ✅ All ready!" : `. Not ready: ${all.length - ok}`);
+  $("#cst").innerHTML = [["", "All"], ...ST.map(s => [s, IC[s] + " " + s])].map(([s, t]) => { const g = all.filter(x => !s || x.s === s); return `<button class="vbtn${stn === s ? " on" : ""}" data-s="${s}" type="button" aria-pressed="${stn === s}">${t} <b>${g.filter(on).length}/${g.length}</b></button>`; }).join("");
+  let h = "", s0 = "", g0 = "";
+  all.filter(x => !stn || x.s === stn).forEach(x => {
+    if (x.s !== s0) { h += `<h3>${IC[x.s]} ${x.s}<span class="pill">${plan.v.pct[x.s]}%</span></h3>`; s0 = x.s; g0 = ""; }
+    if (x.g !== g0) { h += `<div class="gt"><b>${esc(x.g)}</b> ${esc(x.g === "Signature bowls" && when === "d" ? "Fill early. Soup at order." : x.gt)}</div>`; g0 = x.g; }
+    h += `<button class="pit" role="checkbox" type="button" data-c="${esc(x.id)}" aria-checked="${on(x)}"><span class="bx">✓</span><span class="nm">${esc(x.nm)}${x.isNew ? " <em>NEW</em>" : ""}</span><span class="qt">${x.n[when]}</span></button>`;
+  });
+  $("#clist").innerHTML = h;
+}
+$("#cwhen").onclick = e => { const b = e.target.closest("[data-w]"); if (b) { when = b.dataset.w; drawCheck(); } };
+$("#cst").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { stn = b.dataset.s; drawCheck(); } };
+$("#clist").onclick = e => {
+  const b = e.target.closest("[data-c]"); if (!b || !plan) return; const id = b.dataset.c, y = window.scrollY;
+  plan.chk[when][id] = [(plan.chk[when][id] || [])[0] ? 0 : 1, Date.now()]; drawCheck(); window.scrollTo(0, y);
+  const n = [...$$("#clist [data-c]")].find(x => x.dataset.c === id); if (n) n.focus({ preventScroll: true });
+  queueSave();
+};
+let due = null;
+function queueSave() { $("#cmsg").textContent = "Saving…"; clearTimeout(timer); if (due && due !== plan) saveShared(due, false); due = plan; timer = setTimeout(saveNow, 1500); }
+async function saveNow() {
+  clearTimeout(timer); timer = 0; const p = due; due = null; if (!p) return;
+  const ok = await saveShared(p, false); if (plan !== p || due) return;
+  $("#cmsg").textContent = ok ? "Saved for the team ✓ " + today().toISOString().slice(11, 16) : "No connection. Saved on this phone, will be sent later.";
+  if (view === "prep") draw();
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
+$("#cby").onchange = e => { ls.set("bn-prep-by", e.target.value.trim()); if (plan) queueSave(); };
+// see the ticks from other phones
+setInterval(async () => { if (view !== "prep" || !plan || document.hidden || timer) return; const p = plan;
+  try { const r = await S.collection("prepcheck").doc(p.id).get(); if (r.exists && plan === p && !timer) { p.chk = merge(p.chk, ticksOf(r.data())); drawCheck(); } } catch (e) { } }, 45000);
 $("#preset").onclick = () => { if (!plan) return; plan.v = planDefault(plan.c); pickers(); savePlan(); };
 function draw() {
+  const pv = view === "plan" || view === "prep";
+  $("#dayL").hidden = $("#kpis").hidden = pv; $("#pdayL").hidden = !pv;
+  $("#pick").hidden = !(view === "plan" && plan); $("#prepbox").hidden = !(view === "prep" && plan);
+  if (view === "prep") drawCheck();
+  if (pv) { $("#msg").textContent = plan ? "" : "This plan could not be loaded. Try again."; render(part(view === "plan" ? ".plan:not(.prep)" : ".prep")); return; }
   if (!rec) return;
-  $("#pick").hidden = !(view === "plan" && plan);
-  const pages = view === "daily" ? rec.daily : view === "plan" ? planHtml() : view === "mtd" ? rec.mtdHtml : rec.daily + planHtml() + rec.mtdHtml;
-  render(pages || "");
+  $("#msg").textContent = rec.builtAt ? "Made " + rec.builtAt : "";
+  const last = latest && latest.date === rec.date;           // old days: result pages only
+  render((view === "daily" ? rec.daily : view === "mtd" ? rec.mtdHtml : rec.daily + (last ? part(".plan:not(.prep)") + part(".prep") : "") + rec.mtdHtml) || "");
 }
 function render(body) {
   // the report is shown in a frame that cannot run scripts; its text comes from the shared record
   const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base href="${esc(location.href)}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/scorecard.css?v=20261217p"><style>body{margin:0;background:#fff}.pg{margin:0 auto}@media print{.pg{break-after:page}}</style></head><body>${body}</body></html>`;
+<link rel="stylesheet" href="css/scorecard.css?v=20261217q"><style>body{margin:0;background:#fff}.pg{margin:0 auto}@media print{.pg{break-after:page}}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips .vbtn b{font-weight:700}
+.prog{height:12px;border-radius:99px;background:var(--tint);overflow:hidden}.prog i{display:block;height:100%;background:var(--green);width:0}
+.pst{display:grid;gap:0}.pst h3{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0 2px}.pst .gt{font-size:13px;color:var(--soft);background:var(--tint);border-radius:8px;padding:5px 10px;margin-top:6px}.pst .gt b{color:var(--green)}
+.pit{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:#fff;font:15px var(--body);color:var(--ink);text-align:left;cursor:pointer}
+.pit .bx{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--green);display:grid;place-items:center;color:transparent;font-weight:700}.pit[aria-checked=true] .bx{background:var(--green);color:#fff}.pit[aria-checked=true] .nm{color:var(--soft)}
+.pit .nm{flex:1}.pit .nm em{font-style:normal;background:var(--gold);border-radius:5px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:4px}.pit .qt{font:700 20px var(--head);color:var(--green)}.pit:focus-visible{outline:2px solid var(--green)}
+</style></head><body>${body}</body></html>`;
   const f = $("#frame"); f.srcdoc = doc;
   f.onload = fit;
 }
@@ -157,9 +310,9 @@ function fit() {
   f.style.height = h + "px"; f.style.transform = `translateX(${Math.max(0, (st.clientWidth - 794) / 2)}px) scale(${sc})`; st.style.height = (h * sc) + "px";
 }
 window.addEventListener("resize", fit);
-$("#outlet").onchange = fillDays; $("#day").onchange = show;
-function setView(v) { view = v; $$(".vbtn").forEach(x => x.classList.toggle("on", x.dataset.v === v)); }
-$$(".vbtn").forEach(b => b.onclick = () => { setView(b.dataset.v); draw(); });
+$("#outlet").onchange = fillDays; $("#day").onchange = show; $("#pday").onchange = async () => { $("#msg").textContent = "Loading…"; await loadPlan(); draw(); };
+function setView(v) { view = v; $$(".views .vbtn").forEach(x => x.classList.toggle("on", x.dataset.v === v)); }
+$$(".views .vbtn").forEach(b => b.onclick = () => { setView(b.dataset.v); draw(); });
 $("#print").onclick = () => { try { $("#frame").contentWindow.print(); } catch (e) { $("#msg").textContent = "Print did not work here. Use a screenshot."; } };
 $("#pic").onclick = async () => {
   if (!rec) return; $("#msg").textContent = "Making the picture…";
@@ -167,10 +320,14 @@ $("#pic").onclick = async () => {
     if (!window.html2canvas) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     const body = $("#frame").contentDocument.body;
     const c = await html2canvas(body, { scale: 2, backgroundColor: "#ffffff", windowWidth: 794 });
-    const a = document.createElement("a"); a.download = `Scorecard ${rec.outlet} ${rec.date} ${view}.png`; a.href = c.toDataURL("image/png"); a.click();
+    const a = document.createElement("a"); a.download = fileName() + ".png"; a.href = c.toDataURL("image/png"); a.click();
     $("#msg").textContent = "Picture saved to Downloads.";
   } catch (e) { $("#msg").textContent = "Could not make the picture here. Use a screenshot instead."; }
 };
+function fileName() {
+  if ((view === "plan" || view === "prep") && plan) return `${rec.outlet} ${view === "plan" ? "Plan" : "Prep List"} - ${dayName(plan.date)} ${plan.date.slice(0, 4)}`;
+  return `${rec.outlet} Scorecard - ${rec.label}${view === "daily" ? " - Daily" : view === "mtd" ? " - MTD" : ""}`;
+}
 // ---------- PDF: each A4 page of the report becomes one PDF page (same as the printed report)
 const loadJs = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 async function makePdf() {
@@ -184,7 +341,7 @@ async function makePdf() {
     if (i) pdf.addPage();
     pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
   }
-  const name = `${rec.outlet} Scorecard - ${rec.label}${view === "daily" ? " - Daily" : view === "plan" ? " - Plan" : view === "mtd" ? " - MTD" : ""}.pdf`;
+  const name = fileName() + ".pdf";
   return { blob: pdf.output("blob"), name };
 }
 $("#pdf").onclick = async () => {
