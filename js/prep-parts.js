@@ -7,12 +7,12 @@
   const BIG = KSO.concat(TY, ["BN102", "BN106", "BN107", "CB01", "CB02", "CB03", "CB04", "CB05", "CB06"]), TOP5 = ["AT01", "AT02", "AT03", "AT04", "AT05", "AT06"];
   const all = (c, q) => Object.fromEntries(c.map(x => [x, q])), mix = (...a) => Object.assign({}, ...a);
   // packs (Wan, 17 Dec 2026): weight in the list that 1 pack gives. Springy 700 g -> 1,400 g cooked, egg noodle 180 g -> 360 g cooked
-  const PACK = { rn: 1000, sn: 1400, bf: 1000, ck: 500, en: 360, cm: 2000 };
+  const PACK = { rn: 1000, sn: 1400, bf: 1000, ck: 500, en: 360, cm: 2000, hm: 50, bs: 1000 };   // meatball: 10 g each, 500 g = 50 pieces
   // [id, station, group, name, unit, {item code: amount for 1 serving}, note]
   const ING = [
     ["rn", "Noodle", "Signature bowls", "Rice noodle", "g", mix(all(RICE, 20), { BN102: 80 }), "20 g a bowl, Namsai 80 g · pack 1 kg"], ["sn", "Noodle", "Signature bowls", "Springy noodle", "g", all(SPR, 20), "20 g a bowl · pack 700 g = 1.4 kg cooked"],
-    ["kk", "Noodle", "Signature bowls", "Kangkung, chopped", "g", all(SIG, 10), "10 g a bowl"], ["bs", "Noodle", "Signature bowls", "Bean sprouts", "g", mix(all(SIG, 3), { BN102: 40 }), "3 g a bowl, Namsai 40 g"],
-    ["hm", "Noodle", "Signature bowls", "Homemade chicken meatball", "pc", all(SIG, 1), "1 a bowl · pack 500 g"],   // 17 Dec 2026: no more beef / chicken meatball (Wan)
+    ["kk", "Noodle", "Signature bowls", "Kangkung, chopped", "g", all(SIG, 10), "10 g a bowl"], ["bs", "Noodle", "Signature bowls", "Bean sprouts", "g", mix(all(SIG, 3), { BN102: 40 }), "3 g a bowl, Namsai 40 g · pack 1 kg"],
+    ["hm", "Noodle", "Signature bowls", "Homemade chicken meatball", "pc", all(SIG, 1), "1 a bowl (10 g), beef and chicken · pack 500 g = 50 pieces"],   // 17 Dec 2026: no more beef / chicken meatball (Wan)
     ["bf", "Noodle", "Signature bowls", "Beef slices, cooked", "g", all(BEEF, 10), "10 g · pack 1 kg · max 4 h outside"], ["ck", "Noodle", "Signature bowls", "Chicken slices, cooked", "g", all(CHIC, 10), "10 g · pack 500 g · max 4 h outside"],
     ["sp", "Noodle", "Signature bowls", "Pathumthani soup", "ml", mix(all(PAT, 60), { AT04: 60 }), "60 ml a bowl"], ["sa", "Noodle", "Signature bowls", "Ayutthaya soup", "ml", all(AYU, 60), "60 ml a bowl"],
     ["bl", "Noodle", "Signature bowls", "Basil leaves", "pc", all(SIG, 1), "1 leaf a bowl"], ["go", "Noodle", "Signature bowls", "Fried garlic with oil", "spoon", mix(all(SIG, 1), { AT04: 1, BN102: 1 }), "3 cm spoon"],
@@ -61,34 +61,36 @@
   }
   const ORDER = ["Noodle", "Wok", "Side", "Pantry"];         // items without a recipe are only on the "By menu" list
   const ingredients = (items, cust, dow) => { const o = compute(ING, items, cust, dow); return ORDER.flatMap(s => o.filter(x => x.s === s)); };
-  const ware = (items, cust, dow) => compute(WARE, items, cust, dow);
+  // bowls, plates and cutlery are washed and used again: count the peak only (pk = lunch 12-2 pm, dinner 6-9 pm), not the whole session
+  const ware = (items, cust, dow) => compute(WARE, items.map(x => x.pk ? { ...x, n: [x.pk[0], x.pk[1], x.pk[0] + x.pk[1]] } : x), cust, dow).map(x => { if (x.unit !== "pc" || !/^w/.test(x.id)) return x; const q = x.q.map(v => v >= 25 ? 5 * Math.round(v / 5) : Math.ceil(v - 1e-9)); return { ...x, q, t: q.map(v => show(v, x.unit)) }; });
   // ---------- 3 printed pages (A4): Noodle, kitchen + pantry, bowls + cutlery. m = {outlet, day, year, target, cust, chk: {l, d}}
   const IC = { Noodle: "🍜", Wok: "🔥", Side: "🥟", Pantry: "🧋", Kitchen: "🍳", Floor: "🙋" }, esc = v => String(v).replace(/[&<>"]/g, x => "&#" + x.charCodeAt(0) + ";");
   const val = (x, i) => x.t[i] + (x.q[i] && !/ /.test(x.t[i]) && x.unit !== "pc" ? `<i> ${x.unit}${x.unit === "set" || x.unit === "egg" || x.unit === "spoon" || x.unit === "pair" ? (x.t[i] === "1" ? "" : "s") : ""}</i>` : "");
   const packTxt = (x, i) => { const p = PACK[x.id], k = p && Math.ceil(x.q[i] / p - 1e-9); return k ? k + (k === 1 ? " pack" : " packs") : ""; };
   const setTxt = (x, i) => x.sets && x.sets[i] ? x.sets[i] + (x.sets[i] === 1 ? " set" : " sets") : "", sets = (x, i) => setTxt(x, i) ? `<em>${setTxt(x, i)}</em>${packTxt(x, i) ? `<em class="pk">${packTxt(x, i)}</em>` : ""}` : "";
-  function block(rows, s, m, p, day, gs) {             // gs = only these groups
+  function block(rows, s, m, p, day, gs) {
+    const tw = m.two ? (day ? ["Morning", "Evening"] : ["Lunch peak", "Dinner peak"]) : ["Lunch", "Dinner"];             // gs = only these groups
     const r = rows.filter(x => x.s === s && (!gs || gs.includes(x.g))); let g = "", o = "";
     r.forEach(x => { if (x.g !== g) o += `<tr class="gh"><td colspan="${day ? 4 : 3}"><b>${esc(g = x.g)}</b></td></tr>`;
       const bx = i => `<td><s class="${!x.q[i] ? "z" : ((m.chk || {})["ld"[i]] || {})[p + x.id] && m.chk["ld"[i]][p + x.id][0] ? "ok" : ""}"></s><b>${val(x, i)}</b>${day ? sets(x, i) : ""}</td>`;
       o += `<tr><td>${esc(x.nm)}${x.note ? `<small>${esc(x.note)}</small>` : ""}</td>${bx(0)}${bx(1)}${day ? `<td><b>${val(x, 2)}</b>${sets(x, 2)}</td>` : ""}</tr>`; });
-    return r.length ? `<div class="pl"><div class="ph"><span>${IC[s]} ${s}</span><i>${r.length} items</i></div><table><tr><th></th><th>Lunch</th><th>Dinner</th>${day ? "<th>All day</th>" : ""}</tr>${o}</table></div>` : "";
+    return r.length ? `<div class="pl"><div class="ph"><span>${IC[s]} ${s}</span><i>${r.length} items</i></div><table><tr><th></th><th>${tw[0]}</th><th>${tw[1]}</th>${day ? "<th>All day</th>" : ""}</tr>${o}</table></div>` : "";
   }
   function pages(items, cust, dow, m) {
     const a = ingredients(items, cust, dow), w = ware(items, cust, dow), rm = Math.round(m.target).toLocaleString("en-US");
     const head = (k, h, s) => `<div class="hd"><div class="k">${esc(m.outlet)} · ${k} · ${esc(m.day.toUpperCase())} ${esc(m.year)}</div><h1>${esc(m.day)}: ${h}</h1><div class="s">${s}</div></div>`;
-    const sign = '<div class="sg"><span>Lunch checked by: ______________ Time: ________</span><span>Dinner checked by: ______________ Time: ________</span></div>';
+    const sign = m.two ? '<div class="sg"><span>Morning checked by: ____________ Time: ______</span><span>Evening checked by: ____________ Time: ______</span></div>' : '<div class="sg"><span>Lunch checked by: ______________ Time: ________</span><span>Dinner checked by: ______________ Time: ________</span></div>';
     const seats = w.find(x => x.id === "fp"), bowls = w.find(x => x.id === "w6"), one = (b, t) => `<div><b>${b}</b><span>${t}</span></div>`;
     const G1 = ["Signature bowls", "Toppings"], G2 = [...new Set(a.filter(x => x.s === "Noodle").map(x => x.g))].filter(g => !G1.includes(g));
-    const qty = id => (w.find(x => x.id === id) || { t: ["–"] }).t[0];
-    const rb = bowls ? bowls.q[0] : 0, r1 = 5 * Math.round(rb * .6 / 5), by = `Enough to reach RM ${rm}. Tick ☐ when ready. Dinner: ready by 5:45 pm.`;
-    const foot = `<div class="kn"><b>Set</b> = 1 serving. <b>Pack</b> = packs to open. <b>All day</b> = total to cut, thaw or portion. <b>–</b> = use what is left from lunch. Follow the shelf life guide: do not put everything outside at once. <b>Noodles</b> stay in the big containers, add at order.</div>${sign}
+    const am = m.two ? "morning prep" : "lunch", tot = id => { const u = WARE.find(x => x[0] === id)[5]; return items.reduce((s, x) => s + (u[x.id] ? x.n[0] : 0), 0); };
+    const rb = m.rb ? m.rb[0] + m.rb[1] : bowls ? bowls.q[0] : 0, r1 = m.rb ? m.rb[0] : 5 * Math.round(rb * .6 / 5), by = m.two ? "<b>Morning prep: ready by 11:45 am</b>, for opening until 6 pm. <b>Evening prep: ready by 5:45 pm</b>, for 6 pm until closing." : `Enough to reach RM ${rm}. Tick ☐ when ready. Dinner: ready by 5:45 pm.`;
+    const foot = `<div class="kn"><b>Set</b> = 1 serving. <b>Pack</b> = packs to open. <b>All day</b> = morning + evening. <b>–</b> = use what is left. <b>Max 4 h outside:</b> keep the rest in the chiller and take it out bit by bit. <b>Noodles</b> stay in the big containers, add at order.</div>${sign}
 <div class="ft">Ingredient = portions on the prep list × amount for 1 serving in the SOP quick guide.</div></div>`;
-    return `<div class="pg plan prep parts">${head("🍜 NOODLE INGREDIENTS", "Noodle ingredients, ready by 11:45 am", by)}
+    return `<div class="pg plan prep parts">${head("🍜 NOODLE INGREDIENTS", m.two ? "Noodle ingredients, morning and evening prep" : "Noodle ingredients, ready by 11:45 am", by)}
 <div class="sec"><div class="k3">${one("RM " + rm, "sales target")}${one(r1, "ready bowls by 11:45 am")}${one(rb - r1, "more ready bowls at 12:45 pm")}</div></div>
 <div class="cols"><div>${block(a, "Noodle", m, "i_", 1, G1)}</div><div>${block(a, "Noodle", m, "i_", 1, G2)}</div></div>${foot}`
-      + `<div class="pg plan prep parts">${head("🔥 KITCHEN AND 🧋 PANTRY INGREDIENTS", "Kitchen and Pantry, ready by 11:45 am", by)}
-<div class="sec"><div class="k3">${one("RM " + rm, "sales target")}${one(qty("wk"), "Krapow sets for lunch")}${one(qty("wt"), "Thai drink sets for lunch")}</div></div>
+      + `<div class="pg plan prep parts">${head("🔥 KITCHEN AND 🧋 PANTRY INGREDIENTS", m.two ? "Kitchen and Pantry, morning and evening prep" : "Kitchen and Pantry, ready by 11:45 am", by)}
+<div class="sec"><div class="k3">${one("RM " + rm, "sales target")}${one(tot("wk"), "Krapow sets, " + am)}${one(tot("wt"), "Thai drink sets, " + am)}</div></div>
 <div class="cols"><div>${block(a, "Wok", m, "i_", 1)}${block(a, "Side", m, "i_", 1)}</div><div>${block(a, "Pantry", m, "i_", 1)}</div></div>${foot}`
       + `<div class="pg plan prep parts ware">${head("BOWLS, PLATES, CUTLERY", "clean and ready by 11:45 am", `Enough to reach RM ${rm}. Kitchen and floor team. Tick ☐ when ready. Dinner: ready by 5:45 pm.`)}
 <div class="sec"><div class="k3">${one(bowls ? bowls.t[0] : "–", "6-inch noodle bowls for lunch")}${one(seats ? seats.t[0] : "–", "pairs of chopsticks for lunch")}${one(seats ? seats.t[1] : "–", "pairs of chopsticks for dinner")}</div></div>
