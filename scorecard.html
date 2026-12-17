@@ -178,6 +178,7 @@ async function loadPlan() {
   let sh = null; try { const r = await S.collection("prepcheck").doc(code + "_" + date).get(); sh = r.exists ? r.data() : null; } catch (e) { }
   if (seq !== planSeq) return;
   plan = { id: code + "_" + date, code, outlet: src.outlet, date, doc, c, v: clean(sh && sh.choice, c), chk: ticksOf(sh), shared: !!(sh && sh.choice) };
+  if (date !== today().toISOString().slice(0, 10)) when = "l";   // another day: start with lunch
   $("#pname").textContent = $("#cname").textContent = nm; $("#cby").value = (sh && sh.by) || ls.get("bn-prep-by", "");
   $("#pmsg").textContent = plan.shared ? "Showing the choice saved for the team." : "Showing the system suggestion. Nothing saved for the team yet.";
   $("#cmsg").textContent = "Tap an item when it is ready. Ticks are saved for the team.";
