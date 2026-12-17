@@ -19,7 +19,7 @@
 .rowbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pick{display:grid;gap:10px}.pick h2{margin:0;font:700 17px var(--head);color:var(--green)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.pgrid label{font-weight:600}.pgrid select{width:100%;min-height:44px}.pgrid small{display:block;color:var(--soft);font-weight:400;margin-top:3px}
+.pgrid label{font-weight:600}.pgrid select,.pgrid input{width:100%;min-height:44px;box-sizing:border-box}.pgrid small{display:block;color:var(--soft);font-weight:400;margin-top:3px}
 @media(max-width:560px){.ctl{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div class="wrap">
@@ -38,9 +38,9 @@
 </div>
 <p class="note" id="msg"></p>
 <div class="box pick" id="pick" hidden>
- <h2>Choose how much to prepare</h2>
+ <h2>Choose today's plan</h2>
  <div class="pgrid" id="pgrid"></div>
- <p class="note" style="margin:0">⭐ = system suggestion: the share that was really sold on at least 7 of 10 days. Higher = less waiting, but more leftover. Your choice is kept on this device for this day.</p>
+ <p class="note" style="margin:0">⭐ = system suggestion. Prep %: what was really sold on at least 7 of 10 days. Higher = less waiting, but more leftover. Items: the best-selling ready topping, and the best seller from Side or Pantry, whichever is further below its month target. Your choice is kept on this device for this day.</p>
  <div><button class="btn ghost" id="preset" type="button">Use system suggestion</button></div>
 </div>
 <div class="stage" id="stage"><iframe id="frame" title="Scorecard" sandbox="allow-same-origin allow-modals"></iframe></div>
@@ -88,39 +88,54 @@ async function show() {
     + k("RM " + fmt(rec.mtd), "month to date · " + p(rec.mtd, rec.mtdTarget) + " of target", rec.mtd < rec.mtdTarget);
   draw();
 }
-// ---------- Today's plan: the manager picks the prep % per station and how many floor staff work today
+// ---------- Today's plan: the manager can change the target, prep % per station, floor staff and the 1-2 items to offer
 const ST = ["Noodle", "Pantry", "Wok", "Side"], rnd = v => v >= 25 ? 5 * Math.round(v / 5) : Math.max(1, Math.ceil(v - 1e-9));
-let plan = null;                                             // {doc, rec, staff, hours, pct, n}
+let plan = null;                                             // {doc, c: numbers from the report, v: the manager's choices}
 const planKey = () => "bn-plan-" + rec.code + "_" + rec.date;
+const planDefault = c => ({ t: c.target, n: c.staff, pct: { ...c.rec }, up: [c.urec[0] || "", c.urec[1] || ""] });
 function loadPlan() {
-  plan = null; const has = !!(rec && rec.planHtml); $("#vplan").hidden = !has;
-  if (!has) { if (view === "plan") setView("daily"); return; }
-  const doc = new DOMParser().parseFromString(rec.planHtml, "text/html"), el = doc.querySelector(".plan");
-  let sug = {}, kept = {}; try { sug = JSON.parse(el.dataset.rec); } catch (e) { } try { kept = JSON.parse(ls.get(planKey(), "{}")) || {}; } catch (e) { }
-  plan = { doc, sug, hours: +el.dataset.hours || 10, pct: {}, n: +kept.n || +el.dataset.staff || 2 };
-  ST.forEach(s => plan.pct[s] = +((kept.pct || {})[s]) || sug[s] || 80);
-  pickers();
+  plan = null; let c = null;
+  const doc = rec && rec.planHtml ? new DOMParser().parseFromString(rec.planHtml, "text/html") : null;
+  try { c = JSON.parse(doc.querySelector(".plan").dataset.cfg); } catch (e) { }
+  $("#vplan").hidden = !c;
+  if (!c) { if (view === "plan") setView("daily"); return; }
+  let k = {}; try { k = JSON.parse(ls.get(planKey(), "{}")) || {}; } catch (e) { }
+  const v = planDefault(c); if (+k.t > 0) v.t = +k.t; if (+k.n > 0) v.n = +k.n;
+  ST.forEach(s => { if (+((k.pct || {})[s]) > 0) v.pct[s] = +k.pct[s]; });
+  if (Array.isArray(k.up)) v.up = [0, 1].map(i => c.ups.some(u => u.id === k.up[i]) || (i && k.up[i] === "") ? k.up[i] : v.up[i]);
+  plan = { doc, c, v }; pickers();
 }
 function pickers() {
-  const opts = s => [...new Set([60, 70, 80, 90, 100, sugOf(s), plan.pct[s]])].sort((a, b) => a - b).map(v => `<option value="${v}"${v === plan.pct[s] ? " selected" : ""}>${v}%${v === sugOf(s) ? " ⭐" : ""}</option>`).join("");
-  $("#pgrid").innerHTML = ST.map(s => `<label>${s}<select data-st="${s}">${opts(s)}</select><small>System suggests ${sugOf(s)}%</small></label>`).join("")
-    + `<label>Floor staff today<select id="fstaff">${[1, 2, 3, 4, 5, 6].map(v => `<option${v === plan.n ? " selected" : ""}>${v}</option>`).join("")}</select><small>Hostess not included</small></label>`;
-  $$("#pgrid [data-st]").forEach(e => e.onchange = () => { plan.pct[e.dataset.st] = +e.value; savePlan(); });
-  $("#fstaff").onchange = e => { plan.n = +e.target.value; savePlan(); };
+  const { c, v } = plan, opt = (val, txt, on) => `<option value="${esc(val)}"${on ? " selected" : ""}>${esc(txt)}</option>`;
+  const pct = s => [...new Set([60, 70, 80, 90, 100, c.rec[s], v.pct[s]])].sort((a, b) => a - b).map(x => opt(x, x + "%" + (x === c.rec[s] ? " ⭐" : ""), x === v.pct[s])).join("");
+  const nm = id => (c.ups.find(u => u.id === id) || {}).name || "";
+  const item = i => (i ? opt("", "None (1 item only)", v.up[1] === "") : "") + c.ups.map(u => opt(u.id, u.name + (u.id === c.urec[i] ? " ⭐" : ""), u.id === v.up[i])).join("");
+  $("#pgrid").innerHTML = `<label>Sales target today (RM)<input id="ptgt" type="number" inputmode="numeric" min="500" max="100000" step="100" value="${esc(v.t)}"><small>From the tracker: ${fmt(c.target)}</small></label>`
+    + ST.map(s => `<label>${s}<select data-st="${s}">${pct(s)}</select><small>System suggests ${esc(c.rec[s])}%</small></label>`).join("")
+    + `<label>Floor staff today<select id="fstaff">${[1, 2, 3, 4, 5, 6].map(x => opt(x, x, x === v.n)).join("")}</select><small>Hostess not included</small></label>`
+    + [0, 1].map(i => `<label>Item to offer ${i + 1}<select data-up="${i}">${item(i)}</select><small>System suggests ${esc(nm(c.urec[i]))}</small></label>`).join("");
+  $$("#pgrid [data-st]").forEach(e => e.onchange = () => { v.pct[e.dataset.st] = +e.value; savePlan(); });
+  $$("#pgrid [data-up]").forEach(e => e.onchange = () => { v.up[+e.dataset.up] = e.value; if (v.up[0] === v.up[1]) { v.up[1] = ""; pickers(); } savePlan(); });
+  $("#fstaff").onchange = e => { v.n = +e.target.value; savePlan(); };
+  $("#ptgt").onchange = e => { const x = Math.round(+e.target.value); v.t = x >= 500 && x <= 100000 ? x : c.target; e.target.value = v.t; savePlan(); };
 }
-const sugOf = s => plan.sug[s] || 80;
-function savePlan() { ls.set(planKey(), JSON.stringify({ pct: plan.pct, n: plan.n })); draw(); }
+function savePlan() { ls.set(planKey(), JSON.stringify(plan.v)); draw(); }
 function planHtml() {
   if (!plan) return "";
-  const d = plan.doc, all = q => [...d.querySelectorAll(q)], put = (q, v) => all(q).forEach(e => e.textContent = v);
-  all("[data-q]").forEach(e => e.textContent = rnd(+e.dataset.q * plan.pct[e.dataset.s] / 100));
-  ST.forEach(s => put(`[data-pct="${s}"]`, plan.pct[s] + "%"));
+  const { c, v } = plan, d = plan.doc.cloneNode(true), all = q => [...d.querySelectorAll(q)], put = (q, x) => all(q).forEach(e => e.textContent = x);
+  all("[data-q]").forEach(e => e.textContent = rnd(+e.dataset.q * v.t / c.target * v.pct[e.dataset.s] / 100));
+  ST.forEach(s => put(`[data-pct="${s}"]`, v.pct[s] + "%"));
   const bowls = all('td [data-s="Noodle"]').filter((e, i) => i === 0 || i === 2).reduce((a, e) => a + +e.textContent, 0), r1 = 5 * Math.round(bowls * .6 / 5);
-  put("[data-r1]", r1); put("[data-r2]", bowls - r1); put("[data-sn]", plan.n);
-  all("[data-goal]").forEach(e => e.textContent = Math.max(1, Math.round(+e.dataset.goal / (plan.n * plan.hours))));
-  return d.head.innerHTML + d.body.innerHTML;
+  put("[data-r1]", r1); put("[data-r2]", bowls - r1); put("[data-sn]", v.n);
+  const need = Math.round(v.t / c.spend), eh = Math.min(Math.ceil(Math.max(v.t / c.spend - c.usual, 2 * c.qh) / c.qh - 1e-9), Math.floor(c.amax * c.yes + 1e-9));
+  put("[data-tgt]", fmt(v.t)); put("[data-cust]", need); put("[data-eh]", eh); put("[data-app]", Math.ceil(eh / c.yes - 1e-9));
+  const pick = v.up.map(id => c.ups.find(u => u.id === id));
+  all("[data-up]").forEach((e, i) => { const u = pick[i]; if (!u) { e.remove(); return; }
+    e.querySelector("u").textContent = Math.max(1, Math.round(u.goal / (v.n * c.hours))); e.querySelector("i").textContent = u.name; e.querySelector("em").textContent = u.price.toFixed(2); e.querySelector("q").textContent = u.say; });
+  put("[data-offer]", pick.filter(Boolean).map(u => u.name.toLowerCase()).join(" and "));
+  return d.body.innerHTML;
 }
-$("#preset").onclick = () => { if (!plan) return; ST.forEach(s => plan.pct[s] = sugOf(s)); pickers(); savePlan(); };
+$("#preset").onclick = () => { if (!plan) return; plan.v = planDefault(plan.c); pickers(); savePlan(); };
 function draw() {
   if (!rec) return;
   $("#pick").hidden = !(view === "plan" && plan);
@@ -131,7 +146,7 @@ function render(body) {
   // the report is shown in a frame that cannot run scripts; its text comes from the shared record
   const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base href="${esc(location.href)}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/scorecard.css?v=20261216s"><style>body{margin:0;background:#fff}.pg{margin:0 auto}@media print{.pg{break-after:page}}</style></head><body>${body}</body></html>`;
+<link rel="stylesheet" href="css/scorecard.css?v=20261217p"><style>body{margin:0;background:#fff}.pg{margin:0 auto}@media print{.pg{break-after:page}}</style></head><body>${body}</body></html>`;
   const f = $("#frame"); f.srcdoc = doc;
   f.onload = fit;
 }
