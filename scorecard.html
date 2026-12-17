@@ -17,11 +17,14 @@
 .stage{width:100%;overflow:hidden;border:1.5px solid var(--line);border-radius:12px;background:#E9EFEA}
 .stage iframe{border:0;width:794px;display:block;transform-origin:0 0;background:#fff}
 .rowbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-@media(max-width:560px){.ctl{grid-template-columns:1fr}}
+.pick{display:grid;gap:10px}.pick h2{margin:0;font:700 17px var(--head);color:var(--green)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pgrid label{font-weight:600}.pgrid select{width:100%;min-height:44px}.pgrid small{display:block;color:var(--soft);font-weight:400;margin-top:3px}
+@media(max-width:560px){.ctl{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div class="wrap">
 <div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
-<header><h1>📊 Daily Scorecard</h1><p class="sub">Yesterday's sales, stations and Noodle score, plus month to date. Pick the outlet and the day.</p></header>
+<header><h1>📊 Daily Scorecard</h1><p class="sub">Yesterday's result, today's plan for the team, and month to date. Pick the outlet and the day.</p></header>
 
 <div class="box ctl">
  <label>Outlet<select id="outlet"></select></label>
@@ -29,11 +32,17 @@
 </div>
 <div class="kpis" id="kpis"></div>
 <div class="rowbtns">
- <div class="views" role="tablist"><button class="vbtn on" data-v="daily" type="button">Daily</button><button class="vbtn" data-v="mtd" type="button">Month to date</button><button class="vbtn" data-v="both" type="button">Both</button></div>
+ <div class="views" role="tablist"><button class="vbtn on" data-v="daily" type="button">Daily</button><button class="vbtn" data-v="plan" id="vplan" type="button" hidden>Today's plan</button><button class="vbtn" data-v="mtd" type="button">Month to date</button><button class="vbtn" data-v="both" type="button">All</button></div>
  <span style="flex:1"></span>
  <button class="btn" id="pdf" type="button">⬇️ Download PDF</button><button class="btn ghost" id="share" type="button" hidden>📤 Share PDF</button><button class="btn ghost" id="print" type="button">🖨️ Print</button><button class="btn ghost" id="pic" type="button">📷 Picture</button>
 </div>
 <p class="note" id="msg"></p>
+<div class="box pick" id="pick" hidden>
+ <h2>Choose how much to prepare</h2>
+ <div class="pgrid" id="pgrid"></div>
+ <p class="note" style="margin:0">⭐ = system suggestion: the share that was really sold on at least 7 of 10 days. Higher = less waiting, but more leftover. Your choice is kept on this device for this day.</p>
+ <div><button class="btn ghost" id="preset" type="button">Use system suggestion</button></div>
+</div>
 <div class="stage" id="stage"><iframe id="frame" title="Scorecard" sandbox="allow-same-origin allow-modals"></iframe></div>
 <p class="note">Made every morning from the Labor Performance Tracker and POS sales. Gross sales, as in the tracker.</p>
 </div>
@@ -71,6 +80,7 @@ async function show() {
       Object.assign(rec, JSON.parse(txt)); } catch (e) { rec = null; }
   }
   if (!rec) { $("#msg").textContent = "This day could not be loaded. Try again."; render(""); return; }
+  loadPlan();
   $("#msg").textContent = rec.builtAt ? "Made " + rec.builtAt : "";
   const k = (b, s, bad) => `<div class="kpi${bad ? " o" : ""}"><b>${b}</b><span>${s}</span></div>`;
   const p = (a, t) => t ? Math.round(a / t * 100) + "%" : "–";
@@ -78,9 +88,43 @@ async function show() {
     + k("RM " + fmt(rec.mtd), "month to date · " + p(rec.mtd, rec.mtdTarget) + " of target", rec.mtd < rec.mtdTarget);
   draw();
 }
+// ---------- Today's plan: the manager picks the prep % per station and how many floor staff work today
+const ST = ["Noodle", "Pantry", "Wok", "Side"], rnd = v => v >= 25 ? 5 * Math.round(v / 5) : Math.max(1, Math.ceil(v - 1e-9));
+let plan = null;                                             // {doc, rec, staff, hours, pct, n}
+const planKey = () => "bn-plan-" + rec.code + "_" + rec.date;
+function loadPlan() {
+  plan = null; const has = !!(rec && rec.planHtml); $("#vplan").hidden = !has;
+  if (!has) { if (view === "plan") setView("daily"); return; }
+  const doc = new DOMParser().parseFromString(rec.planHtml, "text/html"), el = doc.querySelector(".plan");
+  let sug = {}, kept = {}; try { sug = JSON.parse(el.dataset.rec); } catch (e) { } try { kept = JSON.parse(ls.get(planKey(), "{}")) || {}; } catch (e) { }
+  plan = { doc, sug, hours: +el.dataset.hours || 10, pct: {}, n: +kept.n || +el.dataset.staff || 2 };
+  ST.forEach(s => plan.pct[s] = +((kept.pct || {})[s]) || sug[s] || 80);
+  pickers();
+}
+function pickers() {
+  const opts = s => [...new Set([60, 70, 80, 90, 100, sugOf(s), plan.pct[s]])].sort((a, b) => a - b).map(v => `<option value="${v}"${v === plan.pct[s] ? " selected" : ""}>${v}%${v === sugOf(s) ? " ⭐" : ""}</option>`).join("");
+  $("#pgrid").innerHTML = ST.map(s => `<label>${s}<select data-st="${s}">${opts(s)}</select><small>System suggests ${sugOf(s)}%</small></label>`).join("")
+    + `<label>Floor staff today<select id="fstaff">${[1, 2, 3, 4, 5, 6].map(v => `<option${v === plan.n ? " selected" : ""}>${v}</option>`).join("")}</select><small>Hostess not included</small></label>`;
+  $$("#pgrid [data-st]").forEach(e => e.onchange = () => { plan.pct[e.dataset.st] = +e.value; savePlan(); });
+  $("#fstaff").onchange = e => { plan.n = +e.target.value; savePlan(); };
+}
+const sugOf = s => plan.sug[s] || 80;
+function savePlan() { ls.set(planKey(), JSON.stringify({ pct: plan.pct, n: plan.n })); draw(); }
+function planHtml() {
+  if (!plan) return "";
+  const d = plan.doc, all = q => [...d.querySelectorAll(q)], put = (q, v) => all(q).forEach(e => e.textContent = v);
+  all("[data-q]").forEach(e => e.textContent = rnd(+e.dataset.q * plan.pct[e.dataset.s] / 100));
+  ST.forEach(s => put(`[data-pct="${s}"]`, plan.pct[s] + "%"));
+  const bowls = all('td [data-s="Noodle"]').filter((e, i) => i === 0 || i === 2).reduce((a, e) => a + +e.textContent, 0), r1 = 5 * Math.round(bowls * .6 / 5);
+  put("[data-r1]", r1); put("[data-r2]", bowls - r1); put("[data-sn]", plan.n);
+  all("[data-goal]").forEach(e => e.textContent = Math.max(1, Math.round(+e.dataset.goal / (plan.n * plan.hours))));
+  return d.head.innerHTML + d.body.innerHTML;
+}
+$("#preset").onclick = () => { if (!plan) return; ST.forEach(s => plan.pct[s] = sugOf(s)); pickers(); savePlan(); };
 function draw() {
   if (!rec) return;
-  const pages = view === "daily" ? rec.daily : view === "mtd" ? rec.mtdHtml : rec.daily + rec.mtdHtml;
+  $("#pick").hidden = !(view === "plan" && plan);
+  const pages = view === "daily" ? rec.daily : view === "plan" ? planHtml() : view === "mtd" ? rec.mtdHtml : rec.daily + planHtml() + rec.mtdHtml;
   render(pages || "");
 }
 function render(body) {
@@ -99,7 +143,8 @@ function fit() {
 }
 window.addEventListener("resize", fit);
 $("#outlet").onchange = fillDays; $("#day").onchange = show;
-$$(".vbtn").forEach(b => b.onclick = () => { view = b.dataset.v; $$(".vbtn").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+function setView(v) { view = v; $$(".vbtn").forEach(x => x.classList.toggle("on", x.dataset.v === v)); }
+$$(".vbtn").forEach(b => b.onclick = () => { setView(b.dataset.v); draw(); });
 $("#print").onclick = () => { try { $("#frame").contentWindow.print(); } catch (e) { $("#msg").textContent = "Print did not work here. Use a screenshot."; } };
 $("#pic").onclick = async () => {
   if (!rec) return; $("#msg").textContent = "Making the picture…";
@@ -124,7 +169,7 @@ async function makePdf() {
     if (i) pdf.addPage();
     pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
   }
-  const name = `${rec.outlet} Scorecard - ${rec.label}${view === "daily" ? " - Daily" : view === "mtd" ? " - MTD" : ""}.pdf`;
+  const name = `${rec.outlet} Scorecard - ${rec.label}${view === "daily" ? " - Daily" : view === "plan" ? " - Plan" : view === "mtd" ? " - MTD" : ""}.pdf`;
   return { blob: pdf.output("blob"), name };
 }
 $("#pdf").onclick = async () => {
