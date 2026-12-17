@@ -10,7 +10,7 @@
   const ING = [
     ["rn", "Noodle", "Signature bowls", "Rice noodle", "g", mix(all(RICE, 20), { BN102: 80 }), "20 g a bowl, Namsai 80 g"], ["sn", "Noodle", "Signature bowls", "Springy noodle", "g", all(SPR, 20), "20 g a bowl"],
     ["kk", "Noodle", "Signature bowls", "Kangkung, chopped", "g", all(SIG, 10), "10 g a bowl"], ["bs", "Noodle", "Signature bowls", "Bean sprouts", "g", mix(all(SIG, 3), { BN102: 40 }), "3 g a bowl, Namsai 40 g"],
-    ["mb", "Noodle", "Signature bowls", "Beef meatball", "pc", all(BEEF, 1), "max 4 h outside"], ["mc", "Noodle", "Signature bowls", "Chicken meatball", "pc", all(CHIC, 1), "max 4 h outside"],
+    ["hm", "Noodle", "Signature bowls", "Homemade chicken meatball", "pc", all(SIG, 1), "1 a bowl · time outside: to confirm"],   // 17 Dec 2026: no more beef / chicken meatball (Wan)
     ["bf", "Noodle", "Signature bowls", "Beef slices, cooked", "g", all(BEEF, 10), "10 g a bowl · max 4 h outside"], ["ck", "Noodle", "Signature bowls", "Chicken slices, cooked", "g", all(CHIC, 10), "10 g a bowl · max 4 h outside"],
     ["sp", "Noodle", "Signature bowls", "Pathumthani soup", "ml", mix(all(PAT, 60), { AT04: 60 }), "60 ml a bowl"], ["sa", "Noodle", "Signature bowls", "Ayutthaya soup", "ml", all(AYU, 60), "60 ml a bowl"],
     ["bl", "Noodle", "Signature bowls", "Basil leaves", "pc", all(SIG, 1), "1 leaf a bowl"], ["go", "Noodle", "Signature bowls", "Fried garlic with oil", "spoon", mix(all(SIG, 1), { AT04: 1, BN102: 1 }), "3 cm spoon"],
@@ -60,7 +60,7 @@
   }
   function ingredients(items, cust, dow) {                   // menu items without a recipe stay in the list as full portions
     const has = new Set(ING.flatMap(x => Object.keys(x[5]))), o = compute(ING, items, cust, dow), rest = items.filter(x => !has.has(x.id) && x.n[2]);
-    return ORDER.flatMap(s => o.filter(x => x.s === s).concat(rest.filter(x => x.s === s).map(x => ({ id: "m_" + x.id, s, g: GROUP0, nm: x.nm, unit: "set", note: "", q: x.n, t: x.n.map(v => show(v, "set")) }))));
+    return ORDER.flatMap(s => o.filter(x => x.s === s).concat(rest.filter(x => x.s === s).map(x => ({ id: "m_" + x.id, s, g: GROUP0, nm: x.id === "ES61" ? "Meatball side dish" : x.nm, unit: "set", note: "", q: x.n, t: x.n.map(v => show(v, "set")) }))));
   }
   const ware = (items, cust, dow) => compute(WARE, items, cust, dow);
   // ---------- 3 printed pages (A4): Noodle, kitchen + pantry, bowls + cutlery. m = {outlet, day, year, target, cust, chk: {l, d}}
