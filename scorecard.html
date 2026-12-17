@@ -157,7 +157,8 @@ function clean(k, c) {                                       // only accept choi
   if (Array.isArray(k.up)) v.up = [0, 1].map(i => c.ups.some(u => u.id === k.up[i]) || (i && k.up[i] === "") ? k.up[i] : v.up[i]);
   return v;
 }
-async function loadPlan() {
+let busy = 0; const loadPlan = async () => { busy++; try { await readPlan(); } finally { busy--; } };
+async function readPlan() {
   const seq = ++planSeq, code = $("#outlet").value, date = $("#pday").value, has = x => x && x.plans && x.plans.days.find(y => y.d === date);
   plan = null;
   // keep the plan that was made the day before, so the numbers do not change while the team is preparing
@@ -306,7 +307,7 @@ function draw() {
   $("#dayL").hidden = $("#kpis").hidden = pv; $("#pdayL").hidden = !pv;
   $("#pick").hidden = !(view === "plan" && plan); $("#prepbox").hidden = !(view === "prep" && plan);
   if (view === "prep") drawCheck();
-  if (pv) { $("#msg").textContent = plan ? "" : "This plan could not be loaded. Try again."; render(view === "plan" ? part(".plan:not(.prep)") : plan ? partsPages(plan) + part(".prep") : ""); return; }
+  if (pv) { $("#msg").textContent = plan ? "" : busy ? "Loading the plan…" : "This plan could not be loaded. Try again."; render(view === "plan" ? part(".plan:not(.prep)") : plan ? partsPages(plan) + part(".prep") : ""); return; }
   if (!rec) return;
   $("#msg").textContent = rec.builtAt ? "Made " + rec.builtAt : "";
   const last = latest && latest.date === rec.date;           // old days: result pages only
