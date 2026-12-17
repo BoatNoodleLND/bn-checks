@@ -167,6 +167,8 @@ async function loadPlan() {
   try { c = JSON.parse(doc.querySelector(".plan").dataset.cfg); } catch (e) { return; }
   c.base = c.target; c.target = day.t; c.rec = day.rec; c.set = day.set;
   const nm = dayName(date);
+  // 17 Dec 2026, agreed with Chief Cook: ready bowls have no noodles inside (older records still say "fill bowls")
+  doc.querySelectorAll(".gh td, .ph i, .nt, .pg4 td:first-child, .hr td:first-child").forEach(e => { const h = e.innerHTML, n = h.replace("Fill <span", "No noodles inside. <span").replace(" at 12:45. Soup at order.", " at 12:45.").replace("Fill bowls early", "Ready bowls, no noodles inside").replace("<b>Noodle bowls in 2 rounds:</b>", "<b>Ready bowls (no noodles inside) in 2 rounds:</b>").replace("Rice noodle bowls", "Rice noodle").replace("Springy noodle bowls", "Springy noodle"); if (n !== h) e.innerHTML = n; });
   doc.querySelectorAll("[data-dn]").forEach(e => e.textContent = nm); doc.querySelectorAll("[data-dk]").forEach(e => e.textContent = nm.toUpperCase() + " " + date.slice(0, 4));
   if (latest !== src && latest.date < date && latest.plans) { // newest result, for the briefing
     const l = new DOMParser().parseFromString(latest.plans.tpl[0], "text/html");
@@ -256,7 +258,7 @@ function drawCheck() {
   let h = "", s0 = "", g0 = "";
   all.filter(x => !stn || x.s === stn).forEach(x => {
     if (x.s !== s0) { h += `<h3>${IC[x.s]} ${x.s}<span class="pill">${plan.v.pct[x.s]}%</span></h3>`; s0 = x.s; g0 = ""; }
-    if (x.g !== g0) { h += `<div class="gt"><b>${esc(x.g)}</b> ${esc(x.g === "Signature bowls" && when === "d" ? "Fill early. Soup at order." : x.gt)}</div>`; g0 = x.g; }
+    if (x.g !== g0) { h += `<div class="gt"><b>${esc(x.g)}</b> ${esc(x.g === "Signature bowls" && when === "d" ? "Ready bowls, no noodles inside." : x.gt)}</div>`; g0 = x.g; }
     h += `<button class="pit" role="checkbox" type="button" data-c="${esc(x.id)}" aria-checked="${on(x)}"><span class="bx">✓</span><span class="nm">${esc(x.nm)}${x.isNew ? " <em>NEW</em>" : ""}</span><span class="qt">${x.n[when]}</span></button>`;
   });
   $("#clist").innerHTML = h;
