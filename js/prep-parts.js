@@ -11,11 +11,11 @@
   // [id, station, group, name, unit, {item code: amount for 1 serving}, note]
   const ING = [
     ["rn", "Noodle", "Signature bowls", "Rice noodle", "g", mix(all(RICE, 20), { BN102: 80 }), "20 g a bowl, Namsai 80 g · pack 1 kg"], ["sn", "Noodle", "Signature bowls", "Springy noodle", "g", all(SPR, 20), "20 g a bowl · pack 700 g = 1.4 kg cooked"],
-    ["kk", "Noodle", "Signature bowls", "Kangkung, chopped", "g", all(SIG, 10), "10 g a bowl"], ["bs", "Noodle", "Signature bowls", "Bean sprouts", "g", mix(all(SIG, 3), { BN102: 40 }), "3 g a bowl, Namsai 40 g · pack 1 kg"],
+    ["kk", "Noodle", "Signature bowls", "Kangkung, chopped", "g", all(SIG, 10), "10 g a bowl"], ["bs", "Noodle", "Signature bowls", "Bean sprouts", "g", mix(all(SIG, 3), { BN102: 40 }), "3 g, in the ready bowl · Namsai 40 g · pack 1 kg"],
     ["hm", "Noodle", "Signature bowls", "Homemade chicken meatball", "pc", all(SIG, 1), "1 a bowl (10 g), beef and chicken · pack 500 g = 50 pieces"],   // 17 Dec 2026: no more beef / chicken meatball (Wan)
     ["bf", "Noodle", "Signature bowls", "Beef slices, cooked", "g", all(BEEF, 10), "10 g · pack 1 kg · max 4 h outside"], ["ck", "Noodle", "Signature bowls", "Chicken slices, cooked", "g", all(CHIC, 10), "10 g · pack 500 g · max 4 h outside"],
     ["sp", "Noodle", "Signature bowls", "Pathumthani soup", "ml", mix(all(PAT, 60), { AT04: 60 }), "60 ml a bowl"], ["sa", "Noodle", "Signature bowls", "Ayutthaya soup", "ml", all(AYU, 60), "60 ml a bowl"],
-    ["bl", "Noodle", "Signature bowls", "Basil leaves", "pc", all(SIG, 1), "1 leaf a bowl"], ["go", "Noodle", "Signature bowls", "Fried garlic with oil", "spoon", mix(all(SIG, 1), { AT04: 1, BN102: 1 }), "3 cm spoon"],
+    ["bl", "Noodle", "Signature bowls", "Basil leaves", "pc", all(SIG, 1), "1 leaf a bowl"], ["go", "Noodle", "Signature bowls", "Fried garlic with oil", "spoon", mix(all(SIG, 1), { AT04: 1, BN102: 1 }), "1 spoon 3 cm, in the ready bowl"],
     ["fs", "Noodle", "Toppings", "Fried chicken skin", "g", { AT01: 40 }, "40 g a bowl"], ["fe", "Noodle", "Toppings", "Fried enoki", "g", { AT02: 30 }, "30 g a bowl"], ["fw", "Noodle", "Toppings", "Fried wantan skin", "g", { AT03: 50 }, "50 g a bowl"],
     ["eg", "Noodle", "Toppings", "Boiled eggs", "pc", mix({ AT04: 1 }, all(KSO, .5)), "Khao Soi uses half"],
     ["en", "Noodle", "Khao Soi", "Egg noodle, blanched", "g", mix(all(KS, 120), all(KD, 150)), "soup 120 g, dry 150 g · pack 180 g = 360 g cooked"], ["kp", "Noodle", "Khao Soi", "Khao Soi soup", "ml", mix(all(KS, 240), all(KD, 60)), "soup 240 ml, dry 60 ml"],
@@ -84,7 +84,7 @@
     const G1 = ["Signature bowls", "Toppings"], G2 = [...new Set(a.filter(x => x.s === "Noodle").map(x => x.g))].filter(g => !G1.includes(g));
     const am = m.two ? "morning prep" : "lunch", tot = id => { const u = WARE.find(x => x[0] === id)[5]; return items.reduce((s, x) => s + (u[x.id] ? x.n[0] : 0), 0); };
     const rb = m.rb ? m.rb[0] + m.rb[1] : bowls ? bowls.q[0] : 0, r1 = m.rb ? m.rb[0] : 5 * Math.round(rb * .6 / 5), by = m.two ? "<b>Morning prep: ready by 11:45 am</b>, for opening until 6 pm. <b>Evening prep: ready by 5:45 pm</b>, for 6 pm until closing." : `Enough to reach RM ${rm}. Tick ☐ when ready. Dinner: ready by 5:45 pm.`;
-    const foot = `<div class="kn"><b>Set</b> = 1 serving. <b>Pack</b> = packs to open. <b>All day</b> = morning + evening. <b>–</b> = use what is left. <b>Max 4 h outside:</b> keep the rest in the chiller and take it out bit by bit. <b>Noodles</b> stay in the big containers, add at order.</div>${sign}
+    const foot = `<div class="kn"><b>Set</b> = 1 serving. <b>Pack</b> = packs to open. <b>All day</b> = morning + evening. <b>–</b> = use what is left. <b>Max 4 h outside:</b> keep the rest in the chiller and take it out bit by bit. <b>Ready bowl</b> = bean sprouts + garlic oil. Add noodles at order.</div>${sign}
 <div class="ft">Ingredient = portions on the prep list × amount for 1 serving in the SOP quick guide.</div></div>`;
     return `<div class="pg plan prep parts">${head("🍜 NOODLE INGREDIENTS", m.two ? "Noodle ingredients, morning and evening prep" : "Noodle ingredients, ready by 11:45 am", by)}
 <div class="sec"><div class="k3">${one("RM " + rm, "sales target")}${one(r1, "ready bowls by 11:45 am")}${one(rb - r1, "more ready bowls at 12:45 pm")}</div></div>
