@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pest Walk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261218p">
+<script src="js/config.js?v=20261218p"></script><script src="js/store.js?v=20261218p"></script><script src="js/pest-items.js?v=1"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<style>
+.wrap{max-width:860px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:110px;font:600 14px var(--body);min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:600px){.g3{grid-template-columns:1fr}}
+.how{font-size:13px;color:var(--soft);background:var(--tint);border-radius:10px;padding:8px 12px;margin:0}
+.st{border:1.5px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.st>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font:700 16px var(--head);color:var(--green)}
+.st>summary::-webkit-details-marker{display:none}.st>summary .n{margin-left:auto;font:600 13px var(--body);color:var(--soft)}
+.st.done>summary{background:var(--tint)}.st.done>summary .n{color:var(--green)}.st.bad>summary .n{color:#B3261E}
+.allok{margin:0 14px 10px;width:calc(100% - 28px)}
+.it{border-top:1px solid var(--line);padding:8px 14px}
+.it .r{display:flex;align-items:center;gap:10px}.it .r .nm{flex:1;color:var(--ink);font:500 15px var(--body)}.it .r .nm small{color:var(--soft);margin-right:6px}
+.it .r button{min-width:64px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:600 14px var(--body);cursor:pointer}
+.it .r button.ok[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.it .r button.x[aria-pressed="true"]{background:#B3261E;border-color:#B3261E;color:#fff}
+.det{margin:8px 0 4px;padding:10px;border-radius:10px;background:#FDF1F0;display:grid;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{font:600 13px var(--body);min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.chips button[aria-pressed="true"]{background:#B3261E;border-color:#B3261E;color:#fff}
+.cam{display:flex;align-items:center;gap:10px}.cam img{width:84px;height:84px;object-fit:cover;border-radius:8px}
+.cam label.btn{display:inline-flex;align-items:center;flex-direction:row;color:#fff}.cam input{display:none}
+.lab2{font:600 12px var(--body);color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff}.kpi b{display:block;font:700 26px var(--head);color:var(--green)}.kpi span{font-size:13px;color:var(--soft)}
+.kpi.r b{color:#B3261E}
+table.t{width:100%;border-collapse:collapse;font-size:14px;background:#fff}table.t td,table.t th{padding:8px;border-bottom:1px solid var(--line);text-align:center}table.t td:first-child,table.t th:first-child{text-align:left}
+.risk{display:inline-block;min-width:70px;padding:3px 10px;border-radius:999px;font:700 12px var(--body);color:#fff}.risk.H{background:#B3261E}.risk.M{background:#C98A00}.risk.L{background:#1E7A4F}.risk.N{background:#9AA8A0}
+.case{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#fff;display:grid;gap:6px}
+.case .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.case .hd b{font:700 15px var(--head)}
+.stt{font:700 12px var(--body);padding:3px 10px;border-radius:999px}.stt.Open{background:#FDE7E5;color:#B3261E}.stt.Sent{background:#FFF1CC;color:#8A5A00}.stt.Closed{background:#E3F2E5;color:#1E7A4F}
+.case .ph{display:flex;gap:8px;flex-wrap:wrap}.case .ph img{width:120px;height:120px;object-fit:cover;border-radius:8px;cursor:zoom-in}
+.case .act{display:flex;gap:8px;flex-wrap:wrap}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.fbar label{flex:1;min-width:140px}
+#msg{min-height:20px}
+@media print{.noprint{display:none!important}.case{break-inside:avoid}}
+</style></head><body>
+<div class="wrap">
+<div class="top noprint"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
+<header><h1>🪳 Pest Walk</h1><p class="sub">Once a week, before opening, 30 to 40 minutes. Done by the outlet manager.</p></header>
+<div class="tabs noprint" id="tabs"><button type="button" data-t="walk" aria-pressed="true">✅ Do the pest walk</button><button type="button" data-t="cases" aria-pressed="false">📋 Cases</button><button type="button" data-t="dash" aria-pressed="false">📊 Dashboard</button></div>
+
+<!-- 1 outlet: do the walk -->
+<section id="walk">
+<div class="box g3"><label>Date<input id="wd" type="date"></label><label>Outlet<select id="wo"></select></label><label>Your name<input id="wn" maxlength="40" placeholder="Manager name" autocomplete="name"></label></div>
+<p class="how">For each station: tap <b>✓ OK</b> or <b>✗ Issue</b>. Nothing wrong? Tap <b>All OK</b>. For an issue: choose what you found, take a photo and write a remark. Tools: torchlight, 2B pencil, step ladder.</p>
+<div id="stations" style="display:grid;gap:10px"></div>
+<div class="box" style="display:grid;gap:8px"><label>Corrective action done today (optional)<textarea id="wact" rows="2" maxlength="400" placeholder="e.g. Cleaned under the chiller, sealed gap at back door"></textarea></label>
+<button class="btn" id="send" type="button">Submit pest walk</button><p class="note" id="msg" role="status"></p></div>
+</section>
+
+<!-- 2 HQ: cases -->
+<section id="cases" hidden>
+<div class="box fbar noprint"><label>Outlet<select id="co"><option value="">All outlets</option></select></label><label>Status<select id="cs"><option value="act">Open and sent</option><option value="Open">Open</option><option value="Sent">Sent to team</option><option value="Closed">Closed</option><option value="">All</option></select></label>
+<button class="btn ghost" id="print" type="button">🖨️ Print / save PDF</button><button class="btn ghost" id="csv" type="button">⬇️ Download Excel (CSV)</button></div>
+<p class="note noprint">Download or print the cases, share them with Rentokil or Maintenance, then mark <b>Sent</b>. When fixed, tap <b>Close case</b> and add a photo as evidence.</p>
+<div id="clist" style="display:grid;gap:10px"></div>
+</section>
+
+<!-- 3 HQ: dashboard -->
+<section id="dash" hidden>
+<div class="kpis" id="kp"></div>
+<div class="box" style="padding:0;overflow-x:auto"><table class="t" id="dt"></table></div>
+<p class="note"><b>Risk (proposal):</b> High = an open case with a live pest or a rat, or 3+ open cases. Medium = any open case, or 2+ findings in the last 4 weeks. Low = no open case. Walks = pest walks in the last 4 weeks (goal 4, once a week).</p>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);const S=window.BN_STORE;const P=window.BN_PEST;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;const today=()=>ymd(new Date());
+const slug=s=>String(s).replace(/[^A-Za-z0-9]+/g,'').toUpperCase();
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const OUT=(BN_CONFIG.OUTLETS||[]).slice();const q=new URLSearchParams(location.search);
+// ---------- tabs ----------
+let tab='walk';
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['walk','cases','dash'].forEach(s=>$(s).hidden=s!==tab);if(tab!=='walk')load();};
+function $$(s){return document.querySelectorAll(s)}
+// ---------- 1 walk ----------
+$('wd').value=today();
+const opt=o=>`<option>${esc(o)}</option>`;
+$('wo').innerHTML='<option value="">Choose outlet</option>'+OUT.map(opt).join('');$('co').innerHTML+=OUT.map(opt).join('');
+$('wo').value=q.get('outlet')||ls.get('bn-pw-outlet','')||'';$('wn').value=ls.get('bn-pw-name','');
+let W={};const photos={};
+function fresh(){W={};P.STATIONS.forEach(s=>s.items.forEach(([n])=>W[n]={v:null,find:[],pest:[],remark:''}));}
+fresh();
+function stState(s){const a=s.items.map(([n])=>W[n].v);return{done:a.filter(v=>v).length,bad:a.filter(v=>v==='x').length,all:a.length};}
+function drawStations(){const open=new Set([...$$('#stations details[open]')].map(d=>d.dataset.s));
+ $('stations').innerHTML=P.STATIONS.map(s=>{const k=stState(s);const cls=k.done===k.all?(k.bad?'bad done':'done'):'';
+  return `<details class="st ${cls}" data-s="${s.id}" ${open.has(s.id)?'open':''}><summary>${s.icon} ${esc(s.name)}<span class="n">${k.done===k.all?(k.bad?'⚠️ '+k.bad+' issue'+(k.bad>1?'s':''):'✓ All OK'):k.done+' of '+k.all}</span></summary>
+  <button type="button" class="btn ghost allok" data-all="${s.id}">✓ All OK in ${esc(s.name)}</button>
+  ${s.items.map(([n,nm])=>item(n,nm)).join('')}</details>`;}).join('');}
+function item(n,nm){const w=W[n];return `<div class="it" data-n="${n}"><div class="r"><span class="nm"><small>${n}</small>${esc(nm)}</span><button type="button" class="ok" data-v="ok" aria-pressed="${w.v==='ok'}">✓ OK</button><button type="button" class="x" data-v="x" aria-pressed="${w.v==='x'}">✗ Issue</button></div>${w.v==='x'?det(n):''}</div>`;}
+function det(n){const w=W[n];const ch=(list,k)=>`<div class="chips" data-k="${k}">${list.map(x=>`<button type="button" data-c="${esc(x)}" aria-pressed="${w[k].includes(x)}">${esc(x)}</button>`).join('')}</div>`;
+ return `<div class="det"><span class="lab2">What did you find? (tap all that apply)</span>${ch(P.FINDING,'find')}<span class="lab2">Which pest? (if any)</span>${ch(P.PEST,'pest')}
+ <div class="cam">${photos[n]?`<img src="${photos[n]}" alt="Photo">`:''}<label class="btn">📷 ${photos[n]?'Retake':'Take photo'}<input type="file" accept="image/*" capture="environment" data-ph="${n}"></label></div>
+ <label>Remark<textarea rows="2" maxlength="300" data-rm="${n}" placeholder="Where exactly, how many, what you did">${esc(w.remark)}</textarea></label></div>`;}
+$('stations').addEventListener('click',e=>{const a=e.target.closest('[data-all]');if(a){P.STATIONS.find(s=>s.id===a.dataset.all).items.forEach(([n])=>{if(W[n].v!=='x')W[n].v='ok';});drawStations();
+  const d=document.querySelector(`details[data-s="${a.dataset.all}"]`);if(d&&!stState(P.STATIONS.find(s=>s.id===a.dataset.all)).bad)d.open=false;const nx=P.STATIONS.find(s=>{const k=stState(s);return k.done<k.all;});if(nx){const n2=document.querySelector(`details[data-s="${nx.id}"]`);n2.open=true;n2.scrollIntoView({block:'start',behavior:'smooth'});}return;}
+ const it=e.target.closest('.it');if(!it)return;const n=+it.dataset.n;const v=e.target.closest('[data-v]');if(v){W[n].v=v.dataset.v;rerender(n);return;}
+ const c=e.target.closest('[data-c]');if(c){const k=c.closest('[data-k]').dataset.k;const arr=W[n][k];const i=arr.indexOf(c.dataset.c);i<0?arr.push(c.dataset.c):arr.splice(i,1);c.setAttribute('aria-pressed',i<0);}});
+$('stations').addEventListener('input',e=>{const t=e.target.closest('[data-rm]');if(t)W[+t.dataset.rm].remark=t.value;});
+$('stations').addEventListener('change',async e=>{const f=e.target.closest('[data-ph]');if(!f||!f.files[0])return;const n=+f.dataset.ph;try{photos[n]=await shrink(f.files[0]);}catch(err){alert('Could not read this photo. Please try again.');return;}rerender(n);});
+function rerender(n){const el=document.querySelector(`.it[data-n="${n}"]`);const s=P.STATIONS.find(s=>s.items.some(([m])=>m===n));el.outerHTML=item(n,s.items.find(([m])=>m===n)[1]);
+ const d=document.querySelector(`details[data-s="${s.id}"]`);const k=stState(s);d.className='st '+(k.done===k.all?(k.bad?'bad done':'done'):'');d.querySelector('.n').textContent=k.done===k.all?(k.bad?'⚠️ '+k.bad+' issue'+(k.bad>1?'s':''):'✓ All OK'):k.done+' of '+k.all;}
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{let q=0.7,max=1000,out;for(let k=0;k<5;k++){const sc=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<180000)break;q-=0.12;max-=150;}URL.revokeObjectURL(u);ok(out);};im.onerror=no;im.src=u;});}
+drawStations();
+$('send').onclick=async()=>{const m=$('msg');const date=$('wd').value,outlet=$('wo').value,by=$('wn').value.trim();
+ if(!date||!outlet||!by){m.textContent='Please fill in the date, outlet and your name.';return;}
+ const left=P.STATIONS.filter(s=>{const k=stState(s);return k.done<k.all;});if(left.length){m.textContent='Not finished: '+left.map(s=>s.name).join(', ')+'. Tap OK or Issue for every item.';return;}
+ const bad=Object.entries(W).filter(([n,w])=>w.v==='x').map(([n])=>+n);
+ const miss=bad.filter(n=>!W[n].find.length||!photos[n]);if(miss.length){m.textContent='For each issue, choose what you found and take a photo. Missing: no. '+miss.join(', ');return;}
+ $('send').disabled=true;ls.set('bn-pw-outlet',outlet);ls.set('bn-pw-name',by);
+ const wid=slug(outlet)+'_'+date;const nm=n=>P.STATIONS.flatMap(s=>s.items.map(i=>[i[0],i[1],s.name])).find(i=>i[0]===n);
+ const F=bad.map(n=>{const [,item,station]=nm(n);return{no:n,item,station,find:W[n].find,pest:W[n].pest,remark:W[n].remark.trim(),photo:'pw_'+wid+'_'+n};});
+ try{let i=0;for(const f of F){i++;m.textContent=`Saving photo ${i} of ${F.length}…`;await S.collection('photos').doc(f.photo).set({check:wid,key:String(f.no),img:photos[f.no],savedAt:new Date().toISOString()});}
+  m.textContent='Saving…';
+  await S.collection('pestwalk').doc(wid).set({outlet,date,by,issues:F.length,pest:F.some(f=>f.find.some(x=>/pest|Droppings/.test(x))),findings:F,action:$('wact').value.trim(),savedAt:new Date().toISOString(),
+   _rows:F.map(f=>({outlet,date,no:f.no,item:f.item,station:f.station,finding:f.find.join(', '),pest:f.pest.join(', '),remark:f.remark}))});
+  for(const f of F)await S.collection('pestcase').doc(wid+'_'+f.no).set({walk:wid,outlet,date,by,no:f.no,item:f.item,station:f.station,find:f.find,pest:f.pest,remark:f.remark,photo:f.photo,status:'Open',savedAt:new Date().toISOString()});
+  m.textContent=F.length?`✅ Saved. ${F.length} issue${F.length>1?'s':''} sent to QA as open case${F.length>1?'s':''}. Thank you!`:'✅ Saved. No issues found. Thank you!';
+  fresh();Object.keys(photos).forEach(k=>delete photos[k]);$('wact').value='';drawStations();window.scrollTo(0,0);
+ }catch(e){m.textContent='Could not save the photos. Check the internet and tap Submit again.';}
+ $('send').disabled=false;};
+// ---------- shared data ----------
+let WALKS=[],CASES=[];
+async function load(){try{const [a,b]=await Promise.all([S.collection('pestwalk').get(),S.collection('pestcase').get()]);WALKS=a.docs.map(d=>d.data()).filter(Boolean);CASES=b.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.outlet);}catch(e){}
+ if(tab==='cases')drawCases();if(tab==='dash')drawDash();}
+// ---------- 2 cases ----------
+$('co').onchange=$('cs').onchange=()=>drawCases();
+function shown(){const o=$('co').value,s=$('cs').value;return CASES.filter(c=>(!o||c.outlet===o)&&(s===''||(s==='act'?c.status!=='Closed':c.status===s))).sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no));}
+function drawCases(){const L=shown();$('clist').innerHTML=L.length?L.map(c=>`<div class="case" data-id="${esc(c.id)}"><div class="hd"><span class="stt ${esc(c.status)}">${esc(c.status==='Sent'?'Sent to '+(c.team||'team'):c.status)}</span><b>${esc(c.outlet)} · ${esc(c.item)}</b><span class="note">${esc(c.date)} · ${esc(c.station)} · by ${esc(c.by)}</span></div>
+ <div>${esc((c.find||[]).join(', '))}${c.pest&&c.pest.length?' · <b>'+esc(c.pest.join(', '))+'</b>':''}${c.remark?'<br>'+esc(c.remark):''}</div>
+ <div class="ph"><img data-p="${esc(c.photo)}" alt="Finding photo">${c.evidence?`<img data-p="${esc(c.evidence)}" alt="Evidence photo">`:''}</div>
+ ${c.status==='Closed'?`<div class="note">✅ Closed ${esc(c.closedAt||'')} by ${esc(c.closedBy||'')}: ${esc(c.action||'')}</div>`:`<div class="act noprint">${c.status==='Open'?P.TEAM.map(t=>`<button type="button" class="btn ghost" data-send="${esc(t)}">Sent to ${esc(t)}</button>`).join(''):''}<button type="button" class="btn" data-close>Close case</button></div><div class="cl"></div>`}</div>`).join(''):'<p class="note">No cases here.</p>';
+ $$('#clist img[data-p]').forEach(loadImg);}
+const IMG={};async function loadImg(el){const id=el.dataset.p;if(!IMG[id]){try{const r=await S.collection('photos').doc(id).get();IMG[id]=r.exists&&r.data().img||'';}catch(e){IMG[id]='';}}if(IMG[id])el.src=IMG[id];else el.alt='Photo not found';}
+$('clist').addEventListener('click',async e=>{const cd=e.target.closest('.case');if(!cd)return;const c=CASES.find(x=>x.id===cd.dataset.id);
+ const im=e.target.closest('img[src]');if(im){window.open().document.write(`<img src="${im.src}" style="max-width:100%">`);return;}
+ const sd=e.target.closest('[data-send]');if(sd){Object.assign(c,{status:'Sent',team:sd.dataset.send,sentAt:today()});await save(c);drawCases();return;}
+ if(e.target.closest('[data-close]')){cd.querySelector('.cl').innerHTML=`<div class="det" style="background:var(--tint)"><label>What was done?<textarea rows="2" maxlength="300" data-a placeholder="e.g. Rentokil treated, gap sealed"></textarea></label><label>Closed by<input data-b maxlength="40" value="${esc(ls.get('bn-pw-name',''))}"></label><div class="cam"><label class="btn">📷 Evidence photo<input type="file" accept="image/*" capture="environment" data-ev></label><img data-evimg hidden alt="Evidence"></div><button type="button" class="btn" data-done>✅ Close case</button><span class="note" data-m></span></div>`;return;}
+ if(e.target.closest('[data-done]')){const a=cd.querySelector('[data-a]').value.trim(),b=cd.querySelector('[data-b]').value.trim(),ev=cd.querySelector('[data-evimg]');const m=cd.querySelector('[data-m]');
+  if(!a||!b||ev.hidden){m.textContent='Please write what was done, your name, and add an evidence photo.';return;}
+  try{m.textContent='Saving…';const pid='pwc_'+c.id;await S.collection('photos').doc(pid).set({check:c.id,key:'evidence',img:ev.src,savedAt:new Date().toISOString()});IMG[pid]=ev.src;
+   Object.assign(c,{status:'Closed',action:a,closedBy:b,closedAt:today(),evidence:pid});await save(c);drawCases();}catch(err){m.textContent='Could not save. Check the internet and try again.';}}});
+$('clist').addEventListener('change',async e=>{const f=e.target.closest('[data-ev]');if(!f||!f.files[0])return;const im=f.closest('.cam').querySelector('[data-evimg]');im.src=await shrink(f.files[0]);im.hidden=false;});
+async function save(c){const {id,...d}=c;await S.collection('pestcase').doc(id).set(d);}
+$('print').onclick=()=>window.print();
+$('csv').onclick=()=>{const L=shown();const h=['Outlet','Date','No','Station','Item','Finding','Pest','Remark','Found by','Status','Team','Closed','Action'];
+ const r=L.map(c=>[c.outlet,c.date,c.no,c.station,c.item,(c.find||[]).join('; '),(c.pest||[]).join('; '),c.remark,c.by,c.status,c.team||'',c.closedAt||'',c.action||'']);
+ const csv=[h,...r].map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='Pest cases '+today()+'.csv';a.click();};
+// ---------- 3 dashboard ----------
+function drawDash(){const now=new Date(),d14=ymd(new Date(now-14*864e5)),d28=ymd(new Date(now-28*864e5)),d7=ymd(new Date(now-7*864e5));
+ const rows=OUT.map(o=>{const w=WALKS.filter(x=>x.outlet===o);const last=w.map(x=>x.date).sort().pop()||'';const n4=w.filter(x=>x.date>d28).length;
+  const cs=CASES.filter(c=>c.outlet===o);const open=cs.filter(c=>c.status!=='Closed').length;const op=cs.filter(c=>c.status!=='Closed'),rec=cs.filter(c=>c.date>d28);
+  const hot=op.some(c=>(c.find||[]).includes('Live pest')||(c.pest||[]).includes('Rat'));const drop=rec.length>=2;
+  const types={};rec.forEach(c=>(c.pest||[]).forEach(p=>types[p]=(types[p]||0)+1));
+  const risk=!w.length&&!cs.length?'N':hot||open>=3?'H':open||drop?'M':'L';return{o,last,n4,open,types,risk,miss:!last||last<d7};});
+ const ord={H:0,M:1,L:2,N:3};rows.sort((a,b)=>ord[a.risk]-ord[b.risk]||b.open-a.open);
+ const k=(v,t,r)=>`<div class="kpi${r?' r':''}"><b>${v}</b><span>${t}</span></div>`;
+ $('kp').innerHTML=k(rows.filter(r=>r.last>d7).length+' / '+OUT.length,'outlets walked this week')+k(CASES.filter(c=>c.status!=='Closed').length,'open cases',1)+k(rows.filter(r=>r.risk==='H').length,'high risk outlets',1)+k(CASES.filter(c=>c.status==='Closed').length,'cases closed');
+ const RN={H:'High',M:'Medium',L:'Low',N:'No data'};
+ $('dt').innerHTML='<tr><th>Outlet</th><th>Risk</th><th>Last walk</th><th>Walks (4 wks)</th><th>Open cases</th><th>Pests found (4 wks)</th></tr>'+rows.map(r=>`<tr><td><b>${esc(r.o)}</b></td><td><span class="risk ${r.risk}">${RN[r.risk]}</span></td><td style="color:${r.miss?'#B3261E':'inherit'}">${esc(r.last||'Never')}</td><td>${r.n4} / 4</td><td>${r.open||'–'}</td><td>${esc(Object.entries(r.types).map(([p,n])=>p+' '+n).join(', ')||'–')}</td></tr>`).join('');}
+if(q.get('tab')){const b=document.querySelector(`#tabs [data-t="${q.get('tab')}"]`);if(b)b.click();}
+</script>
+</body></html>
