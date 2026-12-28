@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>All outlets · Boat Noodle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261228a"><link rel="stylesheet" href="css/dash.css?v=20261228a">
+<script src="js/config.js?v=20261228a"></script><script src="js/store.js?v=20261228a"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script>
+<style>.inframe a.home{display:none!important}
+.oname{font-weight:700;border:0;background:none;padding:0;font:700 14px var(--body);color:var(--ink);cursor:pointer;text-align:left}.oname:hover{color:var(--green);text-decoration:underline}
+.rk{font:700 12px var(--body);color:var(--soft);width:22px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);align-items:center;margin-top:8px}.legend .dot{width:20px;height:20px;font-size:11px}
+@media(max-width:600px){.hm{display:none}}
+.vision{font-size:13px;color:var(--soft)}.vision b{color:var(--green)}
+</style></head>
+<body class="dsh">
+<div class="dwrap">
+<header class="topbar">
+ <a class="home" href="index.html" title="All checks" style="font-size:20px;text-decoration:none;padding:6px 8px">←</a>
+ <div class="brand"><span class="logo">🍜</span><div><b>All outlets</b><small>Boat Noodle · HQ view</small></div></div>
+ <nav class="views" id="views"><button class="vbtn on" data-v="all" type="button">Overview</button><button class="vbtn" data-v="sales" type="button">Sales</button><button class="vbtn" data-v="checks" type="button">Daily checks</button><button class="vbtn" data-v="issues" type="button">Critical issues</button></nav>
+ <div class="tools"><span class="bn-chip"></span><label class="sel">Day<input id="day" type="date"></label></div>
+</header>
+<section class="hello"><div><h1 id="hi">Good morning</h1><p id="sub">All outlets</p></div><p class="vision">Our vision: <b>the No.1 Thai Noodle Experience Brand in the World</b></p></section>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+ <section class="card s7" id="c-sales" data-v="sales">
+  <div class="ch"><h2>💰 Sales performance</h2><div class="r"><span class="note" id="s-note"></span></div></div>
+  <div class="scroll"><table class="t" id="s-t"></table></div>
+  <p class="note" style="margin-top:8px">Gross sales of the last day in each outlet's Daily Scorecard. Tap an outlet to open its scorecard.</p>
+ </section>
+ <section class="card s5" id="c-issues" data-v="issues">
+  <div class="ch"><h2>🚨 Critical issues</h2><div class="r chips" id="i-f"><button class="vbtn on" data-f="open" type="button">Open</button><button class="vbtn" data-f="all" type="button">All</button></div></div>
+  <div class="scroll" id="i-list"></div>
+ </section>
+ <section class="card s12" id="c-checks" data-v="checks">
+  <div class="ch"><h2>✅ Daily check: who has done it</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All outlets</button><button class="vbtn" data-f="miss" type="button">Not done only</button></div></div>
+  <div class="scroll"><table class="t" id="k-t"></table></div>
+  <div class="legend"><span><span class="dot g">✓</span> Done</span><span><span class="dot r">✗</span> Not done</span><span><span class="dot w">·</span> Not due yet / not needed</span><span>Food safety morning by 12 pm · evening from 6 pm · Pest Walk daily at <span id="pwd"></span></span></div>
+ </section>
+</div>
+<p class="note">Updates every minute from the shared record (Daily Check, Pest Walk, Daily Scorecard).</p>
+</div>
+<script>
+const S = window.BN_STORE, $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => Math.round(+n || 0).toLocaleString("en-MY");
+const pad = n => String(n).padStart(2, "0"), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, today = () => ymd(new Date());
+const norm = s => String(s || "").toLowerCase().replace(/^bn\s+|^boat noodle\s+/, "").replace(/the-exchange-trx|the exchange trx|trx exchange/, "trx").replace(/[^a-z0-9]/g, "");
+const OUT = (BN_CONFIG.OUTLETS || []).slice(), PWD = (BN_CONFIG.PEST_WALK_DAILY || ["TRX"]).map(norm);
+const tm = x => { const t = x && (x.savedAt || x._saved || ""); const d = t ? new Date(t) : null; return d && !isNaN(d) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : ""; };
+const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+const daysAgo = d => Math.round((new Date(today() + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5);
+let D = { idx: [], fs: [], ck: [], pw: [], pc: [] }, view = "all", iF = "open", kF = "all";
+$("day").value = today(); $("pwd").textContent = (BN_CONFIG.PEST_WALK_DAILY || ["TRX"]).join(", ");
+
+async function load() {
+  const get = async c => { try { return (await S.collection(c).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x); } catch (e) { return []; } };
+  [D.idx, D.fs, D.ck, D.pw, D.pc] = await Promise.all(["scorecard_index", "foodsafety", "checks", "pestwalk", "pestcase"].map(get));
+  draw();
+}
+function openScorecard(code) {
+  try { localStorage.setItem("bn-sc-outlet", code); } catch (e) { }
+  try { if (window.top !== window && typeof window.top.go === "function") { window.top.go("sc"); return; } } catch (e) { }
+  location.href = "scorecard.html";
+}
+// ---------- sales: the last day of each outlet's scorecard
+function sales() {
+  const last = new Map(); D.idx.filter(x => x.code && x.date).forEach(x => { const o = last.get(x.code); if (!o || x.date > o.date) last.set(x.code, x); });
+  return [...last.values()].map(x => ({ ...x, p: x.target ? x.sales / x.target : 0, m: x.mtdTarget ? x.mtd / x.mtdTarget : 0 })).sort((a, b) => b.p - a.p);
+}
+// ---------- daily check status per outlet for the chosen day
+function checks(day) {
+  const isToday = day === today(), hr = new Date().getHours();
+  const names = [...OUT]; [...D.fs, ...D.ck].forEach(x => { if (x.outlet && !names.some(n => norm(n) === norm(x.outlet))) names.push(x.outlet); });
+  return names.map(o => {
+    const n = norm(o), fs = D.fs.filter(x => norm(x.outlet) === n && x.date === day);
+    const am = fs.find(x => x.session === "AM"), pm = fs.find(x => x.session === "PM"), gh = D.ck.find(x => norm(x.outlet) === n && x.date === day);
+    const pw = D.pw.filter(x => norm(x.outlet) === n && x.date === day).sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)))[0];
+    const pwDaily = PWD.includes(n);
+    const due = { am: !isToday || hr >= 12, pm: !isToday || hr >= 20, gh: !isToday || hr >= 18, pw: pwDaily && (!isToday || hr >= 18) };
+    const done = [am, pm, gh].filter(Boolean).length + (pwDaily && pw ? 1 : 0), need = 3 + (pwDaily ? 1 : 0);
+    const late = (!am && due.am) + (!pm && due.pm) + (!gh && due.gh) + (pwDaily && !pw && due.pw);
+    return { o, am, pm, gh, pw, pwDaily, due, done, need, late };
+  });
+}
+// ---------- critical issues: food safety fails, must-pass fails, equipment faults (chosen day), pest cases not closed (any day)
+function issues(day) {
+  const L = [];
+  D.pc.filter(c => c.outlet).forEach(c => {
+    const open = c.status !== "Closed", age = c.date ? daysAgo(c.date) : 0;
+    L.push({ open, rank: c.status === "Open" ? 0 : 2, ic: "🐜", o: c.outlet, t: `Pest Walk: ${c.item || "finding"}${(c.pest || []).length ? " · " + c.pest.join(", ") : ""}`,
+      d: `${c.station || ""}${(c.find || []).length ? " · " + c.find.join(", ") : ""}${c.remark ? " · " + c.remark : ""}`, date: c.date,
+      st: c.status === "Closed" ? ["Closed " + (c.closedAt || ""), ""] : c.status === "Sent" ? ["Sent to " + (c.team || "team") + (age ? ` · ${age} d` : ""), "warn"] : ["Open" + (age ? ` · ${age} d` : ""), "bad"] });
+  });
+  D.fs.filter(x => x.date === day).forEach(x => {
+    const iss = [...(x.issues || []), ...(x.out || []).map(t => "Temp: " + t)]; if (!iss.length) return;
+    L.push({ open: true, rank: (x.out || []).length ? 1 : 3, ic: "🛡️", o: x.outlet, t: `Food safety ${x.session === "PM" ? "evening" : "morning"}: ${iss.length} not comply`, d: iss.slice(0, 3).join(" · ") + (iss.length > 3 ? ` · +${iss.length - 3} more` : ""), date: x.date, st: ["Fix today", "bad"] });
+  });
+  D.ck.filter(x => x.date === day).forEach(x => {
+    if (+x.mustNo > 0) L.push({ open: true, rank: 1, ic: "★", o: x.outlet, t: `Customer happiness: ${x.mustNo} must-pass fail`, d: `Total ${x.total != null ? Math.round(x.total * (x.total <= 1 ? 100 : 1)) + "%" : "–"}. A NO on a ★ point means fix today.`, date: x.date, st: ["Fix today", "bad"] });
+    if (x.fault && x.fault.item) { const rep = x.fault.reported && x.fault.reported !== "Not reported yet";
+      L.push({ open: true, rank: rep ? 4 : 2, ic: "🔧", o: x.outlet, t: `Equipment fault: ${x.fault.item}`, d: x.fault.what || "", date: x.date, st: [rep ? "Reported to " + x.fault.reported : "Not reported yet", rep ? "warn" : "bad"] }); }
+  });
+  return L.sort((a, b) => b.open - a.open || a.rank - b.rank || String(b.date).localeCompare(String(a.date)));
+}
+function draw() {
+  const day = $("day").value || today(), isToday = day === today(), hr = new Date().getHours();
+  $("hi").textContent = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + " 👋";
+  $("sub").textContent = `All ${OUT.length} outlets · ${dayName(day)}${isToday ? " (today)" : ""}`;
+  const SL = sales(), CK = checks(day), IS = issues(day), openIs = IS.filter(x => x.open);
+  // top cards
+  const sumS = SL.reduce((a, x) => a + (+x.sales || 0), 0), sumT = SL.reduce((a, x) => a + (+x.target || 0), 0), pS = sumT ? Math.round(sumS / sumT * 100) : 0;
+  const sumM = SL.reduce((a, x) => a + (+x.mtd || 0), 0), sumMT = SL.reduce((a, x) => a + (+x.mtdTarget || 0), 0), pM = sumMT ? Math.round(sumM / sumMT * 100) : 0;
+  const cDone = CK.reduce((a, r) => a + r.done, 0), cNeed = CK.reduce((a, r) => a + r.need, 0), full = CK.filter(r => r.done === r.need).length;
+  const pcOpen = D.pc.filter(c => c.outlet && c.status !== "Closed").length;
+  const bar = p => `<div class="bar2"><i style="width:${Math.min(100, p)}%"></i></div>`;
+  $("kpis").innerHTML =
+    `<button class="kpi hero" type="button" data-go="sales"><span>Sales · ${SL.length} outlet${SL.length === 1 ? "" : "s"} with a scorecard</span><b>RM ${fmt(sumS)}</b><small>Target RM ${fmt(sumT)}</small>${bar(pS)}<em class="tag${pS < 100 ? " lo" : ""}">${pS}% of target</em></button>`
+    + `<button class="kpi" type="button" data-go="sales"><span>Month to date</span><b>RM ${fmt(sumM)}</b><small>Target RM ${fmt(sumMT)}</small>${bar(pM)}<em class="tag${pM < 100 ? " lo" : ""}">${pM}% of target</em></button>`
+    + `<button class="kpi" type="button" data-go="checks"><span>Daily checks done</span><b>${cDone} / ${cNeed}</b><small>${full} of ${CK.length} outlets did all</small>${bar(cNeed ? cDone / cNeed * 100 : 0)}</button>`
+    + `<button class="kpi${openIs.length ? " alert" : ""}" type="button" data-go="issues"><span>Critical issues open</span><b>${openIs.length}</b><small>${pcOpen} pest case${pcOpen === 1 ? "" : "s"} not closed</small></button>`;
+  // sales table
+  $("s-note").textContent = SL.length ? `${SL.length} of ${OUT.length} outlets` : "";
+  $("s-t").innerHTML = SL.length ? `<tr><th></th><th>Outlet</th><th class="n">Sales (RM)</th><th class="n hm">Target</th><th style="min-width:110px">vs target</th><th class="n hm">MTD</th></tr>` + SL.map((x, i) => {
+    const p = Math.round(x.p * 100), m = Math.round(x.m * 100);
+    return `<tr><td class="rk">${i + 1}</td><td><button class="oname" type="button" data-sc="${esc(x.code)}">${esc(x.outlet)}</button><small>${esc(x.label || x.date)}</small></td><td class="n"><b>${fmt(x.sales)}</b></td><td class="n hm">${fmt(x.target)}</td>`
+      + `<td><div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="flex:1"><i class="${p < 100 ? "lo" : ""}" style="width:${Math.min(100, p)}%"></i></div><span class="tag ${p < 100 ? "lo" : ""}">${p}%</span></div></td><td class="n hm">${m}%<small>RM ${fmt(x.mtd)}</small></td></tr>`;
+  }).join("") : `<tr><td class="empty">No Daily Scorecard saved yet.</td></tr>`;
+  // daily check table
+  const cell = (rec, due, need, extra) => !need ? '<span class="dot w">·</span><small>weekly</small>' : rec ? `<span class="dot g">✓</span><small>${esc(tm(rec))}${extra ? " · " + extra : ""}</small>` : due ? '<span class="dot r">✗</span>' : '<span class="dot w">·</span><small>not due</small>';
+  const pc = v => typeof v === "number" ? Math.round(v * (v <= 1 ? 100 : 1)) + "%" : "";
+  const rows = CK.filter(r => kF === "all" || r.done < r.need).sort((a, b) => b.late - a.late || a.done / a.need - b.done / b.need || a.o.localeCompare(b.o));
+  $("k-t").innerHTML = `<tr><th>Outlet</th><th class="c">Food safety<br>morning</th><th class="c">Food safety<br>evening</th><th class="c">Customer<br>happiness</th><th class="c">Pest<br>Walk</th><th class="c">Status</th></tr>`
+    + (rows.length ? rows.map(r => `<tr><td><b>${esc(r.o)}</b></td><td class="c">${cell(r.am, r.due.am, 1, pc(r.am && r.am.pct))}</td><td class="c">${cell(r.pm, r.due.pm, 1, pc(r.pm && r.pm.pct))}</td><td class="c">${cell(r.gh, r.due.gh, 1, pc(r.gh && r.gh.total))}</td><td class="c">${cell(r.pw, r.due.pw, r.pwDaily, r.pw ? (r.pw.issues ? r.pw.issues + " found" : "clear") : "")}</td>`
+      + `<td class="c"><span class="tag ${r.done === r.need ? "" : r.late ? "bad" : "off"}">${r.done === r.need ? "All done" : r.late ? r.late + " late" : r.done + " of " + r.need}</span></td></tr>`).join("")
+      : `<tr><td colspan="6" class="empty">All outlets have done every check. 🎉</td></tr>`);
+  // issues
+  const IL = IS.filter(x => iF === "all" || x.open);
+  $("i-list").innerHTML = IL.length ? IL.slice(0, 60).map(x => `<div class="iss"><span class="ic">${x.ic}</span><div class="tx"><b>${esc(x.o)} · ${esc(x.t)}</b><small>${esc(x.d)}</small><small>${esc(x.date ? dayName(x.date) : "")}</small></div><span class="tag ${x.st[1]}">${esc(x.st[0])}</span></div>`).join("")
+    : `<div class="empty">No critical issue${iF === "open" ? " open" : ""}. 🎉</div>`;
+  layout();
+}
+function layout() {
+  document.querySelectorAll("#views .vbtn").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+  document.querySelectorAll(".grid>.card").forEach(c => { c.hidden = view !== "all" && c.dataset.v !== view; c.classList.toggle("s12", view !== "all" || c.id === "c-checks"); });
+  $("c-checks").querySelector(".scroll").style.maxHeight = view === "checks" ? "none" : "";
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("#views [data-v]"); if (v) { view = v.dataset.v; layout(); return; }
+  const g = e.target.closest("[data-go]"); if (g) { view = g.dataset.go; layout(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const s = e.target.closest("[data-sc]"); if (s) { openScorecard(s.dataset.sc); return; }
+  const f = e.target.closest("#i-f [data-f]"); if (f) { iF = f.dataset.f; document.querySelectorAll("#i-f .vbtn").forEach(b => b.classList.toggle("on", b === f)); draw(); return; }
+  const k = e.target.closest("#k-f [data-f]"); if (k) { kF = k.dataset.f; document.querySelectorAll("#k-f .vbtn").forEach(b => b.classList.toggle("on", b === k)); draw(); }
+});
+$("day").onchange = draw;
+load(); setInterval(() => { if (!document.hidden) load(); }, 60000);
+</script>
+</body></html>

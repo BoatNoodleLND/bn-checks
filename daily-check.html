@@ -23,6 +23,30 @@
 <script src="js/config.js?v=20261203d"></script><script src="js/store.js?v=20261203d"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style><title>Daily Check</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="css/dash.css?v=20261228a">
+<style>
+/* Dashboard look (28 Dec 2026): grey page, white cards, pill tabs, start screen with today's tasks */
+:root{--bg:#F1F3F1!important}
+.wrap{max-width:1100px!important}
+.hub .kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.tabs{background:#fff;border-radius:22px;padding:4px;gap:4px}
+.tabs button,.tabs button[role=tab]{flex:0 1 auto!important;border:0!important;border-radius:999px!important;padding:8px 14px!important;background:transparent!important;color:var(--ink)!important;min-height:40px}
+.tabs button[aria-selected="true"]{background:#1F2A24!important;color:#fff!important}
+.box{border:0;border-radius:20px}
+.dsh.hub{display:flex;flex-direction:column;gap:14px;margin:0 0 14px}
+.hub .hubh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hub .hubh h2{font:700 28px/1.15 var(--head);margin:0;color:var(--ink);letter-spacing:-.02em}.hub .hubh p{margin:4px 0 0;color:var(--soft);font-size:14px}
+.hub .sel{background:#fff}.hub .sel select{background:var(--pg);min-height:40px}
+.hub h3{font:700 17px var(--head);margin:6px 2px 0;color:var(--ink)}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.task{display:flex;flex-direction:column;gap:8px;text-align:left;background:#fff;border:0;border-radius:22px;padding:16px 18px;cursor:pointer;font:inherit;color:var(--ink);min-height:150px;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .15s}
+.task:hover,.task:focus-visible{box-shadow:inset 0 0 0 2px var(--green2);outline:none}
+.task .tt{display:flex;align-items:center;gap:10px}.task .ic{width:42px;height:42px;border-radius:14px;background:#EEF5F0;display:grid;place-items:center;font-size:21px;flex:none}
+.task b{font:700 16px var(--head);line-height:1.2}.task .ds{color:var(--soft);font-size:13px;flex:1}
+.task .tst{display:flex;gap:6px;flex-wrap:wrap}.task .go{font:700 13px var(--body);color:var(--green2)}
+.task.todo{box-shadow:inset 0 0 0 2px #F2C46B}.task.done .ic{background:var(--okt)}
+.hub .kpis .kpi{min-height:104px}
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: one column phone-first form; scorecard tab with day table + trend */
@@ -146,11 +170,12 @@ svg text{fill:var(--soft);font-family:var(--display)}
 <p class="sub">Two separate checks. Do one or both: each is complete on its own. QSE = Quality · Service · Environment.</p>
 <div class="banner" id="signin" hidden></div>
 <div class="tabs" id="tabs" role="tablist">
-<button role="tab" id="tab-home" aria-selected="true">Read first</button>
+<button role="tab" id="tab-home" aria-selected="true">🏠 Start</button>
 <button role="tab" id="tab-form" aria-selected="false">Customer happiness</button>
 <button role="tab" id="tab-fs" aria-selected="false">Food safety</button>
 <button role="tab" id="tab-clean" aria-selected="false">Cleaning</button>
 <button role="tab" id="tab-pest" aria-selected="false">Pest prep</button>
+<button type="button" id="tab-pw" data-pw>🐜 Pest Walk</button>
 <button role="tab" id="tab-lib" aria-selected="false">Guides</button>
 <button role="tab" id="tab-day" aria-selected="false">Today's score</button>
 <button role="tab" id="tab-card" aria-selected="false" hidden>All days</button>
@@ -158,6 +183,12 @@ svg text{fill:var(--soft);font-family:var(--display)}
 
 <div id="v-home">
 <p style="margin:0 0 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a href="index.html" style="font-weight:600;color:var(--green)">← All checks</a><span class="bn-chip"></span></p>
+<section class="dsh hub" id="hub">
+ <div class="hubh"><div><h2 id="hub-hi">Good morning</h2><p id="hub-sub">Today's checks</p></div><label class="sel">Outlet<select id="h-outlet" class="outsel"></select></label></div>
+ <div class="kpis" id="hub-k"></div>
+ <h3>What do you want to do?</h3>
+ <div class="tasks" id="hub-t"></div>
+</section>
 <div class="lang" role="group" aria-label="Language / Bahasa"><span class="lab2" data-noi18n>Language / Bahasa:</span><button data-lang="en" data-noi18n>English</button><button data-lang="ms" data-noi18n>Bahasa Melayu</button></div>
 <div class="oldhub" hidden style="display:none!important"><div class="cat"><h2 class="cath">✅ Daily checks</h2>
 <div class="start">
@@ -174,7 +205,7 @@ svg text{fill:var(--soft);font-family:var(--display)}
 <div class="start"><a class="startlink" href="guides/food-safety-training-module-v1.2.pdf" target="_blank" rel="noopener"><b>📘 Food Safety Training Module</b>BN/TRN-FS01 · v1.2 draft · 17 chapters, quizzes, ILUO. Opens the module.<span>78 pages · tap to open</span></a>
 <button id="go-lib"><b>📑 Chapters and QA documents</b>Jump to one chapter of the module, or open an original QA document.<span>17 chapters · 26 QA documents</span></button></div></div>
 </div>
-<details class="how" open><summary>How to fill in (read first)</summary>
+<details class="how"><summary>How to fill in (read first)</summary>
 <ol data-bm="<li>Pilih <b>Kegembiraan pelanggan</b> atau <b>Keselamatan makanan</b>. Setiap satu semakan berasingan dengan markah sendiri.</li> <li><b>Pilih outlet anda</b> di atas. Setiap outlet buat <b>3 semakan sehari</b>: Keselamatan makanan <b>pagi</b>, Keselamatan makanan <b>petang</b>, Kegembiraan pelanggan <b>sekali</b>.</li> <li><b>🧭 Tetapkan susunan jalan sekali sahaja.</b> Buka <b>Susunan jalan</b> dan guna ▲ ▼ untuk susun stesen ikut laluan di outlet anda. Ia disimpan untuk outlet anda, jadi anda tidak perlu berpatah balik.</li> <li><b>Jalan stesen demi stesen</b> ikut susunan itu. Siapkan setiap stesen sebelum pergi ke stesen seterusnya.</li> <li><b>Keselamatan makanan:</b> pilih <b>Pagi</b> atau <b>Petang</b> dulu. Tiada penghantaran sesi ini? Tekan <b>Tiada penghantaran</b> dan soalan penghantaran akan dilangkau.</li> <li><b>📷 Gambar:</b> tekan kotak kamera hijau dan ambil gambar <b>LANGSUNG</b>. Gambar dari galeri tidak dibenarkan. Suhu: ambil gambar langsung termometer, kemudian taip nombor. Freezer ialah minus: tekan ± untuk −18.</li> <li>Soalan <b>Perhati</b>: perhati staf di lantai. Perhati <b>3 pelanggan atau meja</b>. Ketiga-tiga = <b>YA</b> · 1 atau 2 = <b>Tidak konsisten</b> · tiada = <b>TIDAK</b>. Tidak konsisten dikira gagal: pilih sebab dan tindakan.</li> <li><b>S7 (tugas pengurus):</b> tanya 2 meja untuk maklum balas dan ambil <b>gambar langsung setiap meja</b>. Minta izin pelanggan dahulu. 2 meja = 2 gambar.</li> <li><span class=&quot;must&quot;>★</span> = wajib lulus: TIDAK bermaksud perlu dibaiki hari ini.</li> <li><b>Kotak kuning</b> = belum dijawab. Ia jadi putih bila siap.</li> <li><b>Tidak perlu log masuk.</b> Di akhir tekan <b>Simpan</b>. Pastikan mesej tertulis <b>Saved</b>, bukan “NOT SENT YET”. Outlet anda kemudian jadi <b>hijau</b> di <b>Outlet Status (HQ)</b>.</li>">
 <li>Choose <b>Customer happiness</b> or <b>Food safety</b>. Each one is a separate check with its own score.</li>
 <li><b>Pick your outlet</b> at the top. Every outlet does <b>3 checks a day</b>: Food safety <b>morning</b>, Food safety <b>evening</b>, Customer happiness <b>once</b>.</li>
@@ -911,5 +942,49 @@ function setLang(l){LANG=l;try{localStorage.setItem('dc-lang',l)}catch(e){}apply
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){setLang(b.dataset.lang);return;}if(e.target.closest('#langt'))setLang(LANG==='ms'?'en':'ms');});
 let langQ=0;new MutationObserver(()=>{if(langQ)return;langQ=requestAnimationFrame(()=>{langQ=0;applyLang();});}).observe(document.body,{childList:true,subtree:true,characterData:true});
 applyLang();
+</script>
+<script>
+// ---------- Start screen: today's tasks for the chosen outlet, with status from the shared record
+(function(){
+ const S=window.BN_STORE,$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+ const norm=s=>String(s||'').toLowerCase().replace(/^bn\s+|^boat noodle\s+/,'').replace(/[^a-z0-9]/g,'');
+ const PWD=((window.BN_CONFIG||{}).PEST_WALK_DAILY||['TRX']).map(norm);
+ const tm=x=>{const d=x&&x.savedAt?new Date(x.savedAt):null;return d&&!isNaN(d)?`${pad(d.getHours())}:${pad(d.getMinutes())}`:''};
+ const pc=v=>typeof v==='number'?Math.round(v*(v<=1?100:1))+'%':'';
+ let D={fs:[],ck:[],pw:[],pc:[]};
+ function openPW(){const o=$('h-outlet').value;try{localStorage.setItem('bn-pw-outlet',JSON.stringify(o))}catch(e){}
+  try{if(window.top!==window&&typeof window.top.go==='function'){window.top.go('pw');return;}}catch(e){}location.href='pest-walk.html?outlet='+encodeURIComponent(o);}
+ async function load(){if(!S)return;const g=async c=>{try{return(await S.collection(c).get()).docs.map(d=>d.data()).filter(Boolean)}catch(e){return[]}};
+  [D.fs,D.ck,D.pw,D.pc]=await Promise.all(['foodsafety','checks','pestwalk','pestcase'].map(g));draw();}
+ function draw(){
+  const o=$('h-outlet').value||'TRX',n=norm(o),now=new Date(),day=ymd(now),hr=now.getHours();
+  const fs=D.fs.filter(x=>norm(x.outlet)===n&&x.date===day),am=fs.find(x=>x.session==='AM'),pm=fs.find(x=>x.session==='PM');
+  const gh=D.ck.find(x=>norm(x.outlet)===n&&x.date===day),pwDaily=PWD.includes(n);
+  const pws=D.pw.filter(x=>norm(x.outlet)===n).sort((a,b)=>String(b.date).localeCompare(String(a.date))),pw=pws.find(x=>x.date===day),pwLast=pws[0];
+  const open=D.pc.filter(c=>norm(c.outlet)===n&&c.status!=='Closed').length;
+  const st=(rec,label,due,extra)=>rec?`<span class="tag">✓ ${label} ${esc(tm(rec))}${extra?' · '+esc(extra):''}</span>`:`<span class="tag ${due?'bad':'off'}">${due?'✗':'○'} ${label}: ${due?'late':'to do'}</span>`;
+  const need=[['am',am],['pm',pm],['gh',gh]].concat(pwDaily?[['pw',pw]]:[]),done=need.filter(x=>x[1]).length;
+  const next=!am?'Food safety morning (10 am–12 pm)':!gh?'Customer happiness':pwDaily&&!pw?'Pest Walk':!pm?'Food safety evening (6–8 pm)':'';
+  $('hub-hi').textContent=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+', '+o+' team';
+  $('hub-sub').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+' · choose a check to start';
+  $('hub-k').innerHTML=`<div class="kpi hero"><span>Today's checks</span><b>${done} of ${need.length} done</b><div class="bar2"><i style="width:${done/need.length*100}%"></i></div><small>${next?'Next: '+esc(next):'All done today. Thank you! 🎉'}</small></div>`
+   +`<div class="kpi"><span>🛡️ Food safety</span><b>${am?pc(am.pct)||'✓':'–'} · ${pm?pc(pm.pct)||'✓':'–'}</b><small>morning · evening</small></div>`
+   +`<div class="kpi"><span>😊 Customer happiness</span><b>${gh?pc(gh.total)||'✓':'–'}</b><small>${gh?(+gh.mustNo?gh.mustNo+' must-pass fail: fix today':'no must-pass fail'):'not done yet'}</small></div>`
+   +`<div class="kpi${open?' alert':''}"><span>🐜 Pest cases not closed</span><b>${open}</b><small>${pwLast?'Last Pest Walk '+esc(pwLast.date):'No Pest Walk yet'}</small></div>`;
+  const T=[
+   {k:'fs',ic:'🛡️',t:'Food safety',d:'Daily Food Safety Checklist (BNGMP09). Morning before opening, evening from 6 pm.',s:st(am,'Morning',hr>=12,pc(am&&am.pct))+st(pm,'Evening',hr>=20,pc(pm&&pm.pct)),todo:!am||(!pm&&hr>=18),done:am&&pm},
+   {k:'form',ic:'😊',t:'Customer happiness',d:'Walk the outlet as a customer: quality, service, cleanliness. About 20 min.',s:st(gh,'Done',hr>=18,pc(gh&&gh.total)),todo:!gh,done:!!gh},
+   {k:'pw',ic:'🐜',t:'Pest Walk',d:(pwDaily?'Every day at '+o+'. ':'Every week. ')+'Walk every point, photo any sign, open a case.',s:pwDaily?st(pw,'Today',hr>=18,pw?(pw.issues?pw.issues+' found':'clear'):''):`<span class="tag ${pwLast?'':'off'}">${pwLast?'Last walk '+esc(pwLast.date):'No walk yet'}</span>`,todo:pwDaily&&!pw,done:!!pw},
+   {k:'clean',ic:'🧽',t:'Cleaning schedule',d:"Tick today's cleaning and plan who cleans what (BN/GMP11/F02).",s:'<span class="tag off">21 daily + 11 weekly items</span>'},
+   {k:'pest',ic:'🧴',t:'Before pest control treatment',d:'16 steps to prepare the outlet before spraying and misting.',s:'<span class="tag off">On treatment day</span>'},
+   {k:'day',ic:'📊',t:"Today's score",d:'See the result of today\'s checks and every fail with its photo.',s:''},
+   {k:'lib',ic:'📑',t:'Guides',d:'Food safety module chapters and QA documents, to train on the spot.',s:'<span class="tag off">17 chapters · 26 documents</span>'}];
+  $('hub-t').innerHTML=T.map(x=>`<button type="button" class="task${x.done?' done':x.todo?' todo':''}" data-task="${x.k}"><span class="tt"><span class="ic">${x.ic}</span><b>${esc(x.t)}</b></span><span class="ds">${esc(x.d)}</span>${x.s?`<span class="tst">${x.s}</span>`:''}<span class="go">${x.done?'Open again →':'Start →'}</span></button>`).join('');}
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-task]');if(t){t.dataset.task==='pw'?openPW():show(t.dataset.task);return;}if(e.target.closest('[data-pw]'))openPW();});
+ $('h-outlet').addEventListener('change',draw);
+ draw();load();setInterval(()=>{if(!document.hidden&&!$('v-home').hidden)load();},60000);
+ $('tab-home').addEventListener('click',load);
+})();
 </script>
 </body></html>
