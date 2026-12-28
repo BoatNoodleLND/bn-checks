@@ -11,6 +11,8 @@
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);align-items:center;margin-top:8px}.legend .dot{width:20px;height:20px;font-size:11px}
 @media(max-width:600px){.hm{display:none}}
 .kpi b.neg{color:#B45309}.kpi b.pos{color:var(--green2)}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}.lg.ln{height:0;border-top:2px dashed #1f2a24;border-radius:0}.lg.dt{width:8px;height:8px;border-radius:50%;background:#9AA8A0}
+#c-sales{order:9}#od-t td:first-child{white-space:nowrap}.wk{display:grid;gap:10px}.wk div{background:#F1F3F1;border-radius:16px;padding:12px 14px}.wk b{display:block;font:700 22px var(--head)}.wk small{color:var(--soft);display:block}
 .vision{font-size:13px;color:var(--soft)}.vision b{color:var(--green)}
 </style></head>
 <body class="dsh">
@@ -21,25 +23,32 @@
  <nav class="views" id="views"><button class="vbtn on" data-v="all" type="button">Overview</button><button class="vbtn" data-v="sales" type="button">Sales</button><button class="vbtn" data-v="checks" type="button">Daily checks</button><button class="vbtn" data-v="issues" type="button">Critical issues</button></nav>
  <div class="tools"><span class="bn-chip"></span><label class="sel">Day<input id="day" type="date"></label></div>
 </header>
-<section class="hello"><div><h1 id="hi">Good morning</h1><p id="sub">All outlets</p></div><p class="vision">Our vision: <b>the No.1 Thai Noodle Experience Brand in the World</b></p></section>
+<section class="hello"><div><h1 id="hi">Good morning</h1><p id="sub">All outlets</p></div></section>
 <div class="kpis" id="kpis"></div>
 <div class="grid">
+ <section class="card s8" id="c-chart" data-v="sales" data-only="1">
+  <div class="ch"><h2 id="ch-h">📈 Daily sales</h2><div class="r"><label class="sel">Outlet<select id="o-sel"></select></label></div></div>
+  <div id="ch-svg"></div>
+  <div class="legend"><span><i class="lg" style="background:#1E7A4F"></i>On target</span><span><i class="lg" style="background:#D98A3D"></i>Below</span><span><i class="lg ln"></i>Target</span><span><i class="lg dt"></i>Last year</span></div>
+ </section>
+ <section class="card s4" id="c-wk" data-v="sales" data-only="1"><div class="ch"><h2>📅 Weekday vs weekend</h2></div><div id="wk"></div></section>
+ <section class="card s12" id="c-dc" data-v="sales" data-only="1"><div class="ch"><h2>👥 By DC</h2></div><div class="scroll"><table class="t" id="dc-t"></table></div></section>
+ <section class="card s12" id="c-od" data-v="sales" data-only="1"><div class="ch"><h2 id="od-h">Day by day</h2><div class="r"><button class="vbtn" type="button" data-pick="">← All outlets</button></div></div><div class="scroll"><table class="t" id="od-t"></table></div></section>
  <section class="card s12" id="c-sales" data-full="1" data-v="sales">
-  <div class="ch"><h2>💰 Sales performance</h2><div class="r"><span class="note" id="s-note"></span></div></div>
+  <div class="ch"><h2>💰 Sales by outlet</h2><div class="r"><span class="note" id="s-note"></span></div></div>
   <div class="scroll"><table class="t" id="s-t"></table></div>
-  <p class="note" style="margin-top:8px">Sales Tracker (Actual vs Budget), 29 outlets: month to date and the last day keyed. LY = last year, same dates. Last month and last year totals at the top count every outlet in that month's file (last year: 30, with Nibong Tebal), as in the management sales report. 📊 = tap to open the outlet's Daily Scorecard.</p>
+  <p class="note" style="margin-top:8px">Tap an outlet for details. LY = same dates last year. Source: Sales Tracker.</p>
  </section>
  <section class="card s7" id="c-checks" data-v="checks">
-  <div class="ch"><h2>✅ Daily check: who has done it</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All outlets</button><button class="vbtn" data-f="miss" type="button">Not done only</button></div></div>
+  <div class="ch"><h2>✅ Daily checks</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All</button><button class="vbtn" data-f="miss" type="button">Not done</button></div></div>
   <div class="scroll"><table class="t" id="k-t"></table></div>
-  <div class="legend"><span><span class="dot g">✓</span> Done</span><span><span class="dot r">✗</span> Not done</span><span><span class="dot w">·</span> Not due yet / not needed</span><span>Food safety morning by 12 pm · evening from 6 pm · Pest Walk daily at <span id="pwd"></span></span></div>
+  <div class="legend"><span><span class="dot g">✓</span> Done</span><span><span class="dot r">✗</span> Not done</span><span><span class="dot w">·</span> Not due</span><span id="pwd" hidden></span></div>
  </section>
  <section class="card s5" id="c-issues" data-v="issues">
   <div class="ch"><h2>🚨 Critical issues</h2><div class="r chips" id="i-f"><button class="vbtn on" data-f="open" type="button">Open</button><button class="vbtn" data-f="all" type="button">All</button></div></div>
   <div class="scroll" id="i-list"></div>
  </section>
 </div>
-<p class="note">Updates every minute from the shared record (Daily Check, Pest Walk, Daily Scorecard).</p>
 </div>
 <script>
 const S = window.BN_STORE, $ = id => document.getElementById(id);
@@ -51,7 +60,7 @@ const OUT = (BN_CONFIG.OUTLETS || []).slice(), PWD = (BN_CONFIG.PEST_WALK_DAILY 
 const tm = x => { const t = x && (x.savedAt || x._saved || ""); const d = t ? new Date(t) : null; return d && !isNaN(d) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : ""; };
 const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 const daysAgo = d => Math.round((new Date(today() + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5);
-let D = { idx: [], fs: [], ck: [], pw: [], pc: [], rec: {}, all: null }, view = "all", iF = "open", kF = "all";
+let D = { idx: [], fs: [], ck: [], pw: [], pc: [], rec: {}, all: null }, view = "all", iF = "open", kF = "all", pick = "";
 $("day").value = today(); $("pwd").textContent = (BN_CONFIG.PEST_WALK_DAILY || ["TRX"]).join(", ");
 
 async function load() {
@@ -127,7 +136,8 @@ function draw() {
   const cDone = CK.reduce((a, r) => a + r.done, 0), cNeed = CK.reduce((a, r) => a + r.need, 0), full = CK.filter(r => r.done === r.need).length;
   const pcOpen = D.pc.filter(c => c.outlet && c.status !== "Closed").length;
   // the same method as the management sales report: all outlets, same dates last month and last year (Sales Tracker)
-  const T = D.all && D.all.totals && D.all.totals.mtd ? D.all.totals : null;
+  const O = view === "sales" && pick ? SL.find(x => x.outlet === pick) : null;
+  const T = O ? { date: O.date, outlets: 1, mtd: O.mtd, target: O.mtdTarget, lm: O.mtdLM, ly: O.mtdLY, lmOutlets: 1, lyOutlets: 1 } : D.all && D.all.totals && D.all.totals.mtd ? D.all.totals : null;
   const sumM = T ? T.mtd : sum(SL, "mtd"), sumMT = T ? T.target : sum(SL, "mtdTarget");
   const yA = T ? T.mtd : sum(SL.filter(x => x.mtdLY), "mtd"), yB = T ? T.ly : sum(SL.filter(x => x.mtdLY), "mtdLY");
   const mA = T ? T.mtd : sum(SL.filter(x => x.mtdLM), "mtdLMCur"), mB = T ? T.lm : sum(SL.filter(x => x.mtdLM), "mtdLM");
@@ -138,20 +148,21 @@ function draw() {
   const pM = sumMT ? Math.round(sumM / sumMT * 100) : 0;
   const nO = T ? T.outlets : SL.length;
   $("kpis").innerHTML =
-    `<button class="kpi hero" type="button" data-go="sales"><span>MTD sales vs target · ${nO} outlets · 1–${dd} ${esc(mon(end))}</span><b>RM ${fmt(sumM)}</b><small>Target RM ${fmt(sumMT)} · ${gap(sumM, sumMT)}</small>${bar(pM)}<em class="tag${sumM < sumMT ? " lo" : ""}">${p2(sumM, sumMT)} of target · ${arrow(sumM, sumMT)}</em></button>`
-    + `<button class="kpi" type="button" data-go="sales"><span>vs last month · ${esc(mon(end, "m"))} 1–${dd}${T ? ` · ${T.lmOutlets} outlets` : ""}</span><b class="${mA < mB ? "neg" : "pos"}">${mB ? p2(mA, mB) : "–"}</b><small>${mB ? `RM ${fmt(mA)} vs RM ${fmt(mB)} · ${gap(mA, mB)}` : "No last month data yet"}</small><em class="tag ${!mB ? "off" : mA < mB ? "lo" : ""}">${arrow(mA, mB) || "MOM"}</em></button>`
-    + `<button class="kpi" type="button" data-go="sales"><span>vs last year · ${esc(mon(end, "y"))} 1–${dd}${T ? ` · ${T.lyOutlets} outlets` : ""}</span><b class="${yA < yB ? "neg" : "pos"}">${yB ? p2(yA, yB) : "–"}</b><small>${yB ? `RM ${fmt(yA)} vs RM ${fmt(yB)} · ${gap(yA, yB)}` : "No last year data yet"}</small><em class="tag ${!yB ? "off" : yA < yB ? "lo" : ""}">${arrow(yA, yB) || "YOY"}</em></button>`
-    + `<button class="kpi" type="button" data-go="checks"><span>Daily checks done</span><b>${cDone} / ${cNeed}</b><small>${full} of ${CK.length} outlets did all</small>${bar(cNeed ? cDone / cNeed * 100 : 0)}</button>`
-    + `<button class="kpi${openIs.length ? " alert" : ""}" type="button" data-go="issues"><span>Critical issues open</span><b>${openIs.length}</b><small>${pcOpen} pest case${pcOpen === 1 ? "" : "s"} not closed</small></button>`;
+    `<button class="kpi hero" type="button" data-go="sales"><span>${O ? esc(O.outlet) : "MTD vs target"} · 1–${dd} ${esc(mon(end))}</span><b>RM ${fmt(sumM)}</b><small>Target RM ${fmt(sumMT)} · ${gap(sumM, sumMT)}</small>${bar(pM)}<em class="tag${sumM < sumMT ? " lo" : ""}">${p2(sumM, sumMT)} of target · ${arrow(sumM, sumMT)}</em></button>`
+    + `<button class="kpi" type="button" data-go="sales"><span>vs last month · ${esc(mon(end, "m"))} 1–${dd}</span><b class="${mA < mB ? "neg" : "pos"}">${mB ? p2(mA, mB) : "–"}</b><small>${mB ? `RM ${fmt(mA)} vs RM ${fmt(mB)} · ${gap(mA, mB)}` : "No last month data yet"}</small><em class="tag ${!mB ? "off" : mA < mB ? "lo" : ""}">${arrow(mA, mB) || "MOM"}</em></button>`
+    + `<button class="kpi" type="button" data-go="sales"><span>vs last year · ${esc(mon(end, "y"))} 1–${dd}${T && !O ? ` · ${T.lyOutlets} outlets` : ""}</span><b class="${yA < yB ? "neg" : "pos"}">${yB ? p2(yA, yB) : "–"}</b><small>${yB ? `RM ${fmt(yA)} vs RM ${fmt(yB)} · ${gap(yA, yB)}` : "No last year data yet"}</small><em class="tag ${!yB ? "off" : yA < yB ? "lo" : ""}">${arrow(yA, yB) || "YOY"}</em></button>`
+    + `<button class="kpi" type="button" data-go="checks"><span>Daily checks</span><b>${cDone} / ${cNeed}</b><small>${full} outlets all done</small>${bar(cNeed ? cDone / cNeed * 100 : 0)}</button>`
+    + `<button class="kpi${openIs.length ? " alert" : ""}" type="button" data-go="issues"><span>Critical issues</span><b>${openIs.length}</b><small>${pcOpen} pest open</small></button>`;
   // sales table
-  const DS = T && T.days ? Object.entries(T.days).slice(-4) : [];
-  $("s-note").textContent = DS.length ? "Daily, all outlets: " + DS.map(([d, v]) => `${dayName(d)} RM ${fmt(v)}`).join(" · ") : SL.length ? `${SL.length} of ${OUT.length} outlets` : "";
+  const TT = D.all && D.all.totals, DS = TT && TT.days ? Object.entries(TT.days).slice(-4) : [];
+  $("s-note").textContent = DS.length ? DS.map(([d, v]) => `${dayName(d)} RM ${fmt(v)}`).join(" · ") : SL.length ? `${SL.length} of ${OUT.length} outlets` : "";
   const pc1 = v => v == null ? '<span class="tag off">–</span>' : `<span class="tag ${v < 0 ? "lo" : ""}">${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(0)}%</span>`;
   const tb = p => `<div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="flex:1"><i class="${p < 100 ? "lo" : ""}" style="width:${Math.min(100, p)}%"></i></div><span class="tag ${p < 100 ? "lo" : ""}">${p}%</span></div>`;
-  $("s-t").innerHTML = SL.length ? `<tr><th></th><th>Outlet</th><th class="n">MTD (RM)</th><th style="min-width:110px">MTD vs target</th><th class="c">MTD vs LY</th><th class="n hm">Last day (RM)</th><th class="hm" style="min-width:100px">Day vs target</th><th class="c hm">Day vs LY</th></tr>` + SL.map((x, i) =>
-    `<tr><td class="rk">${i + 1}</td><td>${x.code ? `<button class="oname" type="button" data-sc="${esc(x.code)}" title="Open the Daily Scorecard">${esc(x.outlet)} 📊</button>` : `<b>${esc(x.outlet)}</b>`}<small>1–${esc(String(+x.date.slice(8)))} ${esc(dayName(x.date).split(" ").pop())}</small></td>`
+  $("s-t").innerHTML = SL.length ? `<tr><th></th><th>Outlet</th><th class="n">MTD (RM)</th><th style="min-width:110px">MTD vs target</th><th class="c">MTD vs LY</th><th class="n hm">${esc(SL[0] ? dayName(SL.map(x => x.date).sort().pop()) : "Last day")} (RM)</th><th class="hm" style="min-width:100px">Day vs target</th><th class="c hm">Day vs LY</th></tr>` + SL.map((x, i) =>
+    `<tr><td class="rk">${i + 1}</td><td><button class="oname" type="button" data-pick="${esc(x.outlet)}">${esc(x.outlet)}</button>${x.code ? ` <button class="oname" type="button" data-sc="${esc(x.code)}" title="Daily Scorecard">📊</button>` : ""}</td>`
     + `<td class="n"><b>${fmt(x.mtd)}</b><small>of ${fmt(x.mtdTarget)}</small></td><td>${tb(Math.round(x.m * 100))}</td><td class="c">${pc1(x.myoy)}</td>`
-    + `<td class="n hm">${fmt(x.sales)}<small>${esc(x.label || x.date)}</small></td><td class="hm">${tb(Math.round(x.p * 100))}</td><td class="c hm">${pc1(x.yoy)}</td></tr>`).join("") : `<tr><td class="empty">No Daily Scorecard saved yet.</td></tr>`;
+    + `<td class="n hm">${fmt(x.sales)}</td><td class="hm">${tb(Math.round(x.p * 100))}</td><td class="c hm">${pc1(x.yoy)}</td></tr>`).join("") : `<tr><td class="empty">No Daily Scorecard saved yet.</td></tr>`;
+  drawSales(SL, O);
   // daily check table
   const cell = (rec, due, need, extra) => !need ? '<span class="dot w">·</span><small>weekly</small>' : rec ? `<span class="dot g">✓</span><small>${esc(tm(rec))}${extra ? " · " + extra : ""}</small>` : due ? '<span class="dot r">✗</span>' : '<span class="dot w">·</span><small>not due</small>';
   const pc = v => typeof v === "number" ? Math.round(v * (v <= 1 ? 100 : 1)) + "%" : "";
@@ -166,19 +177,64 @@ function draw() {
     : `<div class="empty">No critical issue${iF === "open" ? " open" : ""}. 🎉</div>`;
   layout();
 }
+// ---------- Sales tab: daily chart, weekday vs weekend, by DC, and one outlet day by day
+function series(O) {                 // days of the month: actual, target, last year (and guests for one outlet)
+  const t = D.all && D.all.totals; if (!t || !t.d0) return null;
+  if (O) { const r = (D.all.outlets || []).find(x => x.outlet === O.outlet) || {}; return r.a ? { d0: r.d0, a: r.a, b: r.b, l: r.l, p: r.p, last: r.date } : null; }
+  return { d0: t.d0, a: t.tb.map((_, i) => (t.days || {})[addD(t.d0, i)] || 0), b: t.tb, l: t.ld, last: t.date };
+}
+const addD = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return ymd(x); };
+function drawSales(SL, O) {
+  const sel = $("o-sel"), names = SL.map(x => x.outlet).sort();
+  if (sel.options.length !== names.length + 1) sel.innerHTML = `<option value="">All outlets</option>` + names.map(n => `<option>${esc(n)}</option>`).join("");
+  sel.value = pick;
+  const s = series(O); $("ch-h").textContent = "📈 Daily sales" + (O ? " · " + O.outlet : "");
+  if (!s) { $("ch-svg").innerHTML = '<div class="empty">No daily data yet.</div>'; $("wk").innerHTML = ""; }
+  else {
+    const n = s.b.length, W = 760, H = 210, L = 44, B = 26, mx = Math.max(...s.a, ...s.b, ...s.l, 1) * 1.08, x = i => L + (W - L - 6) * (i + .5) / n, y = v => H - B - (H - B - 8) * v / mx, bw = (W - L - 6) / n * .62;
+    let g = ""; for (let k = 0; k <= 4; k++) { const v = mx * k / 4; g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF2EF"/><text x="${L - 5}" y="${y(v) + 3}" font-size="10" text-anchor="end" fill="#6b7a70">${v >= 1000 ? Math.round(v / 1000) + "k" : Math.round(v)}</text>`; }
+    for (let i = 0; i < n; i++) { const d = addD(s.d0, i), done = d <= s.last && s.a[i] > 0, wd = new Date(d + "T12:00:00").getDay();
+      if (done) g += `<rect x="${x(i) - bw / 2}" y="${y(s.a[i])}" width="${bw}" height="${H - B - y(s.a[i])}" rx="3" fill="${s.a[i] >= s.b[i] ? "#1E7A4F" : "#D98A3D"}"><title>${dayName(d)}: RM ${fmt(s.a[i])} / ${fmt(s.b[i])}</title></rect>`;
+      if (s.b[i]) g += `<line x1="${x(i) - bw / 2 - 2}" x2="${x(i) + bw / 2 + 2}" y1="${y(s.b[i])}" y2="${y(s.b[i])}" stroke="#1f2a24" stroke-width="1.6" stroke-dasharray="4 2"/>`;
+      if (s.l[i]) g += `<circle cx="${x(i)}" cy="${y(s.l[i])}" r="2.6" fill="#9AA8A0"/>`;
+      g += `<text x="${x(i)}" y="${H - 10}" font-size="9.5" text-anchor="middle" fill="${wd === 0 || wd === 6 ? "#B45309" : "#6b7a70"}" font-weight="${wd === 0 || wd === 6 ? 700 : 400}">${i + 1}</text>`; }
+    $("ch-svg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Daily sales">${g}</svg>`;
+    // weekday (Mon–Fri) vs weekend (Sat–Sun), days with sales
+    const grp = { wd: { a: 0, b: 0, l: 0, n: 0 }, we: { a: 0, b: 0, l: 0, n: 0 } };
+    for (let i = 0; i < n; i++) { const d = addD(s.d0, i); if (d > s.last || !s.a[i]) continue; const k = [0, 6].includes(new Date(d + "T12:00:00").getDay()) ? "we" : "wd"; grp[k].a += s.a[i]; grp[k].b += s.b[i]; grp[k].l += s.l[i]; grp[k].n++; }
+    const box = (t, g2) => `<div><small>${t} · ${g2.n} days</small><b>RM ${fmt(g2.a)}</b><small>${g2.b ? Math.round(g2.a / g2.b * 100) + "% of target" : ""}${g2.l ? ` · ${g2.a >= g2.l ? "↑" : "↓"}${Math.abs(Math.round((g2.a / g2.l - 1) * 100))}% vs LY` : ""}</small><small>RM ${fmt(g2.n ? g2.a / g2.n : 0)} a day</small></div>`;
+    $("wk").innerHTML = `<div class="wk">${box("Weekday (Mon–Fri)", grp.wd)}${box("Weekend (Sat–Sun)", grp.we)}</div>`;
+    // one outlet, day by day
+    if (O && O.a) {
+      $("od-h").textContent = "📋 " + O.outlet + (O.dc ? " · DC " + O.dc : "");
+      let r = `<tr><th>Day</th><th class="n">Sales</th><th class="n">Target</th><th class="c">vs target</th><th class="n hm">Guests</th><th class="n hm">Per guest</th><th class="n hm">LY</th><th class="c">vs LY</th></tr>`;
+      for (let i = n - 1; i >= 0; i--) { const d = addD(s.d0, i); if (d > s.last) continue; const a = s.a[i], b = s.b[i], l = s.l[i], pp = s.p[i];
+        r += `<tr><td>${esc(dayName(d))}</td><td class="n"><b>${a ? fmt(a) : "–"}</b></td><td class="n">${fmt(b)}</td><td class="c">${a && b ? `<span class="tag ${a < b ? "lo" : ""}">${Math.round(a / b * 100)}%</span>` : ""}</td><td class="n hm">${pp || "–"}</td><td class="n hm">${a && pp ? (a / pp).toFixed(2) : "–"}</td><td class="n hm">${l ? fmt(l) : "–"}</td><td class="c">${a && l ? `<span class="tag ${a < l ? "lo" : ""}">${a >= l ? "+" : "−"}${Math.abs(Math.round((a / l - 1) * 100))}%</span>` : ""}</td></tr>`; }
+      $("od-t").innerHTML = r;
+    }
+  }
+  // by DC
+  const G = {}; SL.forEach(x => { const k = x.dc || "To confirm"; const g2 = G[k] = G[k] || { n: 0, m: 0, t: 0, ly: 0, lyM: 0 }; g2.n++; g2.m += x.mtd || 0; g2.t += x.mtdTarget || 0; if (x.mtdLY) { g2.ly += x.mtdLY; g2.lyM += x.mtd || 0; } });
+  $("dc-t").innerHTML = `<tr><th>DC</th><th class="c">Outlets</th><th class="n">MTD (RM)</th><th class="n hm">Target</th><th class="c">vs target</th><th class="c">vs LY</th></tr>` + Object.entries(G).sort((a, b) => b[1].m / b[1].t - a[1].m / a[1].t).map(([k, g2]) => {
+    const p = g2.t ? Math.round(g2.m / g2.t * 100) : 0, v = g2.ly ? g2.lyM / g2.ly - 1 : null;
+    return `<tr><td><b>${esc(k)}</b></td><td class="c">${g2.n}</td><td class="n">${fmt(g2.m)}</td><td class="n hm">${fmt(g2.t)}</td><td class="c"><span class="tag ${p < 100 ? "lo" : ""}">${p}%</span></td><td class="c">${v == null ? "–" : `<span class="tag ${v < 0 ? "lo" : ""}">${v >= 0 ? "+" : "−"}${Math.abs(Math.round(v * 100))}%</span>`}</td></tr>`; }).join("");
+}
 function layout() {
   document.querySelectorAll("#views .vbtn").forEach(b => b.classList.toggle("on", b.dataset.v === view));
-  document.querySelectorAll(".grid>.card").forEach(c => { c.hidden = view !== "all" && c.dataset.v !== view; c.classList.toggle("s12", view !== "all" || !!c.dataset.full); });
+  document.querySelectorAll(".grid>.card").forEach(c => { c.hidden = view === "all" ? !!c.dataset.only : c.dataset.v !== view; if (!c.dataset.only) c.classList.toggle("s12", view !== "all" || !!c.dataset.full); });
+  $("c-dc").hidden = view !== "sales" || !!pick; $("c-od").hidden = view !== "sales" || !pick;
   $("c-checks").querySelector(".scroll").style.maxHeight = view === "checks" ? "none" : "";
 }
 document.addEventListener("click", e => {
-  const v = e.target.closest("#views [data-v]"); if (v) { view = v.dataset.v; layout(); return; }
-  const g = e.target.closest("[data-go]"); if (g) { view = g.dataset.go; layout(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const v = e.target.closest("#views [data-v]"); if (v) { view = v.dataset.v; draw(); return; }
+  const g = e.target.closest("[data-go]"); if (g) { view = g.dataset.go; draw(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const s = e.target.closest("[data-sc]"); if (s) { openScorecard(s.dataset.sc); return; }
+  const pk = e.target.closest("[data-pick]"); if (pk) { pick = pk.dataset.pick; view = "sales"; draw(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const f = e.target.closest("#i-f [data-f]"); if (f) { iF = f.dataset.f; document.querySelectorAll("#i-f .vbtn").forEach(b => b.classList.toggle("on", b === f)); draw(); return; }
   const k = e.target.closest("#k-f [data-f]"); if (k) { kF = k.dataset.f; document.querySelectorAll("#k-f .vbtn").forEach(b => b.classList.toggle("on", b === k)); draw(); }
 });
 $("day").onchange = draw;
+$("o-sel").onchange = e => { pick = e.target.value; draw(); };
 load(); setInterval(() => { if (!document.hidden) load(); }, 60000);
 </script>
 </body></html>

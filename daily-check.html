@@ -967,19 +967,19 @@ applyLang();
   const need=[['am',am],['pm',pm],['gh',gh]].concat(pwDaily?[['pw',pw]]:[]),done=need.filter(x=>x[1]).length;
   const next=!am?'Food safety morning (10 am–12 pm)':!gh?'Customer happiness':pwDaily&&!pw?'Pest Walk':!pm?'Food safety evening (6–8 pm)':'';
   $('hub-hi').textContent=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+', '+o+' team';
-  $('hub-sub').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+' · choose a check to start';
+  $('hub-sub').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'';
   $('hub-k').innerHTML=`<div class="kpi hero"><span>Today's checks</span><b>${done} of ${need.length} done</b><div class="bar2"><i style="width:${done/need.length*100}%"></i></div><small>${next?'Next: '+esc(next):'All done today. Thank you! 🎉'}</small></div>`
    +`<div class="kpi"><span>🛡️ Food safety</span><b>${am?pc(am.pct)||'✓':'–'} · ${pm?pc(pm.pct)||'✓':'–'}</b><small>morning · evening</small></div>`
    +`<div class="kpi"><span>😊 Customer happiness</span><b>${gh?pc(gh.total)||'✓':'–'}</b><small>${gh?(+gh.mustNo?gh.mustNo+' must-pass fail: fix today':'no must-pass fail'):'not done yet'}</small></div>`
    +`<div class="kpi${open?' alert':''}"><span>🐜 Pest cases not closed</span><b>${open}</b><small>${pwLast?'Last Pest Walk '+esc(pwLast.date):'No Pest Walk yet'}</small></div>`;
   const T=[
-   {k:'fs',ic:'🛡️',t:'Food safety',d:'Daily Food Safety Checklist (BNGMP09). Morning before opening, evening from 6 pm.',s:st(am,'Morning',hr>=12,pc(am&&am.pct))+st(pm,'Evening',hr>=20,pc(pm&&pm.pct)),todo:!am||(!pm&&hr>=18),done:am&&pm},
-   {k:'form',ic:'😊',t:'Customer happiness',d:'Walk the outlet as a customer: quality, service, cleanliness. About 20 min.',s:st(gh,'Done',hr>=18,pc(gh&&gh.total)),todo:!gh,done:!!gh},
-   {k:'pw',ic:'🐜',t:'Pest Walk',d:(pwDaily?'Every day at '+o+'. ':'Every week. ')+'Walk every point, photo any sign, open a case.',s:pwDaily?st(pw,'Today',hr>=18,pw?(pw.issues?pw.issues+' found':'clear'):''):`<span class="tag ${pwLast?'':'off'}">${pwLast?'Last walk '+esc(pwLast.date):'No walk yet'}</span>`,todo:pwDaily&&!pw,done:!!pw},
-   {k:'clean',ic:'🧽',t:'Cleaning schedule',d:"Tick today's cleaning and plan who cleans what (BN/GMP11/F02).",s:'<span class="tag off">21 daily + 11 weekly items</span>'},
-   {k:'pest',ic:'🧴',t:'Before pest control treatment',d:'16 steps to prepare the outlet before spraying and misting.',s:'<span class="tag off">On treatment day</span>'},
-   {k:'day',ic:'📊',t:"Today's score",d:'See the result of today\'s checks and every fail with its photo.',s:''},
-   {k:'lib',ic:'📑',t:'Guides',d:'Food safety module chapters and QA documents, to train on the spot.',s:'<span class="tag off">17 chapters · 26 documents</span>'}];
+   {k:'fs',ic:'🛡️',t:'Food safety',d:'Morning 10–12 · evening 6–8 pm.',s:st(am,'Morning',hr>=12,pc(am&&am.pct))+st(pm,'Evening',hr>=20,pc(pm&&pm.pct)),todo:!am||(!pm&&hr>=18),done:am&&pm},
+   {k:'form',ic:'😊',t:'Customer happiness',d:'Walk as a customer. About 20 min.',s:st(gh,'Done',hr>=18,pc(gh&&gh.total)),todo:!gh,done:!!gh},
+   {k:'pw',ic:'🐜',t:'Pest Walk',d:pwDaily?'Every day.':'Every week.',s:pwDaily?st(pw,'Today',hr>=18,pw?(pw.issues?pw.issues+' found':'clear'):''):`<span class="tag ${pwLast?'':'off'}">${pwLast?'Last walk '+esc(pwLast.date):'No walk yet'}</span>`,todo:pwDaily&&!pw,done:!!pw},
+   {k:'clean',ic:'🧽',t:'Cleaning schedule',d:"Tick today's cleaning.",s:''},
+   {k:'pest',ic:'🧴',t:'Before pest control treatment',d:'16 steps before spraying.',s:'<span class="tag off">On treatment day</span>'},
+   {k:'day',ic:'📊',t:"Today's score",d:'Results and fails.',s:''},
+   {k:'lib',ic:'📑',t:'Guides',d:'Training and QA documents.',s:''}];
   $('hub-t').innerHTML=T.map(x=>`<button type="button" class="task${x.done?' done':x.todo?' todo':''}" data-task="${x.k}"><span class="tt"><span class="ic">${x.ic}</span><b>${esc(x.t)}</b></span><span class="ds">${esc(x.d)}</span>${x.s?`<span class="tst">${x.s}</span>`:''}<span class="go">${x.done?'Open again →':'Start →'}</span></button>`).join('');}
  document.addEventListener('click',e=>{const t=e.target.closest('[data-task]');if(t){t.dataset.task==='pw'?openPW():show(t.dataset.task);return;}if(e.target.closest('[data-pw]'))openPW();});
  $('h-outlet').addEventListener('change',draw);
