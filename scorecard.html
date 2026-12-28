@@ -59,7 +59,7 @@ body{background:#F1F3F1}
 .rg{font:700 12px var(--body);color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 @media(max-width:560px){.rgrid{grid-template-columns:1fr 1fr;gap:6px}.role{padding:8px}.role .tk{font-size:11.5px}.nm{font-size:12px;padding:2px 7px}.addn{max-width:100px}}
-.role{background:#F6F8F6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.role{background:#FFF9EC;border:2px solid #F2C46B;border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;min-width:0}.role.ok{background:#EEF7F1;border-color:#1E7A4F}
 .role .rn{font-weight:700;display:flex;justify-content:space-between;gap:6px;align-items:baseline}.role .rn small{font-weight:400;color:var(--soft);font-size:12px}
 .role .tk{font-size:12.5px;line-height:1.35;color:var(--ink)}.role .tk b{color:var(--green)}.role .tk .s2{color:var(--soft)}
 .role .who{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
@@ -518,7 +518,7 @@ function drawTeam() {
     h += `<div class="rg">${esc(g)}</div><div class="rgrid">`;
     ROLES.filter(r => r.g === g).forEach(r => {
       const t = taskOf(r), who = team.roles[r.id] || [], free = names.filter(n => !who.includes(n));
-      h += `<div class="role"><div class="rn">${esc(r.n)}<small>${who.length || "–"}</small></div>`
+      h += `<div class="role${who.length ? " ok" : ""}"><div class="rn">${esc(r.n)}<small>${who.length || "–"}</small></div>`
         + `<div class="who">${who.map(n => `<button class="nm${typ(n) === "Trooper" || typ(n) === "Part time" ? " t" : ""}" type="button" data-un="${r.id}|${esc(n)}">${esc(n)} <i>×</i></button>`).join("")}`
         + `<select class="addn" data-to="${r.id}"><option value="">+ Add</option>${free.map(n => `<option>${esc(n)}</option>`).join("")}</select></div>`
         + (editRole === r.id ? `<label class="tk">Task<textarea data-tm="${r.id}">${esc(t.main)}</textarea></label><label class="tk">Then<textarea data-ts="${r.id}">${esc(t.second)}</textarea></label><div><button class="lnk" type="button" data-done="${r.id}">Done</button> · <button class="lnk" type="button" data-reset="${r.id}">Back to SOP</button></div>`
@@ -527,7 +527,8 @@ function drawTeam() {
     });
     h += `</div>`;
   });
-  $("#t-roles").innerHTML = h;
+  const filled = ROLES.filter(r => (team.roles[r.id] || []).length).length;
+  $("#t-roles").innerHTML = `<p class="note" style="margin:0 0 4px">${filled} of ${ROLES.length} filled · green = done, yellow = to fill</p>` + h;
   $("#t-n").textContent = names.length;
   $("#t-staff").innerHTML = (staff.names || []).map(x => `<button class="nm${x.t !== "Full time" ? " t" : ""}" type="button" data-del="${esc(x.n)}" title="Remove from the list">${esc(x.n)}${x.t !== "Full time" ? " · " + esc(x.t) : ""} <i>×</i></button>`).join("") || '<span class="note">No names yet. Add your team below.</span>';
   // briefing: 5 points from the data
