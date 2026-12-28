@@ -16,5 +16,6 @@ window.BN_ROLES = [
   { id: "wok", g: "Kitchen", n: "Wok", main: "Cook wok orders to SOP.", second: "Refill prep bowls and rice." },
   { id: "side", g: "Kitchen", n: "Side", main: "Fry and plate sides.", second: "Help Wok or Noodle." },
   { id: "pantry", g: "Kitchen", n: "Pantry", main: "Drinks first, then desserts.", second: "Refill ice and glasses." },
+  { id: "prep", g: "Kitchen", n: "Prep", main: "Prep items on the prep list. Ready before peak.", second: "Refill stations during peak." },
   { id: "dish", g: "Kitchen", n: "Dishwasher", main: "Bowls first, then plates and cutlery.", second: "Bring clean bowls and cutlery out." }
 ];

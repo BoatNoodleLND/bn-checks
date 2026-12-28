@@ -56,6 +56,21 @@ body{background:#F1F3F1}
 .team{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:900px){.team{grid-template-columns:1fr}}
 .team .box{display:grid;gap:10px}.team h2{margin:0;font:700 17px var(--head);color:var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.team h2 small{font:500 12px var(--body);color:var(--soft)}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:50;padding:16px}.popb{background:#fff;border-radius:18px;padding:16px 18px;max-width:380px;width:100%;display:grid;gap:8px}
+.ph2{display:flex;justify-content:space-between;align-items:center;gap:8px}.ph2 b{font:700 17px var(--head)}.ph2 .x{border:0;background:none;font-size:22px;cursor:pointer;color:var(--soft)}
+.popb .lb{font:700 11px var(--body);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}.popb p{margin:0;font-size:15px}
+.sl{display:grid;gap:4px}
+.srow{display:grid;grid-template-columns:minmax(90px,1.1fr) 26px minmax(0,1fr) 26px minmax(0,1fr) 22px;gap:6px;align-items:center;padding:4px 8px;border-radius:10px;background:#FFF9EC;border-left:4px solid #F2C46B}
+.srow.ok{background:#EEF7F1;border-left-color:#1E7A4F}.srow.off{background:#F3F5F4;border-left-color:#C9D3CD;color:var(--soft)}
+.srow .sn{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow .sn small{display:block;font-weight:400;font-size:11px;color:var(--soft)}
+.srow .no{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 12px/22px var(--body);text-align:center;border:0;padding:0;cursor:pointer}.srow .no.n2{background:#9AA8A0}
+.srow select{min-height:34px;padding:2px 6px;font:600 13px var(--body);border-radius:8px;width:100%}
+.srow .x{border:0;background:none;color:var(--soft);font-size:16px;cursor:pointer;padding:0}
+.shead{display:grid;grid-template-columns:minmax(90px,1.1fr) 26px minmax(0,1fr) 26px minmax(0,1fr) 22px;gap:6px;padding:0 8px;font:700 11px var(--body);color:var(--soft);text-transform:uppercase}
+.sadd{display:grid;grid-template-columns:1fr 120px auto;gap:6px}.sadd input,.sadd select{min-height:38px}.sadd .btn{min-height:38px;padding:6px 14px}
+.rsum{display:grid;gap:4px}.rs{display:grid;grid-template-columns:130px 1fr;gap:2px 10px;padding:6px 8px;border-radius:10px;background:#F6F8F6;font-size:13px}
+.rs.miss{background:#FFF9EC}.rs .rn{font-weight:700}.rs .who b{display:inline-block;min-width:16px}.rs .tk{grid-column:2;color:var(--soft);font-size:12px}
+@media(max-width:560px){.shead{display:none}.srow{grid-template-columns:20px minmax(0,1fr) 20px minmax(0,1fr) 20px;gap:4px 5px;padding:5px 6px}.srow .sn{grid-column:1/5;grid-row:1}.srow .x{grid-column:5;grid-row:1}.srow .no{width:20px;height:20px;line-height:20px;font-size:11px}.srow select{font-size:12.5px}.rs{grid-template-columns:1fr}.rs .tk{grid-column:1}.sadd{grid-template-columns:1fr 100px auto}}
 .rg{font:700 12px var(--body);color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 @media(max-width:560px){.rgrid{grid-template-columns:1fr 1fr;gap:6px}.role{padding:8px}.role .tk{font-size:11.5px}.nm{font-size:12px;padding:2px 7px}.addn{max-width:100px}}
@@ -89,16 +104,14 @@ body{background:#F1F3F1}
 </section>
 <p class="note" id="msg"></p>
 <div class="kpis" id="kpis"></div>
+<div class="pop" id="t-pop" hidden role="dialog" aria-modal="true" aria-labelledby="t-pop-h"><div class="popb"><div class="ph2"><b id="t-pop-h"></b><button class="x" type="button" data-popx aria-label="Close">×</button></div><div id="t-pop-b"></div></div></div>
 <section class="team" id="team" hidden>
  <div class="box">
   <h2>Peak roles <small id="t-date"></small></h2>
   <div id="t-roles"></div>
-  <details><summary class="lnk">Tasks by role (edit)</summary><div id="t-tasks" class="rgrid" style="margin-top:8px"></div></details>
-  <details><summary class="lnk">Add or remove staff (<span id="t-n">0</span>)</summary>
-   <div style="display:grid;gap:8px;margin-top:8px"><div class="who" id="t-staff" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-   <div class="row2"><input id="t-new" maxlength="30" placeholder="New name"><select id="t-type"><option>Full time</option><option>Part time</option><option>Trooper</option></select></div>
-   <button class="btn ghost" id="t-add" type="button">Add name</button></div>
-  </details>
+  <div class="sadd"><input id="t-new" maxlength="30" placeholder="New staff name"><select id="t-type"><option>Full time</option><option>Part time</option><option>Trooper</option></select><button class="btn ghost" id="t-add" type="button">Add</button></div>
+  <div class="rg">By role</div>
+  <div id="t-tasks"></div>
   <button class="btn" id="t-save" type="button">Save roles</button>
   <p class="note" id="t-msg" role="status" style="margin:0"></p>
  </div>
@@ -517,23 +530,23 @@ function drawTeam() {
   const names = (staff.names || []).map(x => x.n), typ = n => ((staff.names || []).find(x => x.n === n) || {}).t || "";
   const opt = (sel, first) => `<option value="">${first}</option><option value="off"${sel === "off" ? " selected" : ""}>Off today</option>` + [...new Set(ROLES.map(r => r.g))].map(g => `<optgroup label="${esc(g)}">${ROLES.filter(r => r.g === g).map(r => `<option value="${r.id}"${sel === r.id ? " selected" : ""}>${esc(r.n)}</option>`).join("")}</optgroup>`).join("");
   const R = id => ROLES.find(r => r.id === id);
-  let h = `<div class="rgrid">`;
+  let h = `<div class="shead"><span>Staff</span><span></span><span>1st role</span><span></span><span>2nd role</span><span></span></div><div class="sl">`;
   names.forEach(n => {
-    const [r1 = "", r2 = ""] = team.who[n] || [], off = r1 === "off", t1 = R(r1), t2 = R(r2);
-    h += `<div class="role${off ? " off" : r1 ? " ok" : ""}"><div class="rn">${esc(n)}<small>${esc(typ(n) === "Full time" ? "" : typ(n))}</small></div>`
-      + `<div class="lb">1st role</div><select data-r1="${esc(n)}">${opt(r1, "Choose…")}</select>${t1 ? `<div class="tk">${esc(taskOf(t1).main)}</div>` : ""}`
-      + (off ? "" : `<div class="lb">2nd role</div><select data-r2="${esc(n)}">${opt(r2, "None").replace('<option value="off">Off today</option>', "")}</select>${t2 ? `<div class="tk s2">${esc(taskOf(t2).main)}</div>` : ""}`)
-      + `</div>`;
+    const [r1 = "", r2 = ""] = team.who[n] || [], off = r1 === "off", tp = typ(n);
+    h += `<div class="srow${off ? " off" : r1 ? " ok" : ""}"><div class="sn">${esc(n)}${tp && tp !== "Full time" ? `<small>${esc(tp)}</small>` : ""}</div>`
+      + `<button class="no" type="button" data-pop="${esc(n)}|0" title="See the 1st role">1</button><select data-r1="${esc(n)}" aria-label="${esc(n)} 1st role">${opt(r1, "Choose…")}</select>`
+      + `<button class="no n2" type="button" data-pop="${esc(n)}|1" title="See the 2nd role">2</button><select data-r2="${esc(n)}" aria-label="${esc(n)} 2nd role"${off ? " disabled" : ""}>${opt(r2, "None").replace('<option value="off">Off today</option>', "")}</select>`
+      + `<button class="x" type="button" data-del="${esc(n)}" title="Remove ${esc(n)} from the list">×</button></div>`;
   });
   h += `</div>`;
-  const on = names.filter(n => (team.who[n] || [])[0] && team.who[n][0] !== "off"), set = names.filter(n => (team.who[n] || [])[0]);
-  const used = new Set(on.map(n => team.who[n][0])), gap = ROLES.filter(r => !used.has(r.id)).map(r => r.n);
-  $("#t-roles").innerHTML = (names.length ? `<p class="note" style="margin:0 0 4px">${set.length} of ${names.length} done · green = done, yellow = to fill${gap.length && on.length ? `<br>No one as 1st role: ${esc(gap.join(", "))}` : ""}</p>` : `<p class="note">Add your staff names below first.</p>`) + h;
-  $("#t-tasks").innerHTML = ROLES.map(r => { const t = taskOf(r);
-    return `<div class="role"><div class="rn">${esc(r.n)}</div>` + (editRole === r.id ? `<label class="tk">Task<textarea data-tm="${r.id}">${esc(t.main)}</textarea></label><label class="tk">Then<textarea data-ts="${r.id}">${esc(t.second)}</textarea></label><div><button class="lnk" type="button" data-done="${r.id}">Done</button> · <button class="lnk" type="button" data-reset="${r.id}">Back to SOP</button></div>`
-      : `<div class="tk">${esc(t.main)}</div><div class="tk s2">Then: ${esc(t.second)}</div><div><button class="lnk" type="button" data-edit="${r.id}">${t.changed ? "Changed · edit" : "Edit"}</button></div>`) + `</div>`; }).join("");
-  $("#t-n").textContent = names.length;
-  $("#t-staff").innerHTML = (staff.names || []).map(x => `<button class="nm${x.t !== "Full time" ? " t" : ""}" type="button" data-del="${esc(x.n)}" title="Remove from the list">${esc(x.n)}${x.t !== "Full time" ? " · " + esc(x.t) : ""} <i>×</i></button>`).join("") || '<span class="note">No names yet. Add your team below.</span>';
+  const set = names.filter(n => (team.who[n] || [])[0]);
+  $("#t-roles").innerHTML = (names.length ? `<p class="note" style="margin:0 0 4px">${set.length} of ${names.length} done · green = done, yellow = to fill, grey = off</p>` + h : `<p class="note">Add your staff below.</p>`);
+  // by role: who is No.1 and No.2, and the task
+  const by = (id, k) => names.filter(n => (team.who[n] || [])[k] === id);
+  $("#t-tasks").innerHTML = `<div class="rsum">` + ROLES.map(r => { const t = taskOf(r), a = by(r.id, 0), b = by(r.id, 1);
+    return `<div class="rs${a.length ? "" : " miss"}"><div class="rn">${esc(r.n)}</div><div class="who"><b>1</b> ${a.length ? esc(a.join(", ")) : "–"} &nbsp; <b style="color:var(--soft)">2</b> ${b.length ? esc(b.join(", ")) : "–"}</div>`
+      + (editRole === r.id ? `<div class="tk"><label>Task<textarea data-tm="${r.id}">${esc(t.main)}</textarea></label><label>Then<textarea data-ts="${r.id}">${esc(t.second)}</textarea></label><button class="lnk" type="button" data-done="${r.id}">Done</button> · <button class="lnk" type="button" data-reset="${r.id}">Back to SOP</button></div>`
+        : `<div class="tk">${esc(t.main)} Then: ${esc(t.second)} <button class="lnk" type="button" data-edit="${r.id}">${t.changed ? "Changed · edit" : "Edit"}</button></div>`) + `</div>`; }).join("") + `</div>`;
   // briefing: 5 points from the data
   const all = Object.values(team.who || {}).filter(x => x[0] && x[0] !== "off"), wl = (latest && latest.date !== plan.date) ? latest : rec;
   let focus = ""; try { const d = new DOMParser().parseFromString((wl && wl.daily) || "", "text/html"), m = [...d.querySelectorAll(".msg p")].map(p => p.textContent).find(t => /Focus today/i.test(t)); focus = m ? m.replace(/^Focus today:\s*/i, "") : ""; } catch (e) { }
@@ -558,12 +571,19 @@ async function saveTeam(msgEl, okText) {
 $("#t-roles").addEventListener("change", e => { const a = e.target.closest("[data-r1]"), b = e.target.closest("[data-r2]"); if (!a && !b) return;
   const n = (a || b).dataset[a ? "r1" : "r2"], w = team.who[n] = team.who[n] || ["", ""]; w[a ? 0 : 1] = (a || b).value; if (w[0] === "off") w[1] = ""; drawTeam(); });
 $("#team").addEventListener("click", e => {
+  const pp = e.target.closest("[data-pop]"); if (pp) { const [n, k] = pp.dataset.pop.split("|"), id = (team.who[n] || [])[+k], r = ROLES.find(x => x.id === id);
+    $("#t-pop-h").textContent = `${n} · ${+k ? "2nd" : "1st"} role`;
+    $("#t-pop-b").innerHTML = id === "off" ? "<p>Off today.</p>" : r ? `<p><b>${esc(r.n)}</b></p><div class="lb">Task</div><p>${esc(taskOf(r).main)}</p><div class="lb">Then</div><p>${esc(taskOf(r).second)}</p>` : "<p>No role chosen yet.</p>";
+    $("#t-pop").hidden = false; return; }
   const ed = e.target.closest("[data-edit]"); if (ed) { editRole = ed.dataset.edit; drawTeam(); return; }
   const dn = e.target.closest("[data-done]"); if (dn) { const id = dn.dataset.done, r = ROLES.find(x => x.id === id), m = $(`[data-tm="${id}"]`).value.trim(), s = $(`[data-ts="${id}"]`).value.trim();
     if (m === r.main && s === r.second) delete staff.tasks[id]; else staff.tasks[id] = { main: m || r.main, second: s || r.second }; editRole = ""; saveStaff(); drawTeam(); return; }
   const rs = e.target.closest("[data-reset]"); if (rs) { delete staff.tasks[rs.dataset.reset]; editRole = ""; saveStaff(); drawTeam(); return; }
-  const dl = e.target.closest("[data-del]"); if (dl) { staff.names = (staff.names || []).filter(x => x.n !== dl.dataset.del); saveStaff(); drawTeam(); return; }
+  const dl = e.target.closest("[data-del]"); if (dl) { if (!confirm(`Remove ${dl.dataset.del} from the staff list?`)) return; staff.names = (staff.names || []).filter(x => x.n !== dl.dataset.del); delete team.who[dl.dataset.del]; saveStaff(); drawTeam(); return; }
 });
+$("#t-pop").onclick = e => { if (e.target.id === "t-pop" || e.target.closest("[data-popx]")) $("#t-pop").hidden = true; };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#t-pop").hidden = true; });
+$("#t-new").onkeydown = e => { if (e.key === "Enter") $("#t-add").click(); };
 $("#t-add").onclick = () => { const n = $("#t-new").value.trim().slice(0, 30); if (!n) return; if (!(staff.names || []).some(x => x.n.toLowerCase() === n.toLowerCase())) (staff.names = staff.names || []).push({ n, t: $("#t-type").value }); $("#t-new").value = ""; saveStaff(); drawTeam(); };
 $("#t-save").onclick = () => saveTeam("#t-msg", "Saved.");
 $("#b-word").oninput = () => drawTeam();
