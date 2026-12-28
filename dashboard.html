@@ -27,7 +27,7 @@
  <section class="card s12" id="c-sales" data-full="1" data-v="sales">
   <div class="ch"><h2>💰 Sales performance</h2><div class="r"><span class="note" id="s-note"></span></div></div>
   <div class="scroll"><table class="t" id="s-t"></table></div>
-  <p class="note" style="margin-top:8px">Sales Tracker (Actual vs Budget), all 29 outlets: month to date and the last day keyed. LY = last year, same weekdays. 📊 = tap to open the outlet's Daily Scorecard.</p>
+  <p class="note" style="margin-top:8px">Sales Tracker (Actual vs Budget), 29 outlets: month to date and the last day keyed. LY = last year, same dates. Last month and last year totals at the top count every outlet in that month's file (last year: 30, with Nibong Tebal), as in the management sales report. 📊 = tap to open the outlet's Daily Scorecard.</p>
  </section>
  <section class="card s7" id="c-checks" data-v="checks">
   <div class="ch"><h2>✅ Daily check: who has done it</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All outlets</button><button class="vbtn" data-f="miss" type="button">Not done only</button></div></div>
@@ -123,22 +123,29 @@ function draw() {
   const SL = sales(), CK = checks(day), IS = issues(day), openIs = IS.filter(x => x.open);
   // top cards: month to date vs target, vs last year (same days), vs last month (same days); then checks and issues
   const sum = (L, k) => L.reduce((a, x) => a + (+x[k] || 0), 0), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-  const sumM = sum(SL, "mtd"), sumMT = sum(SL, "mtdTarget"), pM = pct(sumM, sumMT);
-  const LY = SL.filter(x => x.mtdLY), yA = sum(LY, "mtd"), yB = sum(LY, "mtdLY"), LM = SL.filter(x => x.mtdLM && x.mtdLMCur), mA = sum(LM, "mtdLMCur"), mB = sum(LM, "mtdLM");
-  const chg = (a, b) => b ? (a / b - 1) * 100 : null, sg = v => v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%";
-  const yv = chg(yA, yB), mv = chg(mA, mB), lmName = (d => new Date(d.getFullYear(), d.getMonth() - 1, 1))(new Date((SL.map(x => x.date).sort().pop() || today()) + "T12:00:00")).toLocaleDateString("en-GB", { month: "short" });
+  const bar = p => `<div class="bar2"><i style="width:${Math.min(100, p)}%"></i></div>`;
   const cDone = CK.reduce((a, r) => a + r.done, 0), cNeed = CK.reduce((a, r) => a + r.need, 0), full = CK.filter(r => r.done === r.need).length;
   const pcOpen = D.pc.filter(c => c.outlet && c.status !== "Closed").length;
-  const bar = p => `<div class="bar2"><i style="width:${Math.min(100, p)}%"></i></div>`;
-  const up = v => v == null ? "off" : v >= 0 ? "" : "lo";
+  // the same method as the management sales report: all outlets, same dates last month and last year (Sales Tracker)
+  const T = D.all && D.all.totals && D.all.totals.mtd ? D.all.totals : null;
+  const sumM = T ? T.mtd : sum(SL, "mtd"), sumMT = T ? T.target : sum(SL, "mtdTarget");
+  const yA = T ? T.mtd : sum(SL.filter(x => x.mtdLY), "mtd"), yB = T ? T.ly : sum(SL.filter(x => x.mtdLY), "mtdLY");
+  const mA = T ? T.mtd : sum(SL.filter(x => x.mtdLM), "mtdLMCur"), mB = T ? T.lm : sum(SL.filter(x => x.mtdLM), "mtdLM");
+  const end = new Date(((T && T.date) || SL.map(x => x.date).sort().pop() || today()) + "T12:00:00"), dd = end.getDate();
+  const mon = (d, k) => new Date(d.getFullYear() - (k === "y" ? 1 : 0), d.getMonth() - (k === "m" ? 1 : 0), 1).toLocaleDateString("en-GB", { month: "short", year: k === "y" ? "numeric" : undefined });
+  const p2 = (a, b) => b ? (a / b * 100).toFixed(2) + "%" : "–", gap = (a, b) => (a >= b ? "Surplus RM " : "Shortage RM ") + fmt(Math.abs(a - b));
+  const arrow = (a, b) => !b ? "" : (a >= b ? "↑" : "↓") + Math.abs(Math.round((a / b - 1) * 100)) + "%";
+  const pM = sumMT ? Math.round(sumM / sumMT * 100) : 0;
+  const nO = T ? T.outlets : SL.length;
   $("kpis").innerHTML =
-    `<button class="kpi hero" type="button" data-go="sales"><span>MTD sales vs target · ${SL.length} outlet${SL.length === 1 ? "" : "s"}${D.all && D.all.date ? " · to " + esc(dayName(D.all.date)) : ""}</span><b>RM ${fmt(sumM)}</b><small>Target RM ${fmt(sumMT)}</small>${bar(pM)}<em class="tag${pM < 100 ? " lo" : ""}">${pM}% of target</em></button>`
-    + `<button class="kpi" type="button" data-go="sales"><span>MTD vs last year</span><b class="${yv != null && yv < 0 ? "neg" : "pos"}">${sg(yv)}</b><small>${yB ? `RM ${fmt(yA)} vs RM ${fmt(yB)}` : "No last year data yet"}</small><em class="tag ${up(yv)}">same days last year</em></button>`
-    + `<button class="kpi" type="button" data-go="sales"><span>MTD vs last month</span><b class="${mv != null && mv < 0 ? "neg" : "pos"}">${sg(mv)}</b><small>${mB ? `RM ${fmt(mA)} vs RM ${fmt(mB)}` : "No last month data yet"}</small><em class="tag ${up(mv)}">same days in ${lmName}</em></button>`
+    `<button class="kpi hero" type="button" data-go="sales"><span>MTD sales vs target · ${nO} outlets · 1–${dd} ${esc(mon(end))}</span><b>RM ${fmt(sumM)}</b><small>Target RM ${fmt(sumMT)} · ${gap(sumM, sumMT)}</small>${bar(pM)}<em class="tag${sumM < sumMT ? " lo" : ""}">${p2(sumM, sumMT)} of target · ${arrow(sumM, sumMT)}</em></button>`
+    + `<button class="kpi" type="button" data-go="sales"><span>vs last month · ${esc(mon(end, "m"))} 1–${dd}${T ? ` · ${T.lmOutlets} outlets` : ""}</span><b class="${mA < mB ? "neg" : "pos"}">${mB ? p2(mA, mB) : "–"}</b><small>${mB ? `RM ${fmt(mA)} vs RM ${fmt(mB)} · ${gap(mA, mB)}` : "No last month data yet"}</small><em class="tag ${!mB ? "off" : mA < mB ? "lo" : ""}">${arrow(mA, mB) || "MOM"}</em></button>`
+    + `<button class="kpi" type="button" data-go="sales"><span>vs last year · ${esc(mon(end, "y"))} 1–${dd}${T ? ` · ${T.lyOutlets} outlets` : ""}</span><b class="${yA < yB ? "neg" : "pos"}">${yB ? p2(yA, yB) : "–"}</b><small>${yB ? `RM ${fmt(yA)} vs RM ${fmt(yB)} · ${gap(yA, yB)}` : "No last year data yet"}</small><em class="tag ${!yB ? "off" : yA < yB ? "lo" : ""}">${arrow(yA, yB) || "YOY"}</em></button>`
     + `<button class="kpi" type="button" data-go="checks"><span>Daily checks done</span><b>${cDone} / ${cNeed}</b><small>${full} of ${CK.length} outlets did all</small>${bar(cNeed ? cDone / cNeed * 100 : 0)}</button>`
     + `<button class="kpi${openIs.length ? " alert" : ""}" type="button" data-go="issues"><span>Critical issues open</span><b>${openIs.length}</b><small>${pcOpen} pest case${pcOpen === 1 ? "" : "s"} not closed</small></button>`;
   // sales table
-  $("s-note").textContent = SL.length ? `${SL.length} of ${OUT.length} outlets` : "";
+  const DS = T && T.days ? Object.entries(T.days).slice(-4) : [];
+  $("s-note").textContent = DS.length ? "Daily, all outlets: " + DS.map(([d, v]) => `${dayName(d)} RM ${fmt(v)}`).join(" · ") : SL.length ? `${SL.length} of ${OUT.length} outlets` : "";
   const pc1 = v => v == null ? '<span class="tag off">–</span>' : `<span class="tag ${v < 0 ? "lo" : ""}">${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(0)}%</span>`;
   const tb = p => `<div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="flex:1"><i class="${p < 100 ? "lo" : ""}" style="width:${Math.min(100, p)}%"></i></div><span class="tag ${p < 100 ? "lo" : ""}">${p}%</span></div>`;
   $("s-t").innerHTML = SL.length ? `<tr><th></th><th>Outlet</th><th class="n">MTD (RM)</th><th style="min-width:110px">MTD vs target</th><th class="c">MTD vs LY</th><th class="n hm">Last day (RM)</th><th class="hm" style="min-width:100px">Day vs target</th><th class="c hm">Day vs LY</th></tr>` + SL.map((x, i) =>
