@@ -59,7 +59,7 @@ body{background:#F1F3F1}
 .pop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:50;padding:16px}.popb{background:#fff;border-radius:18px;padding:16px 18px;max-width:380px;width:100%;display:grid;gap:8px}
 .ph2{display:flex;justify-content:space-between;align-items:center;gap:8px}.ph2 b{font:700 17px var(--head)}.ph2 .x{border:0;background:none;font-size:22px;cursor:pointer;color:var(--soft)}
 .popb .lb{font:700 11px var(--body);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}.popb p{margin:0;font-size:15px}
-.sl{display:grid;gap:4px}
+.sl{display:grid;gap:4px}.gapn{margin:6px 0 0;background:#FFF9EC;border-radius:10px;padding:6px 10px;color:#7A5A00}
 .srow{display:grid;grid-template-columns:minmax(90px,1.1fr) 26px minmax(0,1fr) 26px minmax(0,1fr) 22px;gap:6px;align-items:center;padding:4px 8px;border-radius:10px;background:#FFF9EC;border-left:4px solid #F2C46B}
 .srow.ok{background:#EEF7F1;border-left-color:#1E7A4F}.srow.off{background:#F3F5F4;border-left-color:#C9D3CD;color:var(--soft)}
 .srow .sn{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow .sn small{display:block;font-weight:400;font-size:11px;color:var(--soft)}
@@ -110,8 +110,6 @@ body{background:#F1F3F1}
   <h2>Peak roles <small id="t-date"></small></h2>
   <div id="t-roles"></div>
   <div class="sadd"><input id="t-new" maxlength="30" placeholder="New staff name"><select id="t-type"><option>Full time</option><option>Part time</option><option>Trooper</option></select><button class="btn ghost" id="t-add" type="button">Add</button></div>
-  <div class="rg">By role</div>
-  <div id="t-tasks"></div>
   <button class="btn" id="t-save" type="button">Save roles</button>
   <p class="note" id="t-msg" role="status" style="margin:0"></p>
  </div>
@@ -540,13 +538,9 @@ function drawTeam() {
   });
   h += `</div>`;
   const set = names.filter(n => (team.who[n] || [])[0]);
-  $("#t-roles").innerHTML = (names.length ? `<p class="note" style="margin:0 0 4px">${set.length} of ${names.length} done · green = done, yellow = to fill, grey = off</p>` + h : `<p class="note">Add your staff below.</p>`);
-  // by role: who is No.1 and No.2, and the task
-  const by = (id, k) => names.filter(n => (team.who[n] || [])[k] === id);
-  $("#t-tasks").innerHTML = `<div class="rsum">` + ROLES.map(r => { const t = taskOf(r), a = by(r.id, 0), b = by(r.id, 1);
-    return `<div class="rs${a.length ? "" : " miss"}"><div class="rn">${esc(r.n)}</div><div class="who"><b>1</b> ${a.length ? esc(a.join(", ")) : "–"} &nbsp; <b style="color:var(--soft)">2</b> ${b.length ? esc(b.join(", ")) : "–"}</div>`
-      + (editRole === r.id ? `<div class="tk"><label>Task<textarea data-tm="${r.id}">${esc(t.main)}</textarea></label><label>Then<textarea data-ts="${r.id}">${esc(t.second)}</textarea></label><button class="lnk" type="button" data-done="${r.id}">Done</button> · <button class="lnk" type="button" data-reset="${r.id}">Back to SOP</button></div>`
-        : `<div class="tk">${esc(t.main)} Then: ${esc(t.second)} <button class="lnk" type="button" data-edit="${r.id}">${t.changed ? "Changed · edit" : "Edit"}</button></div>`) + `</div>`; }).join("") + `</div>`;
+  const used = new Set(names.map(n => (team.who[n] || [])[0]).filter(Boolean)), gap = ROLES.filter(r => !used.has(r.id)).map(r => r.n);
+  $("#t-roles").innerHTML = (names.length ? `<p class="note" style="margin:0 0 4px">${set.length} of ${names.length} done · tap 1 or 2 to see the task</p>` + h
+    + (set.length ? `<p class="note gapn">Nobody on: ${esc(gap.join(", ") || "– all covered")}</p>` : "") : `<p class="note">Add your staff below.</p>`);
   // briefing: 5 points from the data
   const all = Object.values(team.who || {}).filter(x => x[0] && x[0] !== "off"), wl = (latest && latest.date !== plan.date) ? latest : rec;
   let focus = ""; try { const d = new DOMParser().parseFromString((wl && wl.daily) || "", "text/html"), m = [...d.querySelectorAll(".msg p")].map(p => p.textContent).find(t => /Focus today/i.test(t)); focus = m ? m.replace(/^Focus today:\s*/i, "") : ""; } catch (e) { }
@@ -573,7 +567,7 @@ $("#t-roles").addEventListener("change", e => { const a = e.target.closest("[dat
 $("#team").addEventListener("click", e => {
   const pp = e.target.closest("[data-pop]"); if (pp) { const [n, k] = pp.dataset.pop.split("|"), id = (team.who[n] || [])[+k], r = ROLES.find(x => x.id === id);
     $("#t-pop-h").textContent = `${n} · ${+k ? "2nd" : "1st"} role`;
-    $("#t-pop-b").innerHTML = id === "off" ? "<p>Off today.</p>" : r ? `<p><b>${esc(r.n)}</b></p><div class="lb">Task</div><p>${esc(taskOf(r).main)}</p><div class="lb">Then</div><p>${esc(taskOf(r).second)}</p>` : "<p>No role chosen yet.</p>";
+    popRole = r ? r.id : ""; drawPop(false);
     $("#t-pop").hidden = false; return; }
   const ed = e.target.closest("[data-edit]"); if (ed) { editRole = ed.dataset.edit; drawTeam(); return; }
   const dn = e.target.closest("[data-done]"); if (dn) { const id = dn.dataset.done, r = ROLES.find(x => x.id === id), m = $(`[data-tm="${id}"]`).value.trim(), s = $(`[data-ts="${id}"]`).value.trim();
@@ -581,7 +575,22 @@ $("#team").addEventListener("click", e => {
   const rs = e.target.closest("[data-reset]"); if (rs) { delete staff.tasks[rs.dataset.reset]; editRole = ""; saveStaff(); drawTeam(); return; }
   const dl = e.target.closest("[data-del]"); if (dl) { if (!confirm(`Remove ${dl.dataset.del} from the staff list?`)) return; staff.names = (staff.names || []).filter(x => x.n !== dl.dataset.del); delete team.who[dl.dataset.del]; saveStaff(); drawTeam(); return; }
 });
-$("#t-pop").onclick = e => { if (e.target.id === "t-pop" || e.target.closest("[data-popx]")) $("#t-pop").hidden = true; };
+let popRole = "";
+function drawPop(edit) {
+  const r = ROLES.find(x => x.id === popRole); if (!r) { $("#t-pop-b").innerHTML = "<p>Off today, or no role chosen yet.</p>"; return; }
+  const t = taskOf(r);
+  $("#t-pop-b").innerHTML = `<p><b>${esc(r.n)}</b></p>` + (edit
+    ? `<label>Task<textarea id="pp-m">${esc(t.main)}</textarea></label><label>Then<textarea id="pp-s">${esc(t.second)}</textarea></label><div><button class="btn" type="button" data-ppsave>Save task</button> <button class="lnk" type="button" data-ppreset>Back to SOP</button></div>`
+    : `<div class="lb">Task</div><p>${esc(t.main)}</p><div class="lb">Then</div><p>${esc(t.second)}</p><div><button class="lnk" type="button" data-ppedit>${t.changed ? "Changed · edit" : "Edit task"}</button></div>`);
+}
+$("#t-pop").onclick = e => {
+  if (e.target.id === "t-pop" || e.target.closest("[data-popx]")) { $("#t-pop").hidden = true; return; }
+  if (e.target.closest("[data-ppedit]")) { drawPop(true); return; }
+  const r = ROLES.find(x => x.id === popRole); if (!r) return;
+  if (e.target.closest("[data-ppsave]")) { const m = $("#pp-m").value.trim(), s = $("#pp-s").value.trim();
+    if (m === r.main && s === r.second) delete staff.tasks[r.id]; else staff.tasks[r.id] = { main: m || r.main, second: s || r.second }; saveStaff(); drawPop(false); drawTeam(); return; }
+  if (e.target.closest("[data-ppreset]")) { delete staff.tasks[r.id]; saveStaff(); drawPop(false); drawTeam(); }
+};
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("#t-pop").hidden = true; });
 $("#t-new").onkeydown = e => { if (e.key === "Enter") $("#t-add").click(); };
 $("#t-add").onclick = () => { const n = $("#t-new").value.trim().slice(0, 30); if (!n) return; if (!(staff.names || []).some(x => x.n.toLowerCase() === n.toLowerCase())) (staff.names = staff.names || []).push({ n, t: $("#t-type").value }); $("#t-new").value = ""; saveStaff(); drawTeam(); };
