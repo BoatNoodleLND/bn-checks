@@ -10,6 +10,7 @@
 .rk{font:700 12px var(--body);color:var(--soft);width:22px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);align-items:center;margin-top:8px}.legend .dot{width:20px;height:20px;font-size:11px}
 @media(max-width:600px){.hm{display:none}}
+.kpi b.neg{color:#B45309}.kpi b.pos{color:var(--green2)}
 .vision{font-size:13px;color:var(--soft)}.vision b{color:var(--green)}
 </style></head>
 <body class="dsh">
@@ -23,19 +24,19 @@
 <section class="hello"><div><h1 id="hi">Good morning</h1><p id="sub">All outlets</p></div><p class="vision">Our vision: <b>the No.1 Thai Noodle Experience Brand in the World</b></p></section>
 <div class="kpis" id="kpis"></div>
 <div class="grid">
- <section class="card s7" id="c-sales" data-v="sales">
+ <section class="card s12" id="c-sales" data-full="1" data-v="sales">
   <div class="ch"><h2>💰 Sales performance</h2><div class="r"><span class="note" id="s-note"></span></div></div>
   <div class="scroll"><table class="t" id="s-t"></table></div>
-  <p class="note" style="margin-top:8px">Gross sales of the last day in each outlet's Daily Scorecard. Tap an outlet to open its scorecard.</p>
+  <p class="note" style="margin-top:8px">Gross sales from each outlet's Daily Scorecard: month to date and its last day. LY = last year, same days. Tap an outlet to open its scorecard.</p>
+ </section>
+ <section class="card s7" id="c-checks" data-v="checks">
+  <div class="ch"><h2>✅ Daily check: who has done it</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All outlets</button><button class="vbtn" data-f="miss" type="button">Not done only</button></div></div>
+  <div class="scroll"><table class="t" id="k-t"></table></div>
+  <div class="legend"><span><span class="dot g">✓</span> Done</span><span><span class="dot r">✗</span> Not done</span><span><span class="dot w">·</span> Not due yet / not needed</span><span>Food safety morning by 12 pm · evening from 6 pm · Pest Walk daily at <span id="pwd"></span></span></div>
  </section>
  <section class="card s5" id="c-issues" data-v="issues">
   <div class="ch"><h2>🚨 Critical issues</h2><div class="r chips" id="i-f"><button class="vbtn on" data-f="open" type="button">Open</button><button class="vbtn" data-f="all" type="button">All</button></div></div>
   <div class="scroll" id="i-list"></div>
- </section>
- <section class="card s12" id="c-checks" data-v="checks">
-  <div class="ch"><h2>✅ Daily check: who has done it</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All outlets</button><button class="vbtn" data-f="miss" type="button">Not done only</button></div></div>
-  <div class="scroll"><table class="t" id="k-t"></table></div>
-  <div class="legend"><span><span class="dot g">✓</span> Done</span><span><span class="dot r">✗</span> Not done</span><span><span class="dot w">·</span> Not due yet / not needed</span><span>Food safety morning by 12 pm · evening from 6 pm · Pest Walk daily at <span id="pwd"></span></span></div>
  </section>
 </div>
 <p class="note">Updates every minute from the shared record (Daily Check, Pest Walk, Daily Scorecard).</p>
@@ -50,12 +51,16 @@ const OUT = (BN_CONFIG.OUTLETS || []).slice(), PWD = (BN_CONFIG.PEST_WALK_DAILY 
 const tm = x => { const t = x && (x.savedAt || x._saved || ""); const d = t ? new Date(t) : null; return d && !isNaN(d) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : ""; };
 const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 const daysAgo = d => Math.round((new Date(today() + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5);
-let D = { idx: [], fs: [], ck: [], pw: [], pc: [] }, view = "all", iF = "open", kF = "all";
+let D = { idx: [], fs: [], ck: [], pw: [], pc: [], rec: {} }, view = "all", iF = "open", kF = "all";
 $("day").value = today(); $("pwd").textContent = (BN_CONFIG.PEST_WALK_DAILY || ["TRX"]).join(", ");
 
 async function load() {
   const get = async c => { try { return (await S.collection(c).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x); } catch (e) { return []; } };
   [D.idx, D.fs, D.ck, D.pw, D.pc] = await Promise.all(["scorecard_index", "foodsafety", "checks", "pestwalk", "pestcase"].map(get));
+  draw();
+  // last year and last month are in the full record of each outlet's last day (not in the index)
+  await Promise.all(sales().map(async x => { const id = x.code + "_" + x.date; if (D.rec[id]) return;
+    try { const r = await S.collection("scorecard").doc(id).get(); if (r.exists) { const { gz, ...f } = r.data() || {}; D.rec[id] = f; } } catch (e) { } }));
   draw();
 }
 function openScorecard(code) {
@@ -66,7 +71,9 @@ function openScorecard(code) {
 // ---------- sales: the last day of each outlet's scorecard
 function sales() {
   const last = new Map(); D.idx.filter(x => x.code && x.date).forEach(x => { const o = last.get(x.code); if (!o || x.date > o.date) last.set(x.code, x); });
-  return [...last.values()].map(x => ({ ...x, p: x.target ? x.sales / x.target : 0, m: x.mtdTarget ? x.mtd / x.mtdTarget : 0 })).sort((a, b) => b.p - a.p);
+  return [...last.values()].map(x => { const r = D.rec[x.code + "_" + x.date] || {}, y = { ...x, ...r };
+    return { ...y, p: y.target ? y.sales / y.target : 0, m: y.mtdTarget ? y.mtd / y.mtdTarget : 0,
+      yoy: y.ly ? y.sales / y.ly - 1 : null, myoy: y.mtdLY ? y.mtd / y.mtdLY - 1 : null, mom: y.mtdLM && y.mtdLMCur ? y.mtdLMCur / y.mtdLM - 1 : null }; }).sort((a, b) => b.m - a.m);
 }
 // ---------- daily check status per outlet for the chosen day
 function checks(day) {
@@ -108,24 +115,30 @@ function draw() {
   $("hi").textContent = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + " 👋";
   $("sub").textContent = `All ${OUT.length} outlets · ${dayName(day)}${isToday ? " (today)" : ""}`;
   const SL = sales(), CK = checks(day), IS = issues(day), openIs = IS.filter(x => x.open);
-  // top cards
-  const sumS = SL.reduce((a, x) => a + (+x.sales || 0), 0), sumT = SL.reduce((a, x) => a + (+x.target || 0), 0), pS = sumT ? Math.round(sumS / sumT * 100) : 0;
-  const sumM = SL.reduce((a, x) => a + (+x.mtd || 0), 0), sumMT = SL.reduce((a, x) => a + (+x.mtdTarget || 0), 0), pM = sumMT ? Math.round(sumM / sumMT * 100) : 0;
+  // top cards: month to date vs target, vs last year (same days), vs last month (same days); then checks and issues
+  const sum = (L, k) => L.reduce((a, x) => a + (+x[k] || 0), 0), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const sumM = sum(SL, "mtd"), sumMT = sum(SL, "mtdTarget"), pM = pct(sumM, sumMT);
+  const LY = SL.filter(x => x.mtdLY), yA = sum(LY, "mtd"), yB = sum(LY, "mtdLY"), LM = SL.filter(x => x.mtdLM && x.mtdLMCur), mA = sum(LM, "mtdLMCur"), mB = sum(LM, "mtdLM");
+  const chg = (a, b) => b ? (a / b - 1) * 100 : null, sg = v => v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%";
+  const yv = chg(yA, yB), mv = chg(mA, mB), lmName = (d => new Date(d.getFullYear(), d.getMonth() - 1, 1))(new Date((SL.map(x => x.date).sort().pop() || today()) + "T12:00:00")).toLocaleDateString("en-GB", { month: "short" });
   const cDone = CK.reduce((a, r) => a + r.done, 0), cNeed = CK.reduce((a, r) => a + r.need, 0), full = CK.filter(r => r.done === r.need).length;
   const pcOpen = D.pc.filter(c => c.outlet && c.status !== "Closed").length;
   const bar = p => `<div class="bar2"><i style="width:${Math.min(100, p)}%"></i></div>`;
+  const up = v => v == null ? "off" : v >= 0 ? "" : "lo";
   $("kpis").innerHTML =
-    `<button class="kpi hero" type="button" data-go="sales"><span>Sales · ${SL.length} outlet${SL.length === 1 ? "" : "s"} with a scorecard</span><b>RM ${fmt(sumS)}</b><small>Target RM ${fmt(sumT)}</small>${bar(pS)}<em class="tag${pS < 100 ? " lo" : ""}">${pS}% of target</em></button>`
-    + `<button class="kpi" type="button" data-go="sales"><span>Month to date</span><b>RM ${fmt(sumM)}</b><small>Target RM ${fmt(sumMT)}</small>${bar(pM)}<em class="tag${pM < 100 ? " lo" : ""}">${pM}% of target</em></button>`
+    `<button class="kpi hero" type="button" data-go="sales"><span>MTD sales vs target · ${SL.length} outlet${SL.length === 1 ? "" : "s"}</span><b>RM ${fmt(sumM)}</b><small>Target RM ${fmt(sumMT)}</small>${bar(pM)}<em class="tag${pM < 100 ? " lo" : ""}">${pM}% of target</em></button>`
+    + `<button class="kpi" type="button" data-go="sales"><span>MTD vs last year</span><b class="${yv != null && yv < 0 ? "neg" : "pos"}">${sg(yv)}</b><small>${yB ? `RM ${fmt(yA)} vs RM ${fmt(yB)}` : "No last year data yet"}</small><em class="tag ${up(yv)}">same days last year</em></button>`
+    + `<button class="kpi" type="button" data-go="sales"><span>MTD vs last month</span><b class="${mv != null && mv < 0 ? "neg" : "pos"}">${sg(mv)}</b><small>${mB ? `RM ${fmt(mA)} vs RM ${fmt(mB)}` : "No last month data yet"}</small><em class="tag ${up(mv)}">same days in ${lmName}</em></button>`
     + `<button class="kpi" type="button" data-go="checks"><span>Daily checks done</span><b>${cDone} / ${cNeed}</b><small>${full} of ${CK.length} outlets did all</small>${bar(cNeed ? cDone / cNeed * 100 : 0)}</button>`
     + `<button class="kpi${openIs.length ? " alert" : ""}" type="button" data-go="issues"><span>Critical issues open</span><b>${openIs.length}</b><small>${pcOpen} pest case${pcOpen === 1 ? "" : "s"} not closed</small></button>`;
   // sales table
   $("s-note").textContent = SL.length ? `${SL.length} of ${OUT.length} outlets` : "";
-  $("s-t").innerHTML = SL.length ? `<tr><th></th><th>Outlet</th><th class="n">Sales (RM)</th><th class="n hm">Target</th><th style="min-width:110px">vs target</th><th class="n hm">MTD</th></tr>` + SL.map((x, i) => {
-    const p = Math.round(x.p * 100), m = Math.round(x.m * 100);
-    return `<tr><td class="rk">${i + 1}</td><td><button class="oname" type="button" data-sc="${esc(x.code)}">${esc(x.outlet)}</button><small>${esc(x.label || x.date)}</small></td><td class="n"><b>${fmt(x.sales)}</b></td><td class="n hm">${fmt(x.target)}</td>`
-      + `<td><div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="flex:1"><i class="${p < 100 ? "lo" : ""}" style="width:${Math.min(100, p)}%"></i></div><span class="tag ${p < 100 ? "lo" : ""}">${p}%</span></div></td><td class="n hm">${m}%<small>RM ${fmt(x.mtd)}</small></td></tr>`;
-  }).join("") : `<tr><td class="empty">No Daily Scorecard saved yet.</td></tr>`;
+  const pc1 = v => v == null ? '<span class="tag off">–</span>' : `<span class="tag ${v < 0 ? "lo" : ""}">${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(0)}%</span>`;
+  const tb = p => `<div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="flex:1"><i class="${p < 100 ? "lo" : ""}" style="width:${Math.min(100, p)}%"></i></div><span class="tag ${p < 100 ? "lo" : ""}">${p}%</span></div>`;
+  $("s-t").innerHTML = SL.length ? `<tr><th></th><th>Outlet</th><th class="n">MTD (RM)</th><th style="min-width:110px">MTD vs target</th><th class="c">MTD vs LY</th><th class="n hm">Last day (RM)</th><th class="hm" style="min-width:100px">Day vs target</th><th class="c hm">Day vs LY</th></tr>` + SL.map((x, i) =>
+    `<tr><td class="rk">${i + 1}</td><td><button class="oname" type="button" data-sc="${esc(x.code)}">${esc(x.outlet)}</button><small>1–${esc(String(+x.date.slice(8)))} ${esc(dayName(x.date).split(" ").pop())}</small></td>`
+    + `<td class="n"><b>${fmt(x.mtd)}</b><small>of ${fmt(x.mtdTarget)}</small></td><td>${tb(Math.round(x.m * 100))}</td><td class="c">${pc1(x.myoy)}</td>`
+    + `<td class="n hm">${fmt(x.sales)}<small>${esc(x.label || x.date)}</small></td><td class="hm">${tb(Math.round(x.p * 100))}</td><td class="c hm">${pc1(x.yoy)}</td></tr>`).join("") : `<tr><td class="empty">No Daily Scorecard saved yet.</td></tr>`;
   // daily check table
   const cell = (rec, due, need, extra) => !need ? '<span class="dot w">·</span><small>weekly</small>' : rec ? `<span class="dot g">✓</span><small>${esc(tm(rec))}${extra ? " · " + extra : ""}</small>` : due ? '<span class="dot r">✗</span>' : '<span class="dot w">·</span><small>not due</small>';
   const pc = v => typeof v === "number" ? Math.round(v * (v <= 1 ? 100 : 1)) + "%" : "";
@@ -142,7 +155,7 @@ function draw() {
 }
 function layout() {
   document.querySelectorAll("#views .vbtn").forEach(b => b.classList.toggle("on", b.dataset.v === view));
-  document.querySelectorAll(".grid>.card").forEach(c => { c.hidden = view !== "all" && c.dataset.v !== view; c.classList.toggle("s12", view !== "all" || c.id === "c-checks"); });
+  document.querySelectorAll(".grid>.card").forEach(c => { c.hidden = view !== "all" && c.dataset.v !== view; c.classList.toggle("s12", view !== "all" || !!c.dataset.full); });
   $("c-checks").querySelector(".scroll").style.maxHeight = view === "checks" ? "none" : "";
 }
 document.addEventListener("click", e => {
