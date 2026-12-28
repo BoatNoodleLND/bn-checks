@@ -59,7 +59,7 @@ body{background:#F1F3F1}
 .rg{font:700 12px var(--body);color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 @media(max-width:560px){.rgrid{grid-template-columns:1fr 1fr;gap:6px}.role{padding:8px}.role .tk{font-size:11.5px}.nm{font-size:12px;padding:2px 7px}.addn{max-width:100px}}
-.role{background:#FFF9EC;border:2px solid #F2C46B;border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;min-width:0}.role.ok{background:#EEF7F1;border-color:#1E7A4F}
+.role{background:#FFF9EC;border:2px solid #F2C46B;border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;min-width:0}.role.ok{background:#EEF7F1;border-color:#1E7A4F}.role.off{background:#F3F5F4;border-color:#D9E1DC;opacity:.75}.role select{width:100%;min-height:36px;padding:4px 8px;font:600 13px var(--body);border-radius:10px}.role .lb{font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
 .role .rn{font-weight:700;display:flex;justify-content:space-between;gap:6px;align-items:baseline}.role .rn small{font-weight:400;color:var(--soft);font-size:12px}
 .role .tk{font-size:12.5px;line-height:1.35;color:var(--ink)}.role .tk b{color:var(--green)}.role .tk .s2{color:var(--soft)}
 .role .who{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
@@ -93,7 +93,8 @@ body{background:#F1F3F1}
  <div class="box">
   <h2>Peak roles <small id="t-date"></small></h2>
   <div id="t-roles"></div>
-  <details><summary class="lnk">Staff (<span id="t-n">0</span>)</summary>
+  <details><summary class="lnk">Tasks by role (edit)</summary><div id="t-tasks" class="rgrid" style="margin-top:8px"></div></details>
+  <details><summary class="lnk">Add or remove staff (<span id="t-n">0</span>)</summary>
    <div style="display:grid;gap:8px;margin-top:8px"><div class="who" id="t-staff" style="display:flex;gap:6px;flex-wrap:wrap"></div>
    <div class="row2"><input id="t-new" maxlength="30" placeholder="New name"><select id="t-type"><option>Full time</option><option>Part time</option><option>Trooper</option></select></div>
    <button class="btn ghost" id="t-add" type="button">Add name</button></div>
@@ -496,11 +497,12 @@ const ROLES = window.BN_ROLES || [];
 let team = null, staff = { names: [], tasks: {} }, editRole = "";
 async function loadTeam() {
   if (!plan) return; const code = plan.code, id = plan.id, p0 = plan;
-  team = { roles: {}, word: "", fb: "", briefings: [] };
+  team = { who: {}, word: "", fb: "", briefings: [] };
   try { const r = await S.collection("staff").doc(code).get(); staff = r.exists ? { names: [], tasks: {}, ...r.data() } : { names: [], tasks: {} }; } catch (e) { }
-  try { const r = await S.collection("teamplan").doc(id).get(); if (r.exists) team = { ...team, ...r.data() }; } catch (e) { }
-  if (!Object.keys(team.roles || {}).length) {             // no roles yet for this day: start from the last day that has them
-    for (let n = 1; n <= 7; n++) { try { const r = await S.collection("teamplan").doc(code + "_" + addDays(plan.date, -n)).get(); if (r.exists && r.data().roles && Object.keys(r.data().roles).length) { team.roles = JSON.parse(JSON.stringify(r.data().roles)); team.copied = addDays(plan.date, -n); break; } } catch (e) { } }
+  const whoOf = d => { if (d.who && Object.keys(d.who).length) return JSON.parse(JSON.stringify(d.who)); const w = {}; Object.entries(d.roles || {}).forEach(([r, L]) => L.forEach(n => { if (!w[n]) w[n] = [r, ""]; })); return w; };
+  try { const r = await S.collection("teamplan").doc(id).get(); if (r.exists) { team = { ...team, ...r.data() }; team.who = whoOf(r.data()); } } catch (e) { }
+  if (!Object.keys(team.who).length) {                     // nothing yet for this day: start from the last day that has roles
+    for (let n = 1; n <= 7; n++) { try { const r = await S.collection("teamplan").doc(code + "_" + addDays(plan.date, -n)).get(); const w = r.exists ? whoOf(r.data()) : {}; if (Object.keys(w).length) { team.who = w; team.copied = addDays(plan.date, -n); break; } } catch (e) { } }
   }
   if (plan !== p0) return;
   $("#b-word").value = team.word || ""; $("#b-fb").value = team.fb || ""; $("#b-time").value = new Date(Date.now()).toTimeString().slice(0, 5);
@@ -513,26 +515,27 @@ function drawTeam() {
   if (!team) return;
   $("#t-date").textContent = dayName(plan.date);
   const names = (staff.names || []).map(x => x.n), typ = n => ((staff.names || []).find(x => x.n === n) || {}).t || "";
-  let h = "";
-  [...new Set(ROLES.map(r => r.g))].forEach(g => {
-    h += `<div class="rg">${esc(g)}</div><div class="rgrid">`;
-    ROLES.filter(r => r.g === g).forEach(r => {
-      const t = taskOf(r), who = team.roles[r.id] || [], free = names.filter(n => !who.includes(n));
-      h += `<div class="role${who.length ? " ok" : ""}"><div class="rn">${esc(r.n)}<small>${who.length || "–"}</small></div>`
-        + `<div class="who">${who.map(n => `<button class="nm${typ(n) === "Trooper" || typ(n) === "Part time" ? " t" : ""}" type="button" data-un="${r.id}|${esc(n)}">${esc(n)} <i>×</i></button>`).join("")}`
-        + `<select class="addn" data-to="${r.id}"><option value="">+ Add</option>${free.map(n => `<option>${esc(n)}</option>`).join("")}</select></div>`
-        + (editRole === r.id ? `<label class="tk">Task<textarea data-tm="${r.id}">${esc(t.main)}</textarea></label><label class="tk">Then<textarea data-ts="${r.id}">${esc(t.second)}</textarea></label><div><button class="lnk" type="button" data-done="${r.id}">Done</button> · <button class="lnk" type="button" data-reset="${r.id}">Back to SOP</button></div>`
-          : `<div class="tk">${esc(t.main)}</div><div class="tk s2">Then: ${esc(t.second)}</div><div><button class="lnk" type="button" data-edit="${r.id}">${t.changed ? "Changed · edit" : "Edit"}</button></div>`)
-        + `</div>`;
-    });
-    h += `</div>`;
+  const opt = (sel, first) => `<option value="">${first}</option><option value="off"${sel === "off" ? " selected" : ""}>Off today</option>` + [...new Set(ROLES.map(r => r.g))].map(g => `<optgroup label="${esc(g)}">${ROLES.filter(r => r.g === g).map(r => `<option value="${r.id}"${sel === r.id ? " selected" : ""}>${esc(r.n)}</option>`).join("")}</optgroup>`).join("");
+  const R = id => ROLES.find(r => r.id === id);
+  let h = `<div class="rgrid">`;
+  names.forEach(n => {
+    const [r1 = "", r2 = ""] = team.who[n] || [], off = r1 === "off", t1 = R(r1), t2 = R(r2);
+    h += `<div class="role${off ? " off" : r1 ? " ok" : ""}"><div class="rn">${esc(n)}<small>${esc(typ(n) === "Full time" ? "" : typ(n))}</small></div>`
+      + `<div class="lb">1st role</div><select data-r1="${esc(n)}">${opt(r1, "Choose…")}</select>${t1 ? `<div class="tk">${esc(taskOf(t1).main)}</div>` : ""}`
+      + (off ? "" : `<div class="lb">2nd role</div><select data-r2="${esc(n)}">${opt(r2, "None").replace('<option value="off">Off today</option>', "")}</select>${t2 ? `<div class="tk s2">${esc(taskOf(t2).main)}</div>` : ""}`)
+      + `</div>`;
   });
-  const filled = ROLES.filter(r => (team.roles[r.id] || []).length).length;
-  $("#t-roles").innerHTML = `<p class="note" style="margin:0 0 4px">${filled} of ${ROLES.length} filled · green = done, yellow = to fill</p>` + h;
+  h += `</div>`;
+  const on = names.filter(n => (team.who[n] || [])[0] && team.who[n][0] !== "off"), set = names.filter(n => (team.who[n] || [])[0]);
+  const used = new Set(on.map(n => team.who[n][0])), gap = ROLES.filter(r => !used.has(r.id)).map(r => r.n);
+  $("#t-roles").innerHTML = (names.length ? `<p class="note" style="margin:0 0 4px">${set.length} of ${names.length} done · green = done, yellow = to fill${gap.length && on.length ? `<br>No one as 1st role: ${esc(gap.join(", "))}` : ""}</p>` : `<p class="note">Add your staff names below first.</p>`) + h;
+  $("#t-tasks").innerHTML = ROLES.map(r => { const t = taskOf(r);
+    return `<div class="role"><div class="rn">${esc(r.n)}</div>` + (editRole === r.id ? `<label class="tk">Task<textarea data-tm="${r.id}">${esc(t.main)}</textarea></label><label class="tk">Then<textarea data-ts="${r.id}">${esc(t.second)}</textarea></label><div><button class="lnk" type="button" data-done="${r.id}">Done</button> · <button class="lnk" type="button" data-reset="${r.id}">Back to SOP</button></div>`
+      : `<div class="tk">${esc(t.main)}</div><div class="tk s2">Then: ${esc(t.second)}</div><div><button class="lnk" type="button" data-edit="${r.id}">${t.changed ? "Changed · edit" : "Edit"}</button></div>`) + `</div>`; }).join("");
   $("#t-n").textContent = names.length;
   $("#t-staff").innerHTML = (staff.names || []).map(x => `<button class="nm${x.t !== "Full time" ? " t" : ""}" type="button" data-del="${esc(x.n)}" title="Remove from the list">${esc(x.n)}${x.t !== "Full time" ? " · " + esc(x.t) : ""} <i>×</i></button>`).join("") || '<span class="note">No names yet. Add your team below.</span>';
   // briefing: 5 points from the data
-  const all = Object.values(team.roles || {}).flat(), wl = (latest && latest.date !== plan.date) ? latest : rec;
+  const all = Object.values(team.who || {}).filter(x => x[0] && x[0] !== "off"), wl = (latest && latest.date !== plan.date) ? latest : rec;
   let focus = ""; try { const d = new DOMParser().parseFromString((wl && wl.daily) || "", "text/html"), m = [...d.querySelectorAll(".msg p")].map(p => p.textContent).find(t => /Focus today/i.test(t)); focus = m ? m.replace(/^Focus today:\s*/i, "") : ""; } catch (e) { }
   const ups = (plan.v.up || []).map(id => (plan.c.ups.find(u => u.id === id) || {}).name).filter(Boolean);
   const pts = [
@@ -552,9 +555,9 @@ async function saveTeam(msgEl, okText) {
   try { await S.collection("teamplan").doc(plan.id).set({ ...rest, outlet: plan.outlet, code: plan.code, date: plan.date, savedAt: today().toISOString().slice(0, 16).replace("T", " ") });
     $(msgEl).textContent = S.pending() ? "No connection. Saved on this phone, will be sent later." : okText; team.copied = ""; } catch (e) { $(msgEl).textContent = "Not saved. Try again."; }
 }
-$("#t-roles").addEventListener("change", e => { const s = e.target.closest("[data-to]"); if (s && s.value) { (team.roles[s.dataset.to] = team.roles[s.dataset.to] || []).push(s.value); drawTeam(); } });
+$("#t-roles").addEventListener("change", e => { const a = e.target.closest("[data-r1]"), b = e.target.closest("[data-r2]"); if (!a && !b) return;
+  const n = (a || b).dataset[a ? "r1" : "r2"], w = team.who[n] = team.who[n] || ["", ""]; w[a ? 0 : 1] = (a || b).value; if (w[0] === "off") w[1] = ""; drawTeam(); });
 $("#team").addEventListener("click", e => {
-  const u = e.target.closest("[data-un]"); if (u) { const [r, n] = u.dataset.un.split("|"); team.roles[r] = (team.roles[r] || []).filter(x => x !== n); drawTeam(); return; }
   const ed = e.target.closest("[data-edit]"); if (ed) { editRole = ed.dataset.edit; drawTeam(); return; }
   const dn = e.target.closest("[data-done]"); if (dn) { const id = dn.dataset.done, r = ROLES.find(x => x.id === id), m = $(`[data-tm="${id}"]`).value.trim(), s = $(`[data-ts="${id}"]`).value.trim();
     if (m === r.main && s === r.second) delete staff.tasks[id]; else staff.tasks[id] = { main: m || r.main, second: s || r.second }; editRole = ""; saveStaff(); drawTeam(); return; }

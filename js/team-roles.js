@@ -2,8 +2,11 @@
 // Main and second tasks come from: Position Guide – Floor Station v2.0 (Academy, May 2024), adjusted for QR ordering at TRX,
 // and the Kitchen Training Module BN/TRN-KIT01 v1.0 draft (stations). The manager can change any task on the page;
 // the change is kept for the outlet. Edit this file to change the company default.
+// Manager, Assistant Manager and Team Leader tasks are a proposal (not in the Position Guide).
 window.BN_ROLES = [
-  { id: "mod", g: "Floor", n: "Manager on duty", main: "Watch the floor. Fix where it is stuck. Handle complaints.", second: "Help seat or serve." },
+  { id: "mod", g: "Manager", n: "Manager", main: "Watch the floor. Fix where it is stuck. Handle complaints.", second: "Help seat or serve." },
+  { id: "asm", g: "Manager", n: "Assistant Manager", main: "Watch the kitchen pass. Food out on time.", second: "Cover the station that is behind." },
+  { id: "tl", g: "Manager", n: "Team Leader", main: "Lead the floor team. Move staff to busy tables.", second: "Help Runner or Server." },
   { id: "host", g: "Floor", n: "Hostess", main: "Greet. Manage the queue. Seat guests.", second: "Reset tables." },
   { id: "server", g: "Floor", n: "Server", main: "Help QR order. Visit tables. Sell 1 item.", second: "Serve food. Clear plates." },
   { id: "runner", g: "Floor", n: "Runner", main: "Send food. Clear plates. Reset table in 2 min.", second: "Pack delivery orders." },
