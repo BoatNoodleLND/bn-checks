@@ -92,22 +92,21 @@ body{background:#F1F3F1}
 <section class="team" id="team" hidden>
  <div class="box">
   <h2>Peak roles <small id="t-date"></small></h2>
-  <p class="note" style="margin:0">Who does what at peak. Names stay for next time. Tasks: Position Guide and Kitchen SOP.</p>
   <div id="t-roles"></div>
-  <details><summary class="lnk">Staff list (<span id="t-n">0</span>)</summary>
+  <details><summary class="lnk">Staff (<span id="t-n">0</span>)</summary>
    <div style="display:grid;gap:8px;margin-top:8px"><div class="who" id="t-staff" style="display:flex;gap:6px;flex-wrap:wrap"></div>
    <div class="row2"><input id="t-new" maxlength="30" placeholder="New name"><select id="t-type"><option>Full time</option><option>Part time</option><option>Trooper</option></select></div>
    <button class="btn ghost" id="t-add" type="button">Add name</button></div>
   </details>
-  <button class="btn" id="t-save" type="button">Save roles for the team</button>
+  <button class="btn" id="t-save" type="button">Save roles</button>
   <p class="note" id="t-msg" role="status" style="margin:0"></p>
  </div>
  <div class="box">
   <h2>Briefing</h2>
-  <label>Word of the day<input id="b-word" maxlength="60" placeholder="e.g. Smile first"></label>
+  <label>Word of the day<input id="b-word" maxlength="60" placeholder="Smile first"></label>
   <ol class="bp" id="b-pts"></ol>
-  <label>My feedback to the team<textarea id="b-fb" maxlength="300" placeholder="e.g. Thank you Aina for the fast table reset yesterday"></textarea></label>
-  <div class="row2"><label>Briefing<select id="b-sess"><option>Before lunch</option><option>Before dinner</option><option>Other</option></select></label><label>Time<input id="b-time" type="time"></label></div>
+  <label>My feedback<textarea id="b-fb" maxlength="300" placeholder="Thank you Aina for the fast reset"></textarea></label>
+  <div class="row2"><label>When<select id="b-sess"><option>Before lunch</option><option>Before dinner</option><option>Other</option></select></label><label>Time<input id="b-time" type="time"></label></div>
   <button class="btn" id="b-save" type="button">Save briefing</button>
   <p class="note" id="b-msg" role="status" style="margin:0"></p>
   <div id="b-log"></div>
@@ -506,7 +505,7 @@ async function loadTeam() {
   if (plan !== p0) return;
   $("#b-word").value = team.word || ""; $("#b-fb").value = team.fb || ""; $("#b-time").value = new Date(Date.now()).toTimeString().slice(0, 5);
   $("#b-sess").value = today().getUTCHours() >= 15 ? "Before dinner" : "Before lunch";
-  $("#t-msg").textContent = team.copied ? `Names copied from ${dayName(team.copied)}. Change if needed, then save.` : ""; $("#b-msg").textContent = "";
+  $("#t-msg").textContent = team.copied ? `Names from ${dayName(team.copied)}.` : ""; $("#b-msg").textContent = "";
   draw();
 }
 const taskOf = r => ({ main: (staff.tasks[r.id] || {}).main || r.main, second: (staff.tasks[r.id] || {}).second || r.second, changed: !!staff.tasks[r.id] });
@@ -522,8 +521,8 @@ function drawTeam() {
       h += `<div class="role"><div class="rn">${esc(r.n)}<small>${who.length || "–"}</small></div>`
         + `<div class="who">${who.map(n => `<button class="nm${typ(n) === "Trooper" || typ(n) === "Part time" ? " t" : ""}" type="button" data-un="${r.id}|${esc(n)}">${esc(n)} <i>×</i></button>`).join("")}`
         + `<select class="addn" data-to="${r.id}"><option value="">+ Add</option>${free.map(n => `<option>${esc(n)}</option>`).join("")}</select></div>`
-        + (editRole === r.id ? `<label class="tk">Main<textarea data-tm="${r.id}">${esc(t.main)}</textarea></label><label class="tk">Second<textarea data-ts="${r.id}">${esc(t.second)}</textarea></label><div><button class="lnk" type="button" data-done="${r.id}">Done</button> · <button class="lnk" type="button" data-reset="${r.id}">Back to SOP</button></div>`
-          : `<div class="tk"><b>Main:</b> ${esc(t.main)}</div><div class="tk s2"><b style="color:var(--soft)">Second:</b> ${esc(t.second)}</div><div><button class="lnk" type="button" data-edit="${r.id}">Edit${t.changed ? " (changed)" : ""}</button></div>`)
+        + (editRole === r.id ? `<label class="tk">Task<textarea data-tm="${r.id}">${esc(t.main)}</textarea></label><label class="tk">Then<textarea data-ts="${r.id}">${esc(t.second)}</textarea></label><div><button class="lnk" type="button" data-done="${r.id}">Done</button> · <button class="lnk" type="button" data-reset="${r.id}">Back to SOP</button></div>`
+          : `<div class="tk">${esc(t.main)}</div><div class="tk s2">Then: ${esc(t.second)}</div><div><button class="lnk" type="button" data-edit="${r.id}">${t.changed ? "Changed · edit" : "Edit"}</button></div>`)
         + `</div>`;
     });
     h += `</div>`;
@@ -536,14 +535,14 @@ function drawTeam() {
   let focus = ""; try { const d = new DOMParser().parseFromString((wl && wl.daily) || "", "text/html"), m = [...d.querySelectorAll(".msg p")].map(p => p.textContent).find(t => /Focus today/i.test(t)); focus = m ? m.replace(/^Focus today:\s*/i, "") : ""; } catch (e) { }
   const ups = (plan.v.up || []).map(id => (plan.c.ups.find(u => u.id === id) || {}).name).filter(Boolean);
   const pts = [
-    wl ? `<b>Yesterday (${esc(dayName(wl.date))}):</b> RM ${fmt(wl.sales)} of RM ${fmt(wl.target)} (${wl.target ? Math.round(wl.sales / wl.target * 100) : 0}%) · ${wl.sales >= wl.target ? "WIN" : "below target"}` : "<b>Yesterday:</b> no result yet",
-    `<b>Today:</b> target RM ${fmt(plan.v.t)}, about ${Math.round(plan.v.t / plan.c.spend)} customers. Peak: lunch 12–2 pm, dinner 6–9 pm.`,
-    `<b>Peak roles:</b> ${all.length ? all.length + " staff placed. Say each name and their main task." : "not set yet."}`,
-    `<b>Fix today:</b> ${esc(focus || "the station or hour that lost most yesterday")}`,
-    `<b>Word of the day:</b> ${esc($("#b-word").value || "…")}${ups.length ? ` · <b>Sell:</b> ${esc(ups.join(" and "))}` : ""}`];
+    wl ? `<b>Yesterday:</b> RM ${fmt(wl.sales)} / ${fmt(wl.target)} (${wl.target ? Math.round(wl.sales / wl.target * 100) : 0}%)` : "<b>Yesterday:</b> –",
+    `<b>Today:</b> RM ${fmt(plan.v.t)} · ${Math.round(plan.v.t / plan.c.spend)} customers`,
+    `<b>Roles:</b> ${all.length ? all.length + " staff. Say name + task." : "not set"}`,
+    `<b>Fix:</b> ${esc(focus || "–")}`,
+    `<b>Word:</b> ${esc($("#b-word").value || "–")}${ups.length ? ` · <b>Sell:</b> ${esc(ups.join(", "))}` : ""}`];
   $("#b-pts").innerHTML = pts.map(x => `<li>${x}</li>`).join("");
   const B = team.briefings || [];
-  $("#b-log").innerHTML = `<div class="rg">Done today: ${B.length}${B.length ? "" : " (at least 1 a day)"}</div>` + B.map(b => `<div class="bl"><b>${esc(b.session)} · ${esc(b.time)}</b>${b.by ? ` <small class="note">${esc(b.by)}</small>` : ""}</div>`).join("");
+  $("#b-log").innerHTML = `<div class="rg">Done today: ${B.length}${B.length ? "" : " (min 1)"}</div>` + B.map(b => `<div class="bl"><b>${esc(b.session)} · ${esc(b.time)}</b>${b.by ? ` <small class="note">${esc(b.by)}</small>` : ""}</div>`).join("");
 }
 async function saveStaff() { try { await S.collection("staff").doc(plan.code).set({ outlet: plan.outlet, code: plan.code, names: staff.names || [], tasks: staff.tasks || {}, savedAt: today().toISOString().slice(0, 16).replace("T", " ") }); } catch (e) { } }
 async function saveTeam(msgEl, okText) {
@@ -562,13 +561,13 @@ $("#team").addEventListener("click", e => {
   const dl = e.target.closest("[data-del]"); if (dl) { staff.names = (staff.names || []).filter(x => x.n !== dl.dataset.del); saveStaff(); drawTeam(); return; }
 });
 $("#t-add").onclick = () => { const n = $("#t-new").value.trim().slice(0, 30); if (!n) return; if (!(staff.names || []).some(x => x.n.toLowerCase() === n.toLowerCase())) (staff.names = staff.names || []).push({ n, t: $("#t-type").value }); $("#t-new").value = ""; saveStaff(); drawTeam(); };
-$("#t-save").onclick = () => saveTeam("#t-msg", "Roles saved for the team.");
+$("#t-save").onclick = () => saveTeam("#t-msg", "Saved.");
 $("#b-word").oninput = () => drawTeam();
 $("#b-save").onclick = async () => {
   if (!plan || !team) return;
   const t = $("#b-time").value || new Date().toTimeString().slice(0, 5);
   (team.briefings = team.briefings || []).push({ session: $("#b-sess").value, time: t, by: ls.get("bn-prep-by", "") });
-  await saveTeam("#b-msg", "Briefing saved. The DC can see it."); drawTeam();
+  await saveTeam("#b-msg", "Saved."); drawTeam();
 };
 loadIndex();
 </script>
