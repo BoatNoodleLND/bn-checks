@@ -160,7 +160,7 @@ function draw() {
   const pc1 = v => v == null ? '<span class="tag off">–</span>' : `<span class="tag ${v < 0 ? "lo" : ""}">${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(0)}%</span>`;
   const tb = p => `<div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="flex:1"><i class="${p < 100 ? "lo" : ""}" style="width:${Math.min(100, p)}%"></i></div><span class="tag ${p < 100 ? "lo" : ""}">${p}%</span></div>`;
   $("s-t").innerHTML = SL.length ? `<tr><th></th><th>Outlet</th><th class="n">MTD (RM)</th><th style="min-width:110px">MTD vs target</th><th class="c">MTD vs LY</th><th class="n hm">${esc(SL[0] ? dayName(SL.map(x => x.date).sort().pop()) : "Last day")} (RM)</th><th class="hm" style="min-width:100px">Day vs target</th><th class="c hm">Day vs LY</th></tr>` + SL.map((x, i) =>
-    `<tr><td class="rk">${i + 1}</td><td><button class="oname" type="button" data-pick="${esc(x.outlet)}">${esc(x.outlet)}</button>${x.code ? ` <button class="oname" type="button" data-sc="${esc(x.code)}" title="Daily Scorecard">📊</button>` : ""}</td>`
+    `<tr><td class="rk">${i + 1}</td><td><button class="oname" type="button" data-pick="${esc(x.outlet)}">${esc(x.outlet)}</button></td>`
     + `<td class="n"><b>${fmt(x.mtd)}</b><small>of ${fmt(x.mtdTarget)}</small></td><td>${tb(Math.round(x.m * 100))}</td><td class="c">${pc1(x.myoy)}</td>`
     + `<td class="n hm">${fmt(x.sales)}</td><td class="hm">${tb(Math.round(x.p * 100))}</td><td class="c hm">${pc1(x.yoy)}</td></tr>`).join("") : `<tr><td class="empty">No Daily Scorecard saved yet.</td></tr>`;
   drawSales(SL, O);
