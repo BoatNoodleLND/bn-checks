@@ -73,7 +73,7 @@ table.t tr.me td{background:#FFF6DE}
 <section id="cases" hidden>
 <div class="box fbar noprint"><label>Outlet<select id="co"><option value="">All outlets</option></select></label><label>Type<select id="ct"><option value="">All types</option><option value="pest">Pest</option><option value="equip">Dishwasher / chemical</option><option value="food">Food safety</option></select></label><label>Status<select id="cs"><option value="act">Open and sent</option><option value="Open">Open</option><option value="Sent">Sent</option><option value="Closed">Closed</option><option value="">All</option></select></label></div>
 <div class="box noprint" style="display:grid;gap:8px"><span class="note"><b>Weekly list for a supplier:</b> all open and sent cases in one message.</span><div class="chips" id="wk"></div><p class="note" id="wkm" role="status"></p></div>
-<p class="note noprint">For each case: <b>Copy for WhatsApp</b> (or <b>Share with photos</b> on the phone), send it to the supplier, then tap <b>Sent to …</b>. When fixed, tap <b>Close case</b> and add an after photo.</p>
+<p class="note noprint">For each case: <b>Copy for WhatsApp</b> (or <b>Share with photos</b> on the phone), send it to the supplier, then tap <b>Sent to …</b> (tap both Saraya and Ecolab if you send to both). When fixed, tap <b>Close case</b> and add an after photo.</p>
 <div id="clist" style="display:grid;gap:10px"></div>
 <div class="box noprint fbar"><button class="btn ghost" id="print" type="button">🖨️ Print / save PDF</button><button class="btn ghost" id="csv" type="button">⬇️ Download Excel (CSV)</button></div>
 </section>
@@ -111,7 +111,9 @@ let K='pest';const pick={pest:[],equip:[],food:[]};const photos=[];
 const opt=o=>`<option>${esc(o)}</option>`;
 $('ro').innerHTML='<option value="">Choose outlet</option>'+OUT.map(opt).join('');$('co').innerHTML+=OUT.map(opt).join('');
 $('ro').value=q.get('outlet')||myOutlet()||'';$('rn').value=ls.get('bn-qa-name','');
-function setDC(){const o=$('ro').value;$('rdc').value=(Q.DC[o])||(ls.get('bn-qa-dc',{})[o])||'';}
+let TDC={};// outlet -> Area DC from the Sales Tracker (saved daily as allsales/latest)
+function setDC(){const o=$('ro').value;$('rdc').value=(TDC[o])||(Q.DC[o])||(ls.get('bn-qa-dc',{})[o])||'';}
+(async()=>{try{const r=await S.collection('allsales').doc('latest').get();if(r.exists&&Array.isArray(r.data().outlets))r.data().outlets.forEach(x=>{if(x&&x.outlet&&x.dc&&!/confirm/i.test(x.dc))TDC[x.outlet]=x.dc;});if(!$('rdc').value)setDC();}catch(e){}})();
 $('ro').onchange=setDC;setDC();
 function now(){const d=new Date();$('rd').value=today();$('rt').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`;}now();
 const chips=(el,list,k,multi)=>{$(el).innerHTML=list.map(x=>`<button type="button" data-c="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('');
@@ -147,7 +149,8 @@ let CASES=[];
 async function loadCases(){await loadPermits();try{const r=await S.collection('qacase').get();CASES=r.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.outlet);}catch(e){}drawWeek();drawCases();}
 ['co','ct','cs'].forEach(x=>$(x).onchange=drawCases);
 function shown(){const o=$('co').value,t=$('ct').value,s=$('cs').value;return CASES.filter(c=>(!o||c.outlet===o)&&(!t||c.type===t)&&(s===''||(s==='act'?c.status!=='Closed':c.status===s))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));}
-function teamOf(c){return c.team||(c.type==='pest'?'Rentokil':'');}
+function teamsOf(c){return c.teams&&c.teams.length?c.teams:c.team?String(c.team).split(' + '):(c.type==='pest'?['Rentokil']:[]);}
+function teamOf(c){return teamsOf(c).join(' + ');}
 function text(c){const L=[];const up=s=>String(s||'').toUpperCase();const n=(c.photos||[]).length;
  if(c.type==='pest'){L.push('Daily Pest Reporting','Report No: '+c.id,'Outlet: BN '+up(c.outlet),'Report Date: '+dmy(c.date)+(c.time?' '+ampm(c.time):''),'Report By: '+c.by,'DC: '+(c.dc||'-'),'Issue Detail: '+(c.pest||[]).join(', '),'Sighting Area/Equipment & Count (live + dead):');
   (c.areas||[]).forEach((a,i)=>L.push(`${i+1}. ${a.area}: ${[a.live?a.live+' live':'',a.dead?a.dead+' dead':''].filter(Boolean).join(', ')}`));if(c.where)L.push('Other place: '+c.where);
@@ -156,10 +159,10 @@ function text(c){const L=[];const up=s=>String(s||'').toUpperCase();const n=(c.p
  else{L.push('Food Safety Issue','Report No: '+c.id,'Outlet: BN '+up(c.outlet),'Date: '+dmy(c.date)+' '+ampm(c.time),'Report By: '+c.by,'DC: '+(c.dc||'-'),'Issue: '+c.cat,'Detail: '+c.desc,'Photo: '+n+' attached','Request: '+Q.REQUEST.food);}
  L.push('','Boat Noodle QA · bn-checks');return L.join('\n');}
 function teams(c){return Q.TEAM[c.type]||[];}
-function drawCases(){const L=shown();$('clist').innerHTML=L.length?L.map(c=>{const st=c.status==='Sent'?'Sent to '+(c.team||'team'):c.status;
+function drawCases(){const L=shown();$('clist').innerHTML=L.length?L.map(c=>{const st=c.status==='Sent'?'Sent to '+(teamOf(c)||'team'):c.status;
  return `<div class="case" data-id="${esc(c.id)}"><div class="hd"><span class="stt ${esc(c.status)}">${esc(st)}</span>${c.urgent&&c.status!=='Closed'?'<span class="stt Urgent">Urgent</span>':''}<b>${esc(c.outlet)} · ${esc(TYPE[c.type])}</b><span class="note">${esc(c.id)} · ${esc(nice(c.date))} ${esc(ampm(c.time))} · by ${esc(c.by)}</span></div>
  <pre>${esc(text(c))}</pre><div class="ph">${(c.photos||[]).map(p=>`<img data-p="${esc(p)}" alt="Photo">`).join('')}${c.after?`<img data-p="${esc(c.after)}" alt="After photo">`:''}</div>
- ${c.visitDate?`<div class="note">Visit: <b>${esc(nice(c.visitDate))}${c.visitTime?' '+esc(ampm(c.visitTime)):''}</b> ${pBadge('case_'+c.id)}${permitView('case_'+c.id)}</div>`:''}${c.type==='pest'&&!c.visitDate?'':''}${c.status==='Closed'?`<div class="note">✅ Closed ${esc(c.closedAt||'')} by ${esc(c.closedBy||'')}: ${esc(c.action||'')}</div>`:`<div class="act noprint"><button type="button" class="btn ghost" data-copy>📋 Copy for WhatsApp</button><button type="button" class="btn ghost" data-share>📤 Share with photos</button>${teams(c).map(t=>`<button type="button" class="btn ghost" data-send="${esc(t)}">Sent to ${esc(t)}</button>`).join('')}<button type="button" class="btn ghost" data-visit>📅 Set visit date</button>${pfile(PERMIT['case_'+c.id])?'<button type="button" class="btn ghost" data-sp>📄 Share permit</button>':''}<button type="button" class="btn" data-close>Close case</button></div><div class="cl"></div>`}</div>`;}).join(''):'<p class="note">No cases here.</p>';
+ ${c.visitDate?`<div class="note">Visit: <b>${esc(nice(c.visitDate))}${c.visitTime?' '+esc(ampm(c.visitTime)):''}</b> ${pBadge('case_'+c.id)}${permitView('case_'+c.id)}</div>`:''}${c.type==='pest'&&!c.visitDate?'':''}${c.status==='Closed'?`<div class="note">✅ Closed ${esc(c.closedAt||'')} by ${esc(c.closedBy||'')}: ${esc(c.action||'')}</div>`:`<div class="act noprint"><button type="button" class="btn ghost" data-copy>📋 Copy for WhatsApp</button><button type="button" class="btn ghost" data-share>📤 Share with photos</button>${teams(c).map(t=>{const on=c.status==='Sent'&&teamsOf(c).includes(t);return `<button type="button" class="btn ${on?'':'ghost'}" data-send="${esc(t)}" aria-pressed="${on}">${on?'✓ Sent to ':'Sent to '}${esc(t)}</button>`;}).join('')}<button type="button" class="btn ghost" data-visit>📅 Set visit date</button>${pfile(PERMIT['case_'+c.id])?'<button type="button" class="btn ghost" data-sp>📄 Share permit</button>':''}<button type="button" class="btn" data-close>Close case</button></div><div class="cl"></div>`}</div>`;}).join(''):'<p class="note">No cases here.</p>';
  $$('#clist img[data-p]').forEach(loadImg);}
 const IMG={};async function getImg(id){if(!(id in IMG)){try{const r=await S.collection('photos').doc(id).get();IMG[id]=r.exists&&r.data().img||'';}catch(e){IMG[id]='';}}return IMG[id];}
 async function loadImg(el){const s=await getImg(el.dataset.p);if(s)el.src=s;else el.alt='Photo not found';}
@@ -173,7 +176,7 @@ $('clist').addEventListener('click',async e=>{const cd=e.target.closest('.case')
  if(e.target.closest('[data-visit]')){cd.querySelector('.cl').innerHTML=`<div class="det"><span class="note">Date the supplier or contractor will come. The outlet then sees it and applies the mall permit.</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Date<input type="date" data-vd value="${esc(c.visitDate||'')}"></label><label>Time<input type="time" data-vt value="${esc(c.visitTime||'')}"></label></div><button type="button" class="btn" data-vs>Save visit date</button></div>`;return;}
  if(e.target.closest('[data-vs]')){const d=cd.querySelector('[data-vd]').value;if(!d)return;Object.assign(c,{visitDate:d,visitTime:cd.querySelector('[data-vt]').value});await save(c);drawCases();return;}
  if(e.target.closest('[data-sp]')){await sharePermit('case_'+c.id,`Mall permit for ${c.id} · BN ${c.outlet} · visit ${dmy(c.visitDate)}${c.visitTime?' '+ampm(c.visitTime):''}`);return;}
- const sd=e.target.closest('[data-send]');if(sd){Object.assign(c,{status:'Sent',team:sd.dataset.send,sentAt:today()});await save(c);drawCases();drawWeek();return;}
+ const sd=e.target.closest('[data-send]');if(sd){const t=sd.dataset.send;let T=c.status==='Sent'?teamsOf(c).slice():[];T=T.includes(t)?T.filter(x=>x!==t):[...T,t];Object.assign(c,T.length?{status:'Sent',teams:T,team:T.join(' + '),sentAt:c.sentAt||today()}:{status:'Open',teams:[],team:''});await save(c);drawCases();drawWeek();return;}
  if(e.target.closest('[data-close]')){cd.querySelector('.cl').innerHTML=`<div class="det"><label>What was done?<textarea rows="2" maxlength="300" data-a placeholder="e.g. Rentokil treated the dishwasher area; supplier fixed the pump"></textarea></label><label>Closed by<input data-b maxlength="40" value="${esc(ls.get('bn-qa-name',''))}"></label><div class="cam"><label class="btn">📷 After photo<input type="file" accept="image/*" capture="environment" data-ev></label><img data-evimg hidden alt="After photo"></div><button type="button" class="btn" data-done>✅ Close case</button><span class="note" data-m></span></div>`;return;}
  if(e.target.closest('[data-done]')){const a=cd.querySelector('[data-a]').value.trim(),b=cd.querySelector('[data-b]').value.trim(),ev=cd.querySelector('[data-evimg]');const m=cd.querySelector('[data-m]');
   if(!a||!b||ev.hidden){m.textContent='Please write what was done, your name, and add an after photo.';return;}
@@ -182,8 +185,8 @@ $('clist').addEventListener('click',async e=>{const cd=e.target.closest('.case')
 $('clist').addEventListener('change',async e=>{const f=e.target.closest('[data-ev]');if(!f||!f.files[0])return;const im=f.closest('.cam').querySelector('[data-evimg]');im.src=await shrink(f.files[0]);im.hidden=false;});
 async function save(c){const {id,...d}=c;await S.collection('qacase').doc(id).set(d);}
 function drawWeek(){const all=[...new Set(Object.values(Q.TEAM).flat())];const open=CASES.filter(c=>c.status!=='Closed');
- $('wk').innerHTML=all.map(t=>{const n=open.filter(c=>(c.team||teamOf(c))===t).length;return `<button type="button" data-w="${esc(t)}" aria-pressed="false">${esc(t)} · ${n}</button>`;}).join('');}
-$('wk').onclick=async e=>{const b=e.target.closest('[data-w]');if(!b)return;const t=b.dataset.w;const L=CASES.filter(c=>c.status!=='Closed'&&(c.team||teamOf(c))===t).sort((a,b)=>a.date.localeCompare(b.date));
+ $('wk').innerHTML=all.map(t=>{const n=open.filter(c=>teamsOf(c).includes(t)).length;return `<button type="button" data-w="${esc(t)}" aria-pressed="false">${esc(t)} · ${n}</button>`;}).join('');}
+$('wk').onclick=async e=>{const b=e.target.closest('[data-w]');if(!b)return;const t=b.dataset.w;const L=CASES.filter(c=>c.status!=='Closed'&&teamsOf(c).includes(t)).sort((a,b)=>a.date.localeCompare(b.date));
  if(!L.length){$('wkm').textContent='No open cases for '+t+'.';return;}
  const days=c=>Math.round((new Date(today())-new Date(c.date))/864e5);
  const txt=[`Boat Noodle · open cases for ${t} (${nice(today())})`,'',...L.map((c,i)=>`${i+1}. ${c.id} · BN ${c.outlet} · ${c.type==='pest'?(c.pest||[]).join(', '):c.type==='equip'?c.equip:c.cat} · reported ${dmy(c.date)} (${days(c)} days)${c.urgent?' · URGENT':''}`),'','Please update the status for each case. Thank you.','Boat Noodle QA · bn-checks'].join('\n');
@@ -212,7 +215,7 @@ function drawMine(){const o=myOutlet();const el=$('mine');if(!o){el.innerHTML='<
  const {next,past}=nextVisit(o);let h=`<b>${esc(o)}</b> · `;h+=next?`next pest treatment: <b>${esc(nice(next.date))}, ${esc(ampm(next.time))}</b> (Rentokil${next.sup?', supervisor '+esc(next.sup):''}). <a href="forms/pest-pre-treatment-checklist.pdf" target="_blank" rel="noopener">Pre-treatment checklist</a>`:'no treatment date in the schedule yet.';
  if(past)h+=`<div class="det" style="margin-top:8px"><b>Was the treatment on ${esc(nice(past.date))} done?</b><label>Your name<input id="vn" maxlength="40" value="${esc(ls.get('bn-qa-name',''))}"></label><div class="act" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-v="1">✅ Yes, done and report signed</button><button class="btn ghost" type="button" data-v="0">❌ No, Rentokil did not come</button></div><span class="note" id="vm"></span></div>`;
  const due=[];if(next)due.push({id:o+'_'+next.date,what:'Pest treatment (Rentokil)',date:next.date,time:next.time});
- CASES.filter(c=>c.outlet===o&&c.status!=='Closed'&&c.visitDate&&c.visitDate>=today()).forEach(c=>due.push({id:'case_'+c.id,what:(c.team||'Contractor')+' visit for '+c.id,date:c.visitDate,time:c.visitTime||''}));
+ CASES.filter(c=>c.outlet===o&&c.status!=='Closed'&&c.visitDate&&c.visitDate>=today()).forEach(c=>due.push({id:'case_'+c.id,what:(teamOf(c)||'Contractor')+' visit for '+c.id,date:c.visitDate,time:c.visitTime||''}));
  h+=due.map(x=>permitBox(x)).join('');
  el.innerHTML=h;bindPermit(el);el.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{const n=$('vn').value.trim();if(!n){$('vm').textContent='Please write your name.';return;}
   const id=o+'_'+past.date;const d={outlet:o,date:past.date,done:b.dataset.v==='1',by:n,savedAt:new Date().toISOString()};
