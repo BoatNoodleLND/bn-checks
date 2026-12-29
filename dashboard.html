@@ -14,13 +14,16 @@
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}.lg.ln{height:0;border-top:2px dashed #1f2a24;border-radius:0}.lg.dt{width:8px;height:8px;border-radius:50%;background:#9AA8A0}
 #c-sales{order:9}#od-t td:first-child{white-space:nowrap}.wk{display:grid;gap:10px}.wk div{background:#F1F3F1;border-radius:16px;padding:12px 14px}.wk b{display:block;font:700 22px var(--head)}.wk small{color:var(--soft);display:block}
 .vision{font-size:13px;color:var(--soft)}.vision b{color:var(--green)}
+.lbox{background:#F6F9F7;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.lbox span{font-size:12px;color:#5A6B62}.lbox b{font:700 24px var(--head,inherit)}.lbox small{font-size:11.5px;color:#5A6B62}
+.lbar{position:relative;display:flex;height:16px;border-radius:9px;background:#EDF1EE}.lbar i:first-child{border-radius:9px 0 0 9px}.lbar i{display:block;height:100%}.lbar s{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed #1f2a24}
+b.neg,small .neg,span.neg{color:var(--bad,#B3261E)}span.pos{color:var(--green2,#1E7A4F)}b.pos{color:var(--green2,#1E7A4F)}
 </style></head>
 <body class="dsh">
 <div class="dwrap">
 <header class="topbar">
  <a class="home" href="index.html" title="All checks" style="font-size:20px;text-decoration:none;padding:6px 8px">←</a>
  <div class="brand"><span class="logo">🍜</span><div><b>All outlets</b><small>Boat Noodle · HQ view</small></div></div>
- <nav class="views" id="views"><button class="vbtn on" data-v="all" type="button">Overview</button><button class="vbtn" data-v="sales" type="button">Sales</button><button class="vbtn" data-v="checks" type="button">Daily checks</button><button class="vbtn" data-v="issues" type="button">Critical issues</button></nav>
+ <nav class="views" id="views"><button class="vbtn on" data-v="all" type="button">Overview</button><button class="vbtn" data-v="sales" type="button">Sales</button><button class="vbtn" data-v="labor" type="button">Labor cost</button><button class="vbtn" data-v="checks" type="button">Daily checks</button><button class="vbtn" data-v="issues" type="button">Critical issues</button></nav>
  <div class="tools"><span class="bn-chip"></span><label class="sel">Day<input id="day" type="date"></label></div>
 </header>
 <section class="hello"><div><h1 id="hi">Good morning</h1><p id="sub">All outlets</p></div></section>
@@ -38,6 +41,12 @@
   <div class="ch"><h2>💰 Sales by outlet</h2><div class="r"><span class="note" id="s-note"></span></div></div>
   <div class="scroll"><table class="t" id="s-t"></table></div>
   <p class="note" style="margin-top:8px">Tap an outlet for details. LY = same dates last year. Source: Sales Tracker.</p>
+ </section>
+ <section class="card s12" id="c-labor" data-v="labor" data-full="1">
+  <div class="ch"><h2>👷 Labor cost · month to date</h2><div class="r"><span class="note" id="l-note"></span></div></div>
+  <div id="l-sum"></div>
+  <div class="scroll"><table class="t" id="l-t"></table></div>
+  <p class="note" style="margin-top:8px">Labor cost % = (regular + OT cost) ÷ gross sales + 2% others, same as the Labor Performance Tracker. OT is high at 1.5% of sales or more.</p>
  </section>
  <section class="card s7" id="c-checks" data-v="checks">
   <div class="ch"><h2>✅ Daily checks</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All</button><button class="vbtn" data-f="miss" type="button">Not done</button></div></div>
@@ -152,6 +161,7 @@ function draw() {
     `<button class="kpi hero" type="button" data-go="sales"><span>${O ? esc(O.outlet) : "MTD vs target"} · 1–${dd} ${esc(mon(end))}</span><b>RM ${fmt(sumM)}</b><small>Target RM ${fmt(sumMT)} · ${gap(sumM, sumMT)}</small>${bar(pM)}<em class="tag${sumM < sumMT ? " lo" : ""}">${p2(sumM, sumMT)} of target · ${arrow(sumM, sumMT)}</em></button>`
     + `<button class="kpi" type="button" data-go="sales"><span>vs last month · ${esc(mon(end, "m"))} 1–${dd}</span><b class="${mA < mB ? "neg" : "pos"}">${mB ? p2(mA, mB) : "–"}</b><small>${mB ? `RM ${fmt(mA)} vs RM ${fmt(mB)} · ${gap(mA, mB)}` : "No last month data yet"}</small><em class="tag ${!mB ? "off" : mA < mB ? "lo" : ""}">${arrow(mA, mB) || "MOM"}</em></button>`
     + `<button class="kpi" type="button" data-go="sales"><span>vs last year · ${esc(mon(end, "y"))} 1–${dd}${T && !O ? ` · ${T.lyOutlets} outlets` : ""}</span><b class="${yA < yB ? "neg" : "pos"}">${yB ? p2(yA, yB) : "–"}</b><small>${yB ? `RM ${fmt(yA)} vs RM ${fmt(yB)} · ${gap(yA, yB)}` : "No last year data yet"}</small><em class="tag ${!yB ? "off" : yA < yB ? "lo" : ""}">${arrow(yA, yB) || "YOY"}</em></button>`
+    + ytdKpi() + labKpi()
     + `<button class="kpi" type="button" data-go="checks"><span>Daily checks</span><b>${cDone} / ${cNeed}</b><small>${full} outlets all done</small>${bar(cNeed ? cDone / cNeed * 100 : 0)}</button>`
     + `<button class="kpi${openIs.length ? " alert" : ""}" type="button" data-go="issues"><span>Critical issues</span><b>${openIs.length}</b><small>${pcOpen} pest open</small></button>`;
   // sales table
@@ -159,11 +169,11 @@ function draw() {
   $("s-note").textContent = DS.length ? DS.map(([d, v]) => `${dayName(d)} RM ${fmt(v)}`).join(" · ") : SL.length ? `${SL.length} of ${OUT.length} outlets` : "";
   const pc1 = v => v == null ? '<span class="tag off">–</span>' : `<span class="tag ${v < 0 ? "lo" : ""}">${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(0)}%</span>`;
   const tb = p => `<div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="flex:1"><i class="${p < 100 ? "lo" : ""}" style="width:${Math.min(100, p)}%"></i></div><span class="tag ${p < 100 ? "lo" : ""}">${p}%</span></div>`;
-  $("s-t").innerHTML = SL.length ? `<tr><th></th><th>Outlet</th><th class="n">MTD (RM)</th><th style="min-width:110px">MTD vs target</th><th class="c">MTD vs LY</th><th class="n hm">${esc(SL[0] ? dayName(SL.map(x => x.date).sort().pop()) : "Last day")} (RM)</th><th class="hm" style="min-width:100px">Day vs target</th><th class="c hm">Day vs LY</th></tr>` + SL.map((x, i) =>
+  $("s-t").innerHTML = SL.length ? `<tr><th></th><th>Outlet</th><th class="n">MTD (RM)</th><th style="min-width:110px">MTD vs target</th><th class="c">MTD vs LY</th><th class="n">YTD (RM)</th><th class="c">YTD vs LY</th><th class="n hm">${esc(SL[0] ? dayName(SL.map(x => x.date).sort().pop()) : "Last day")} (RM)</th><th class="hm" style="min-width:100px">Day vs target</th><th class="c hm">Day vs LY</th></tr>` + SL.map((x, i) =>
     `<tr><td class="rk">${i + 1}</td><td><button class="oname" type="button" data-pick="${esc(x.outlet)}">${esc(x.outlet)}</button></td>`
-    + `<td class="n"><b>${fmt(x.mtd)}</b><small>of ${fmt(x.mtdTarget)}</small></td><td>${tb(Math.round(x.m * 100))}</td><td class="c">${pc1(x.myoy)}</td>`
+    + `<td class="n"><b>${fmt(x.mtd)}</b><small>of ${fmt(x.mtdTarget)}</small></td><td>${tb(Math.round(x.m * 100))}</td><td class="c">${pc1(x.myoy)}</td>` + ytdCells(x.outlet)
     + `<td class="n hm">${fmt(x.sales)}</td><td class="hm">${tb(Math.round(x.p * 100))}</td><td class="c hm">${pc1(x.yoy)}</td></tr>`).join("") : `<tr><td class="empty">No Daily Scorecard saved yet.</td></tr>`;
-  drawSales(SL, O);
+  drawSales(SL, O); drawLabor();
   // daily check table
   const cell = (rec, due, need, extra) => !need ? '<span class="dot w">·</span>' : rec ? `<span class="dot g">✓</span><small>${esc(tm(rec))}${extra ? " · " + extra : ""}</small>` : due ? '<span class="dot r">✗</span>' : '<span class="dot w">·</span><small>not due</small>';
   const pc = v => typeof v === "number" ? Math.round(v * (v <= 1 ? 100 : 1)) + "%" : "";
@@ -177,6 +187,43 @@ function draw() {
   $("i-list").innerHTML = IL.length ? IL.slice(0, 60).map(x => `<div class="iss"><span class="ic">${x.ic}</span><div class="tx"><b>${esc(x.o)} · ${esc(x.t)}</b><small>${esc(x.d)}</small><small>${esc(x.date ? dayName(x.date) : "")}</small></div><span class="tag ${x.st[1]}">${esc(x.st[0])}</span></div>`).join("")
     : `<div class="empty">No critical issue${iF === "open" ? " open" : ""}. 🎉</div>`;
   layout();
+}
+// ---------- year to date (Sales Tracker: closed months + this month to date) and labor cost (Labor Performance Tracker)
+const P1 = v => (v * 100).toFixed(1) + "%";
+function ytdKpi() {
+  const Y = D.all && D.all.ytd; if (!Y) return "";
+  const pT = Y.target ? Y.actual / Y.target : 0, vLY = Y.ly ? Y.actual / Y.ly - 1 : null;
+  return `<button class="kpi" type="button" data-go="sales"><span>Year to date · Jan–${esc(new Date((D.all.totals || {}).date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))} ${Y.year}</span><b>RM ${fmt(Y.actual)}</b><small>Target RM ${fmt(Y.target)} · ${Math.round(pT * 100)}%${vLY == null ? "" : ` · vs last year <span class="${vLY < 0 ? "neg" : "pos"}" style="font-weight:700">${vLY >= 0 ? "+" : "−"}${Math.abs(vLY * 100).toFixed(1)}%</span>`}</small><div class="bar2"><i style="width:${Math.min(100, pT * 100)}%"></i></div></button>`;
+}
+function ytdCells(o) {
+  const Y = D.all && D.all.ytd, v = Y && Y.outlets && Y.outlets[o]; if (!v) return '<td class="n">–</td><td class="c">–</td>';
+  const g = v[2] ? v[0] / v[2] - 1 : null;
+  return `<td class="n"><b>${fmt(v[0])}</b><small>of ${fmt(v[1])}</small></td><td class="c">${g == null ? '<span class="tag off">–</span>' : `<span class="tag ${g < 0 ? "lo" : ""}">${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(0)}%</span>`}</td>`;
+}
+function labKpi() {
+  const L = D.all && D.all.labor; if (!L) return "";
+  const t = L.target || {}, over = L.pct > (t.pct || .2);
+  return `<button class="kpi${over ? " alert" : ""}" type="button" data-go="labor"><span>Labor cost · MTD</span><b class="${over ? "neg" : "pos"}">${P1(L.pct)}</b><small>Target ${P1(t.pct || .2)} · Regular ${P1(L.regPct)} (RM ${fmt(L.reg)}) · OT ${P1(L.otPct)} (RM ${fmt(L.ot)})</small><div class="bar2"><i style="width:${Math.min(100, L.pct / (t.pct || .2) * 100)}%;${over ? "background:var(--bad)" : ""}"></i></div></button>`;
+}
+function drawLabor() {
+  const L = D.all && D.all.labor;
+  if (!L) { $("l-sum").innerHTML = '<div class="empty">No labor cost yet. It comes with the daily update from the Labor Performance Tracker.</div>'; $("l-t").innerHTML = ""; $("l-note").textContent = ""; return; }
+  const t = L.target || {}, tp = t.pct || .2, hi = t.otHigh || .015;
+  $("l-note").textContent = `1–${new Date(L.date + "T12:00:00").getDate()} ${new Date(L.date + "T12:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" })} · 29 COCO outlets · source: ${L.source || "Labor Performance Tracker"}`;
+  const seg = (v, c, lab) => `<i title="${esc(lab)}" style="width:${v / Math.max(L.pct, tp) * 100}%;background:${c}"></i>`;
+  $("l-sum").innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px">
+    <div class="lbox"><span>Total labor cost</span><b class="${L.pct > tp ? "neg" : "pos"}">${P1(L.pct)}</b><small>Target ${P1(tp)} · RM ${fmt(L.reg + L.ot + L.others)} of RM ${fmt(L.sales)} sales</small></div>
+    <div class="lbox"><span>Regular (normal hours)</span><b>${P1(L.regPct)}</b><small>RM ${fmt(L.reg)} · target ${P1(t.reg || .17)}</small></div>
+    <div class="lbox"><span>OT</span><b class="${L.otPct >= hi ? "neg" : "pos"}">${P1(L.otPct)}</b><small>RM ${fmt(L.ot)} · target ${P1(t.ot || .01)}</small></div>
+    <div class="lbox"><span>Others (fixed 2%)</span><b>2.0%</b><small>RM ${fmt(L.others)}</small></div></div>
+    <div class="lbar">${seg(L.regPct, "#1E7A4F", "Regular")}${seg(L.otPct, "#D98A3D", "OT")}${seg(.02, "#9AA8A0", "Others")}<s style="left:${tp / Math.max(L.pct, tp) * 100}%" title="Target"></s></div>
+    <div class="legend" style="margin:6px 0 12px"><span><i class="lg" style="background:#1E7A4F"></i>Regular</span><span><i class="lg" style="background:#D98A3D"></i>OT</span><span><i class="lg" style="background:#9AA8A0"></i>Others 2%</span><span><i class="lg ln"></i>Target ${P1(tp)}</span></div>`;
+  const O = (L.outlets || []).slice().sort((a, b) => b.pct - a.pct);
+  $("l-t").innerHTML = `<tr><th></th><th>Outlet</th><th>DC</th><th class="n">Sales MTD (RM)</th><th class="c">Labor cost %</th><th class="n">Regular (RM)</th><th class="n">OT (RM)</th><th class="c">OT h / day</th><th class="c">Status</th></tr>`
+    + O.map((x, i) => `<tr><td class="rk">${i + 1}</td><td><b>${esc(x.outlet)}</b></td><td>${esc(x.dc)}</td><td class="n">${fmt(x.sales)}</td>`
+      + `<td class="c"><span class="tag ${x.pct > tp ? "bad" : ""}">${P1(x.pct)}</span></td>`
+      + `<td class="n">${fmt(x.reg)}<small>${P1(x.regPct)}</small></td><td class="n">${fmt(x.ot)}<small class="${x.otPct >= hi ? "neg" : ""}">${P1(x.otPct)}${x.otPct >= hi ? " · high" : ""}</small></td>`
+      + `<td class="c">${x.otHday}</td><td class="c"><span class="tag ${/critical|lose/i.test(x.status) ? "bad" : /watch/i.test(x.status) ? "warn" : ""}">${esc(x.status || "–")}</span></td></tr>`).join("");
 }
 // ---------- Sales tab: daily chart, weekday vs weekend, by DC, and one outlet day by day
 function series(O) {                 // days of the month: actual, target, last year (and guests for one outlet)
