@@ -28,6 +28,7 @@
 /* Dashboard look (28 Dec 2026): grey page, white cards, pill tabs, start screen with today's tasks */
 :root{--bg:#F1F3F1!important}
 .wrap{max-width:1100px!important}
+.dlist{background:#fff;border-radius:22px;padding:6px 10px;overflow-x:auto}.dlist table{width:100%;border-collapse:collapse;font-size:14px}.dlist th,.dlist td{padding:8px 6px;border-bottom:1px solid #EEF1EF;text-align:center;white-space:nowrap}.dlist th{font-size:12px;color:#5A6B62!important;font-weight:600;background:#fff!important}.dlist td:first-child,.dlist th:first-child{text-align:left}.dlist tr.me td{background:#FFF6DE}.dlist .y{color:#1E7A4F;font-weight:700}.dlist .n{color:#B3261E;font-weight:700}.dlist .o{color:#9AA5A0}.dlist .sum{font-weight:700}
 .hub .kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .tabs{background:#fff;border-radius:22px;padding:4px;gap:4px}
 .tabs button,.tabs button[role=tab]{flex:0 1 auto!important;border:0!important;border-radius:999px!important;padding:8px 14px!important;background:transparent!important;color:var(--ink)!important;min-height:40px}
@@ -175,9 +176,9 @@ svg text{fill:var(--soft);font-family:var(--display)}
 <button role="tab" id="tab-fs" aria-selected="false">Food safety</button>
 <button role="tab" id="tab-clean" aria-selected="false">Cleaning</button>
 <button role="tab" id="tab-pest" aria-selected="false">Pest prep</button>
-<button type="button" id="tab-pw" data-pw>🐜 Pest Walk</button>
-<button role="tab" id="tab-lib" aria-selected="false">Guides</button>
-<button role="tab" id="tab-day" aria-selected="false">Today's score</button>
+<button type="button" id="tab-pw" data-pw>Pest Walk</button>
+<button role="tab" id="tab-lib" aria-selected="false" hidden>Guides</button>
+<button role="tab" id="tab-day" aria-selected="false" hidden>Today's score</button>
 <button role="tab" id="tab-card" aria-selected="false" hidden>All days</button>
 </div>
 
@@ -188,6 +189,10 @@ svg text{fill:var(--soft);font-family:var(--display)}
  <div class="kpis" id="hub-k"></div>
  <h3>What do you want to do?</h3>
  <div class="tasks" id="hub-t"></div>
+ <h3 id="hub-oh">All outlets today</h3>
+ <div class="dlist" id="hub-o"></div>
+ <h3 id="hub-dh">All days</h3>
+ <div class="dlist" id="hub-d"></div>
 </section>
 <div class="lang" role="group" aria-label="Language / Bahasa"><span class="lab2" data-noi18n>Language / Bahasa:</span><button data-lang="en" data-noi18n>English</button><button data-lang="ms" data-noi18n>Bahasa Melayu</button></div>
 <div class="oldhub" hidden style="display:none!important"><div class="cat"><h2 class="cath">✅ Daily checks</h2>
@@ -198,7 +203,7 @@ svg text{fill:var(--soft);font-family:var(--display)}
 </div></div>
 <div class="cat"><h2 class="cath">📝 Forms</h2>
 <div class="start">
-<button id="go-pest"><b>🐜 Before pest control treatment</b>16 steps to prepare the outlet before spraying and misting.<span>Pre-Treatment Checklist · QSCA · tick + PIC</span></button>
+<button id="go-pest"><b>Before pest control treatment</b>16 steps to prepare the outlet before spraying and misting.<span>Pre-Treatment Checklist · QSCA · tick + PIC</span></button>
 <div class="doclist"><a class="doc" href="forms/cleaning-schedule-GMP11-F02.pdf" target="_blank" rel="noopener">📄 Cleaning Schedule (print form)</a><a class="doc" href="forms/pest-pre-treatment-checklist.pdf" target="_blank" rel="noopener">📄 Pre-Treatment Pest Control Checklist (print form)</a></div>
 </div></div>
 <div class="cat"><h2 class="cath">📚 Quick guides for training</h2>
@@ -294,7 +299,7 @@ svg text{fill:var(--soft);font-family:var(--display)}
 <div class="row" style="border:0"><button class="btn" id="c-save" style="margin-left:0">Save cleaning</button><span class="msg" id="c-msg"></span></div>
 </div>
 <div id="v-pest" hidden><button class="back" data-go="home">← Start</button>
-<h2 style="margin-top:8px">🐜 Before pest control treatment</h2>
+<h2 style="margin-top:8px">Before pest control treatment</h2>
 <p class="hint">Pre-Treatment Pest Control Preparation Checklist (spraying and misting) · QSCA. Do all 16 before the pest control team starts. <a href="forms/pest-pre-treatment-checklist.pdf" target="_blank" rel="noopener">📄 Print form</a></p>
 <div class="box grid"><label>Outlet<select id="pp-outlet" class="outsel"></select></label><label>Treatment date<input id="pp-date" type="date"></label><label>Verified by (PIC)<input id="pp-pic" placeholder="Your name"></label></div>
 <div class="ppgrid" id="pp-items"></div>
@@ -971,16 +976,29 @@ applyLang();
   $('hub-k').innerHTML=`<div class="kpi hero"><span>Today's checks</span><b>${done} of ${need.length} done</b><div class="bar2"><i style="width:${done/need.length*100}%"></i></div><small>${next?'Next: '+esc(next):'All done today. Thank you! 🎉'}</small></div>`
    +`<div class="kpi"><span>🛡️ Food safety</span><b>${am?pc(am.pct)||'✓':'–'} · ${pm?pc(pm.pct)||'✓':'–'}</b><small>morning · evening</small></div>`
    +`<div class="kpi"><span>😊 Customer happiness</span><b>${gh?pc(gh.total)||'✓':'–'}</b><small>${gh?(+gh.mustNo?gh.mustNo+' must-pass fail: fix today':'no must-pass fail'):'not done yet'}</small></div>`
-   +`<div class="kpi${open?' alert':''}"><span>🐜 Pest cases not closed</span><b>${open}</b><small>${pwLast?'Last Pest Walk '+esc(pwLast.date):'No Pest Walk yet'}</small></div>`;
+   +`<div class="kpi${open?' alert':''}"><span>Pest cases not closed</span><b>${open}</b><small>${pwLast?'Last Pest Walk '+esc(pwLast.date):'No Pest Walk yet'}</small></div>`;
   const T=[
    {k:'fs',ic:'🛡️',t:'Food safety',d:'Morning 10–12 · evening 6–8 pm.',s:st(am,'Morning',hr>=12,pc(am&&am.pct))+st(pm,'Evening',hr>=20,pc(pm&&pm.pct)),todo:!am||(!pm&&hr>=18),done:am&&pm},
    {k:'form',ic:'😊',t:'Customer happiness',d:'Walk as a customer. About 20 min.',s:st(gh,'Done',hr>=18,pc(gh&&gh.total)),todo:!gh,done:!!gh},
-   {k:'pw',ic:'🐜',t:'Pest Walk',d:pwDaily?'Every day.':'Every week.',s:pwDaily?st(pw,'Today',hr>=18,pw?(pw.issues?pw.issues+' found':'clear'):''):`<span class="tag ${pwLast?'':'off'}">${pwLast?'Last walk '+esc(pwLast.date):'No walk yet'}</span>`,todo:pwDaily&&!pw,done:!!pw},
+   {k:'pw',ic:'🔦',t:'Pest Walk',d:pwDaily?'Every day.':'Every week.',s:pwDaily?st(pw,'Today',hr>=18,pw?(pw.issues?pw.issues+' found':'clear'):''):`<span class="tag ${pwLast?'':'off'}">${pwLast?'Last walk '+esc(pwLast.date):'No walk yet'}</span>`,todo:pwDaily&&!pw,done:!!pw},
    {k:'clean',ic:'🧽',t:'Cleaning schedule',d:"Tick today's cleaning.",s:''},
-   {k:'pest',ic:'🧴',t:'Before pest control treatment',d:'16 steps before spraying.',s:'<span class="tag off">On treatment day</span>'},
-   {k:'day',ic:'📊',t:"Today's score",d:'Results and fails.',s:''},
-   {k:'lib',ic:'📑',t:'Guides',d:'Training and QA documents.',s:''}];
-  $('hub-t').innerHTML=T.map(x=>`<button type="button" class="task${x.done?' done':x.todo?' todo':''}" data-task="${x.k}"><span class="tt"><span class="ic">${x.ic}</span><b>${esc(x.t)}</b></span><span class="ds">${esc(x.d)}</span>${x.s?`<span class="tst">${x.s}</span>`:''}<span class="go">${x.done?'Open again →':'Start →'}</span></button>`).join('');}
+   {k:'pest',ic:'🧴',t:'Before pest control treatment',d:'16 steps before spraying.',s:'<span class="tag off">On treatment day</span>'}];
+  $('hub-t').innerHTML=T.map(x=>`<button type="button" class="task${x.done?' done':x.todo?' todo':''}" data-task="${x.k}"><span class="tt"><span class="ic">${x.ic}</span><b>${esc(x.t)}</b></span><span class="ds">${esc(x.d)}</span>${x.s?`<span class="tst">${x.s}</span>`:''}<span class="go">${x.done?'Open again →':'Start →'}</span></button>`).join('');
+  drawLists(o,n,day,hr);}
+ function cell(rec,due,txt){return rec?`<span class="y">✓ ${esc(txt||'')}</span>`:due?'<span class="n">✗</span>':'<span class="o">○</span>';}
+ function row(name,n,day,hr,isToday){
+  const fs=D.fs.filter(x=>norm(x.outlet)===n&&x.date===day),am=fs.find(x=>x.session==='AM'),pm=fs.find(x=>x.session==='PM');
+  const gh=D.ck.find(x=>norm(x.outlet)===n&&x.date===day),pwD=PWD.includes(n),pw=D.pw.find(x=>norm(x.outlet)===n&&x.date===day);
+  const h=isToday?hr:24,need=[am,pm,gh].concat(pwD?[pw]:[]),done=need.filter(Boolean).length;
+  return `<td>${cell(am,h>=12,pc(am&&am.pct))}</td><td>${cell(pm,h>=20,pc(pm&&pm.pct))}</td><td>${cell(gh,h>=18,pc(gh&&gh.total))}</td><td>${pwD?cell(pw,h>=18,pw?(pw.issues?pw.issues+' found':'clear'):''):'<span class="o">weekly</span>'}</td><td class="sum">${done}/${need.length}</td>`;}
+ const HEAD='<th>Food safety AM</th><th>Food safety PM</th><th>Customer happiness</th><th>Pest Walk</th><th>Done</th>';
+ function drawLists(o,n,day,hr){
+  const OUT=((window.BN_CONFIG||{}).OUTLETS||[]).slice();
+  $('hub-o').innerHTML=`<table><tr><th>Outlet</th>${HEAD}</tr>${OUT.sort((a,b)=>(norm(b)===n)-(norm(a)===n)).map(x=>`<tr class="${norm(x)===n?'me':''}"><td><b>${esc(x)}</b></td>${row(x,norm(x),day,hr,true)}</tr>`).join('')}</table>`;
+  const ds=new Set([...D.fs,...D.ck,...D.pw].filter(x=>norm(x.outlet)===n&&x.date).map(x=>x.date));ds.add(day);
+  const days=[...ds].filter(d=>d<=day).sort().reverse();
+  $('hub-dh').textContent='All days · '+o;
+  $('hub-d').innerHTML=`<table><tr><th>Day</th>${HEAD}</tr>${days.map(d=>`<tr><td><b>${esc(new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b></td>${row(o,n,d,hr,d===day)}</tr>`).join('')}</table>`;}
  document.addEventListener('click',e=>{const t=e.target.closest('[data-task]');if(t){t.dataset.task==='pw'?openPW():show(t.dataset.task);return;}if(e.target.closest('[data-pw]'))openPW();});
  $('h-outlet').addEventListener('change',draw);
  draw();load();setInterval(()=>{if(!document.hidden&&!$('v-home').hidden)load();},60000);
