@@ -55,7 +55,7 @@ b.neg,small .neg,span.neg{color:var(--bad,#B3261E)}span.pos{color:var(--green2,#
   <div id="ws-sum"></div>
   <div class="chips" id="ws-dc" style="margin-bottom:8px"></div>
   <div class="scroll"><table class="t" id="ws-t"></table></div>
-  <div class="legend"><span><span class="tag">Complete</span> all staff have a shift</span><span><span class="tag warn">Half 72%</span> started, not finished</span><span><span class="tag bad">Not started</span> empty</span><span><span class="tag off">Not due</span> deadline more than 7 days away</span></div>
+  <div class="legend"><span><span class="tag">Complete</span> all staff have a shift</span><span><span class="tag warn">Half 72%</span> started, not finished</span><span><span class="tag bad">Not complete</span> empty</span><span><span class="tag off">Not due</span> deadline more than 7 days away</span></div>
   <p class="note" style="margin-top:6px">Each week (W1 to W5) must be complete 1 day before it starts: the week of Mon 4 Jan is due Sun 3 Jan. Source: the "Weekly WS Plan" sheet in each outlet's W file in Dylan's BN Labor folder (DC &gt; outlet &gt; month). A staff-day counts when it has a shift (W, Off, AL…) or an In time. Trooper rows are not counted.</p>
  </section>
  <section class="card s7" id="c-checks" data-v="checks">
@@ -243,7 +243,7 @@ function drawWS() {
     const due = s0 ? new Date(new Date(s0 + "T12:00:00") - 864e5).toISOString().slice(0, 10) : "";
     if (due && left(due) > 7) return `<span class="tag off" title="Due ${dn(due)}">${x[0] === "H" ? "Half " + x[1] + "%" : "Not due"}</span>`;
     const late = due && left(due) < 0 ? " · late" : "";
-    return x[0] === "H" ? `<span class="tag warn" title="Due ${due ? dn(due) : ""}">Half ${x[1]}%${late}</span>` : `<span class="tag bad" title="Due ${due ? dn(due) : ""}">Not started${late}</span>`; };
+    return x[0] === "H" ? `<span class="tag warn" title="Due ${due ? dn(due) : ""}">Half ${x[1]}%${late}</span>` : `<span class="tag bad" title="Due ${due ? dn(due) : ""}">Not complete${late}</span>`; };
   // next week: the week every outlet must finish now
   if (N) { const k = W.outlets.map(o => (st(o, N.month, String(N.week)) || ["E"])[0]), c = k.filter(x => x === "C").length, h = k.filter(x => x === "H").length, e = k.length - c - h, d = left(N.due);
     const todo = W.outlets.filter(o => (st(o, N.month, String(N.week)) || ["E"])[0] !== "C");
@@ -251,7 +251,7 @@ function drawWS() {
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px">
       <div class="lbox"><span>✅ Complete</span><b class="pos">${c}</b><small>of ${k.length} outlets</small></div>
       <div class="lbox"><span>🟠 Half complete</span><b style="color:#9A6A00">${h}</b><small>started, not finished</small></div>
-      <div class="lbox"><span>🔴 Not started</span><b style="color:#C62828">${e}</b><small>W${N.week} file still empty</small></div></div>
+      <div class="lbox"><span>🔴 Not complete</span><b style="color:#C62828">${e}</b><small>W${N.week} file still empty</small></div></div>
       ${todo.length ? `<p class="note" style="margin:0 0 10px"><b>To follow up:</b> ${todo.map(o => esc(o.outlet) + " · " + esc(DC_MOVE[o.dc] || o.dc)).join(", ")}</p>` : ""}`; }
   else $("ws-sum").innerHTML = "";
   $("ws-m").innerHTML = W.months.map(m => `<button class="vbtn${m === wsM ? " on" : ""}" type="button" data-wsm="${m}">${mon(m)}</button>`).join("");
