@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Word of the Day</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261229q">
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.ic:empty,.ico:empty,.icon:empty,.em:empty{display:none!important}.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<style>
+.wrap{max-width:1040px}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tbar label{display:flex;gap:8px;align-items:center;font-weight:600}
+.tbar select{font:16px var(--body);padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);min-height:44px;background:#fff}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--tint)}.seg button{border:0;background:none;font:600 14px var(--body);padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--ink);min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--green);color:#fff}
+.yday{border-radius:16px;background:#FFF6E0;border:1.5px solid #F5B82E;padding:14px 18px;display:grid;gap:4px}
+.yday b.k{font:700 13px var(--body);color:#8A6400}
+.yday .w{font:800 22px var(--head);color:var(--ink)}
+.yday .q{font-size:17px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:var(--tint);border-radius:999px;padding:6px 12px 6px 6px;font-size:14px;display:flex;gap:6px;align-items:center}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:13px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.wheelbox{position:relative;display:grid;place-items:center;padding-top:14px}
+.wheelbox svg{width:100%;max-width:440px;height:auto;display:block}
+#wheel{transform-origin:220px 220px;transition:transform 4.2s cubic-bezier(.12,.6,.12,1)}
+@media (prefers-reduced-motion:reduce){#wheel{transition-duration:.6s}}
+.ptr{position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #E8622A;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));z-index:2}
+.spin{position:absolute;top:50%;left:50%;transform:translate(-50%,-38%);width:min(30%,128px);aspect-ratio:1;border-radius:50%;border:5px solid #fff;background:var(--green);color:#fff;font:800 clamp(16px,3.4vw,22px) var(--head);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.spin:disabled{background:#8AA596;cursor:default}
+.spin:focus-visible{outline:3px solid #F5B82E;outline-offset:3px}
+.left{color:var(--soft);font-size:14px;text-align:center;margin:6px 0 0}
+.card{border-radius:20px;border:2px solid var(--green);background:#fff;overflow:hidden}
+.card .hd{background:var(--green);color:#fff;padding:18px 20px}
+.card .gp{font:600 13px var(--body);opacity:.85}
+.card h2{font:800 clamp(30px,6vw,44px)/1.05 var(--head);margin:4px 0 0;color:#fff}
+.card h2 small{display:block;font:600 18px var(--body);opacity:.9;margin-top:4px}
+.card .bd{padding:16px 20px;display:grid;gap:14px}
+.card .mean{font-size:19px;font-weight:600}
+.bm{color:var(--soft);font-weight:500;display:block;font-size:.9em}
+.card h3{font:700 15px var(--body);color:var(--green);margin:0 0 6px}
+.acts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.acts li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:start;font-size:16px}
+.acts li b{background:var(--tint);border-radius:8px;padding:3px 8px;font-size:13px;text-align:center;color:var(--green)}
+.say{background:#FFF6E0;border-radius:12px;padding:10px 14px;font-size:17px;font-weight:600}
+.ask{border-top:1.5px dashed var(--line);padding-top:10px;font-size:15px}
+.cheer{font:800 20px var(--head);color:#E8622A;text-align:center;margin:0}
+.again{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn2{font:600 15px var(--body);min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+.btn2:disabled{opacity:.5;cursor:default}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:28px 20px;text-align:center;color:var(--soft);font-size:17px}
+.msg{min-height:20px;color:var(--soft);font-size:14px;margin:0}
+.adm{border-top:1.5px solid var(--line);padding-top:14px}
+.adm table{width:100%;border-collapse:collapse;font-size:14px}.adm th,.adm td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.dots{display:flex;gap:3px}.dots i{width:12px;height:12px;border-radius:3px;background:#E3E8E5}.dots i.on{background:var(--green)}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a></div>
+<header><h1>Word of the Day</h1><p class="sub">At the briefing: the manager picks 1 staff. The staff taps Spin and reads the word to the team.</p></header>
+<div class="tbar">
+ <label>Outlet <select id="outlet"></select></label>
+ <div class="seg" role="group" aria-label="Language"><button data-l="both">English + BM</button><button data-l="en">English</button><button data-l="bm">BM</button></div>
+</div>
+<div class="yday" id="yday" hidden></div>
+<ol class="steps"><li>Pick 1 staff</li><li>Staff taps Spin</li><li>Read the word</li><li>Give your own example</li><li>Who tries it first?</li><li>Say it together</li></ol>
+<div class="stage">
+ <div class="wheelbox"><div class="ptr" aria-hidden="true"></div><svg viewBox="0 0 440 440" role="img" aria-label="Word wheel"><g id="wheel"></g></svg><button class="spin" id="spin" type="button">SPIN</button></div>
+ <div><div id="card"></div><p class="msg" id="msg" role="status"></p></div>
+</div>
+<p class="left" id="left"></p>
+<section class="adm" id="adm" hidden><h2 style="font:700 18px var(--head);color:var(--green);margin:0 0 8px">All outlets, last 7 days</h2><div id="admt">Loading…</div></section>
+</div>
+<script src="js/admin.js?v=20261231h"></script><script src="js/config.js?v=20261229q"></script><script src="js/store.js?v=20261229q"></script><script src="js/wotd-words.js?v=20270101a"></script>
+<script>
+{
+const $ = id => document.getElementById(id), S = window.BN_STORE, W = window.WOTD, G = window.WOTD_GROUPS, N = W.length;
+const COL = { team: "#0F5C3A", guest: "#E8622A", quality: "#2B5C8A", clean: "#2B8A7E", sales: "#C98A00" };
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const TODAY = ymd(new Date());
+const lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lss = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+let lang = lsg("bn-wotd-lang") || "both", outlet = "", st = null, rot = 0, busy = false;
+
+// outlet list
+const OUT = (window.BN_CONFIG && BN_CONFIG.OUTLETS) || [];
+const saved = (lsg("bn-outlet") || "").replace(/^"|"$/g, "");
+$("outlet").innerHTML = `<option value="">Choose your outlet…</option>` + OUT.map(o => `<option${o === saved ? " selected" : ""}>${esc(o)}</option>`).join("");
+outlet = OUT.includes(saved) ? saved : "";
+$("outlet").onchange = () => { outlet = $("outlet").value; if (outlet) lss("bn-outlet", outlet); load(); };
+
+// language
+const setLang = l => { lang = l; lss("bn-wotd-lang", l); document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l)); drawYday(); drawCard(); };
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setLang(b.dataset.l));
+const T = p => lang === "bm" ? esc(p[1]) : lang === "en" ? esc(p[0]) : `${esc(p[0])}<span class="bm">${esc(p[1])}</span>`;
+const T1 = p => lang === "bm" ? esc(p[1]) : esc(p[0]);
+
+// wheel: 50 slices, word printed along the radius
+function drawWheel() {
+  const used = new Set(st ? st.used : []), cx = 220, cy = 220, r = 210, a = 360 / N;
+  const pt = (deg, rad) => { const t = (deg - 90) * Math.PI / 180; return [cx + rad * Math.cos(t), cy + rad * Math.sin(t)]; };
+  let h = `<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="#fff" stroke="#D9E6DD" stroke-width="2"/>`;
+  W.forEach((x, i) => {
+    const [x1, y1] = pt(i * a, r), [x2, y2] = pt((i + 1) * a, r), off = used.has(i), c = off ? "#E3E8E5" : COL[x.g];
+    const shade = i % 2 ? 0.86 : 1;
+    h += `<path d="M${cx} ${cy}L${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}Z" fill="${c}" fill-opacity="${off ? 1 : shade}" stroke="#fff" stroke-width="1"/>`;
+    const mid = i * a + a / 2, [tx, ty] = pt(mid, r - 12);
+    h += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${(mid + 90).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})" text-anchor="start" dominant-baseline="middle" font-family="Inter,Arial" font-size="8.6" font-weight="600" fill="${off ? "#9AA8A0" : "#fff"}">${esc(x.w[0])}</text>`;
+  });
+  $("wheel").innerHTML = h;
+  const left = N - used.size;
+  $("left").textContent = st ? `${left} of ${N} words left before the wheel starts again. Grey words were used already.` : "";
+}
+
+const todayLog = () => st && st.log.find(x => x.date === TODAY);
+const prevLog = () => st && st.log.filter(x => x.date < TODAY).sort((a, b) => a.date < b.date ? 1 : -1)[0];
+
+function drawYday() {
+  const p = prevLog(), y = $("yday");
+  if (!p || !W[p.w]) { y.hidden = true; return; }
+  const x = W[p.w];
+  y.hidden = false;
+  y.innerHTML = `<b class="k">FIRST, ASK ABOUT THE LAST WORD (${esc(p.date.slice(8))}/${esc(p.date.slice(5, 7))})</b><span class="w">${T1(x.w)}</span><span class="q">${T(x.q)}</span><span class="bm" style="color:#8A6400;font-size:14px">One real story, then a clap.</span>`;
+}
+
+function drawCard() {
+  const t = todayLog();
+  if (!outlet) { $("card").innerHTML = `<div class="empty">Choose your outlet first.</div>`; $("spin").disabled = true; return; }
+  if (!t) { $("spin").textContent = "SPIN"; $("card").innerHTML = `<div class="empty">Tap <b>SPIN</b> to find today's word.</div>`; $("spin").disabled = busy || !st; return; }
+  const x = W[t.w];
+  $("spin").disabled = true; $("spin").textContent = "DONE";
+  $("card").innerHTML = `<article class="card"><div class="hd"><div class="gp">${T1(G[x.g])} · word of the day</div><h2>${esc(lang === "bm" ? x.w[1] : x.w[0])}${lang === "both" && x.w[1] !== x.w[0] ? `<small>${esc(x.w[1])}</small>` : ""}</h2></div>
+<div class="bd"><div class="mean">${T(x.m)}</div>
+<div><h3>Do it today</h3><ul class="acts"><li><b>Floor</b><span>${T(x.f)}</span></li><li><b>Kitchen</b><span>${T(x.k)}</span></li><li><b>Everyone</b><span>${T(x.e)}</span></li></ul></div>
+<div><h3>Say it like this</h3><div class="say">${T(x.s)}</div></div>
+<div class="ask"><b>Tomorrow we ask:</b> ${T(x.q)}</div>
+<p class="cheer">All together: "${esc(lang === "bm" ? x.w[1] : x.w[0])}!"</p>
+<div class="again"><button class="btn2" id="again" type="button"${(t.spins || 1) > 1 ? " disabled" : ""}>Spin again (once)</button><small class="note">${(t.spins || 1) > 1 ? "Spin again was used today." : "Only if the word does not fit today."}</small></div></div></article>`;
+  const a = $("again"); if (a) a.onclick = () => spin(true);
+}
+
+async function load() {
+  st = null; drawWheel(); drawYday(); drawCard();
+  if (!outlet) return;
+  $("msg").textContent = "Loading…";
+  let d = null;
+  try { const r = await S.collection("wotd").doc(outlet).get(); d = r.exists ? r.data() : null; } catch (e) { }
+  st = { outlet, used: (d && Array.isArray(d.used)) ? d.used.filter(i => i >= 0 && i < N) : [], log: (d && Array.isArray(d.log)) ? d.log.filter(x => x && x.date && W[x.w]) : [] };
+  $("msg").textContent = "";
+  const t = todayLog();
+  if (t) { rot = -(t.w * 360 / N + 180 / N); $("wheel").style.transition = "none"; $("wheel").style.transform = `rotate(${rot}deg)`; requestAnimationFrame(() => $("wheel").style.transition = ""); }
+  drawWheel(); drawYday(); drawCard();
+}
+
+async function spin(again) {
+  if (busy || !st || !outlet) return;
+  const t = todayLog();
+  if (t && (!again || (t.spins || 1) > 1)) return;
+  busy = true; $("spin").disabled = true;
+  if (again && t) st.used = st.used.filter(i => i !== t.w);       // the skipped word goes back in the pool
+  let pool = W.map((_, i) => i).filter(i => !st.used.includes(i) && !(again && t && i === t.w));
+  if (!pool.length) { st.used = []; pool = W.map((_, i) => i).filter(i => !(t && i === t.w)); }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const centre = pick * 360 / N + 180 / N;
+  const target = -centre, base = rot - ((rot % 360) + 360) % 360;
+  rot = base - 360 * 6 + (((target % 360) + 360) % 360) - 360;
+  $("card").innerHTML = `<div class="empty">Spinning…</div>`;
+  $("wheel").style.transform = `rotate(${rot}deg)`;
+  const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 4300;
+  await new Promise(r => setTimeout(r, ms));
+  st.used = [...new Set([...st.used, pick])];
+  const now = new Date(), at = ymd(now) + " " + now.toTimeString().slice(0, 5);
+  if (t) { t.w = pick; t.spins = 2; t.at = at; } else st.log.push({ date: TODAY, w: pick, at, spins: 1 });
+  st.log = st.log.sort((a, b) => a.date < b.date ? -1 : 1).slice(-60);
+  busy = false; drawWheel(); drawCard();
+  try { await S.collection("wotd").doc(outlet).set({ outlet, used: st.used, log: st.log, savedAt: at }); $("msg").textContent = "Saved for the team."; }
+  catch (e) { $("msg").textContent = "Not saved yet. It will send when the internet is back."; }
+}
+$("spin").onclick = () => spin(false);
+
+// admin: which outlets use it
+async function drawAdmin() {
+  $("adm").hidden = false;
+  let rows = [];
+  try { const r = await S.collection("wotd").get(); rows = r.docs.map(d => d.data()).filter(x => x && x.outlet); } catch (e) { }
+  const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(ymd(d)); }
+  const by = {}; rows.forEach(x => by[x.outlet] = x);
+  let used = 0;
+  const tr = OUT.map(o => { const x = by[o], log = (x && x.log) || [], hit = days.map(d => log.find(l => l.date === d)); const n = hit.filter(Boolean).length; if (n) used++;
+    const last = log.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0];
+    return `<tr><td>${esc(o)}</td><td><span class="dots">${hit.map((h, i) => `<i class="${h ? "on" : ""}" title="${esc(days[i])}${h ? ": " + esc(W[h.w] ? W[h.w].w[0] : "") : ""}"></i>`).join("")}</span></td><td>${n} of 7</td><td>${last && W[last.w] ? esc(W[last.w].w[0]) + " · " + esc(last.date) : "–"}</td></tr>`; }).join("");
+  $("admt").innerHTML = `<p class="note" style="margin:0 0 8px">${used} of ${OUT.length} outlets spun at least once in the last 7 days.</p><div style="overflow-x:auto"><table><thead><tr><th>Outlet</th><th>Last 7 days</th><th>Days</th><th>Last word</th></tr></thead><tbody>${tr}</tbody></table></div>`;
+}
+if (window.BN_ADMIN_READY) BN_ADMIN_READY.then(ok => { if (ok) drawAdmin(); });
+
+setLang(lang); drawWheel(); load();
+}
+</script>
+</body></html>

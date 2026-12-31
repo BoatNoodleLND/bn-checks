@@ -3,7 +3,7 @@
 <title>Daily Scorecard · Boat Noodle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261216s">
-<script src="js/admin.js?v=20261231h"></script><script src="js/config.js?v=20261216s"></script><script src="js/store.js?v=20261216s"></script><script src="js/sc-base.js?v=1"></script><script src="js/sc-base2.js?v=1"></script><script src="js/prep-parts.js?v=7"></script><script src="js/team-roles.js?v=1"></script><script src="js/qa-case.js?v=20261231n"></script>
+<script src="js/admin.js?v=20261231h"></script><script src="js/config.js?v=20261216s"></script><script src="js/store.js?v=20261216s"></script><script src="js/wotd-words.js?v=20270101a"></script><script src="js/sc-base.js?v=1"></script><script src="js/sc-base2.js?v=1"></script><script src="js/prep-parts.js?v=7"></script><script src="js/team-roles.js?v=1"></script><script src="js/qa-case.js?v=20261231n"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.ic:empty,.ico:empty,.icon:empty,.em:empty{display:none!important}.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
 .brand .logo{background:#0F5C3A url(img/logo-white.png) center/86% no-repeat!important}
@@ -118,7 +118,8 @@ body{background:#F1F3F1}
  </div>
  <div class="box">
   <h2>Briefing</h2>
-  <label>Word of the day<input id="b-word" maxlength="60" placeholder="Smile first"></label>
+  <label>Word of the day<input id="b-word" maxlength="60" placeholder="Spin the wheel to get it"></label>
+  <button class="btn ghost" id="b-spin" type="button">Spin the word wheel</button>
   <ol class="bp" id="b-pts"></ol>
   <label>My feedback<textarea id="b-fb" maxlength="300" placeholder="Thank you Aina for the fast reset"></textarea></label>
   <div class="row2"><label>When<select id="b-sess"><option>Before lunch</option><option>Before dinner</option><option>Other</option></select></label><label>Time<input id="b-time" type="time"></label></div>
@@ -283,6 +284,7 @@ async function readPlan() {
   let sh = null; try { const r = await S.collection("prepcheck").doc(code + "_" + date).get(); sh = r.exists ? r.data() : null; } catch (e) { }
   if (seq !== planSeq) return;
   plan = { id: code + "_" + date, code, outlet: src.outlet, date, doc, c, v: clean(sh && sh.choice, c), chk: ticksOf(sh), shared: !!(sh && sh.choice) };
+  wotdFor(plan.outlet).then(() => { if (seq !== planSeq || !plan) return; addWotd(); const t = wotdToday(WOTDS[plan.outlet], plan.date); if (t && !$("#b-word").value) { $("#b-word").value = t.w[0]; if (team) drawTeam(); } if (view === "plan") draw(); });
   if (date !== today().toISOString().slice(0, 10)) when = "l";   // another day: start with lunch
   $("#pname").textContent = $("#cname").textContent = nm; $("#cby").value = (sh && sh.by) || ls.get("bn-prep-by", "");
   $("#pmsg").textContent = plan.shared ? "Showing the choice saved for the team." : "Showing the system suggestion. Nothing saved for the team yet.";
@@ -290,6 +292,19 @@ async function readPlan() {
   pickers();
   loadTeam();
 }
+// Word of the Day (1 Jan 2027): the word spun on wotd.html, shown in the plan's 1-minute briefing
+const WOTDS = {};
+async function wotdFor(o) { if (!(o in WOTDS)) { try { const r = await S.collection("wotd").doc(o).get(); WOTDS[o] = r.exists ? r.data() : null; } catch (e) { WOTDS[o] = null; } } return WOTDS[o]; }
+function wotdToday(st, date) { const W = window.WOTD || [], t = ((st && st.log) || []).find(x => x.date === date); return t && W[t.w] ? W[t.w] : null; }
+function addWotd() {
+  if (!plan) return; const br = plan.doc.querySelector(".br"); if (!br) return;
+  const W = window.WOTD || [], st = WOTDS[plan.outlet], x = wotdToday(st, plan.date);
+  const p = ((st && st.log) || []).filter(l => l.date < plan.date && W[l.w]).sort((a, b) => a.date < b.date ? 1 : -1)[0];
+  let el = plan.doc.querySelector(".wotdl"); if (!el) { el = plan.doc.createElement("div"); el.className = "wotdl"; el.style.cssText = "margin-top:6px;padding-top:6px;border-top:1px dashed #D9E6DD"; br.appendChild(el); }
+  el.innerHTML = x ? `<b>Word of the day: ${esc(x.w[0])}</b> (${esc(x.w[1])}). ${esc(x.m[0])} Floor: ${esc(x.f[0])} Kitchen: ${esc(x.k[0])}`
+    : `<b>Word of the day:</b> spin it at the briefing (menu Daily &gt; Word of the Day).${p ? ` First ask: “${esc(W[p.w].q[0])}”` : ""}`;
+}
+$("#b-spin").onclick = () => { try { if (window.top !== window && top.go) { top.go("wotd"); return; } } catch (e) { } location.href = "wotd.html"; };
 function pickers() {
   const { c, v } = plan, opt = (val, txt, on) => `<option value="${esc(val)}"${on ? " selected" : ""}>${esc(txt)}</option>`;
   const pct = s => [...new Set([60, 70, 80, 90, 100, c.rec[s], v.pct[s]])].sort((a, b) => a - b).map(x => opt(x, x + "%" + (x === c.rec[s] ? "" : ""), x === v.pct[s])).join("");
