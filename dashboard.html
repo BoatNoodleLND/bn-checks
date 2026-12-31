@@ -3,7 +3,7 @@
 <title>All outlets · Boat Noodle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261228a"><link rel="stylesheet" href="css/dash.css?v=20261228a">
-<script src="js/config.js?v=20261228a"></script><script src="js/store.js?v=20261228a"></script>
+<script src="js/config.js?v=20261231b"></script><script src="js/store.js?v=20261228a"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script>
 <style>.inframe a.home{display:none!important}
 .oname{font-weight:700;border:0;background:none;padding:0;font:700 14px var(--body);color:var(--ink);cursor:pointer;text-align:left}.oname:hover{color:var(--green);text-decoration:underline}
@@ -67,12 +67,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const fmt = n => Math.round(+n || 0).toLocaleString("en-MY");
 const pad = n => String(n).padStart(2, "0"), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, today = () => ymd(new Date());
 const norm = s => String(s || "").toLowerCase().replace(/^bn\s+|^boat noodle\s+/, "").replace(/the-exchange-trx|the exchange trx|trx exchange/, "trx").replace(/[^a-z0-9]/g, "");
-const OUT = (BN_CONFIG.OUTLETS || []).slice(), PWD = (BN_CONFIG.PEST_WALK_DAILY || ["TRX"]).map(norm), BRF = (BN_CONFIG.BRIEFING_DAILY || ["TRX"]).map(norm);
+const OUT = (BN_CONFIG.OUTLETS || []).slice(), PWD = (BN_CONFIG.PEST_WALK_DAILY || ["TRX"]).map(norm), PWALL = BN_CONFIG.PEST_WALK_DAILY_ALL_FROM || "9999", BRF = (BN_CONFIG.BRIEFING_DAILY || ["TRX"]).map(norm);
 const tm = x => { const t = x && (x.savedAt || x._saved || ""); const d = t ? new Date(t) : null; return d && !isNaN(d) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : ""; };
 const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 const daysAgo = d => Math.round((new Date(today() + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5);
 let D = { idx: [], fs: [], ck: [], pw: [], pc: [], rec: {}, all: null }, view = "all", iF = "open", kF = "all", pick = "";
-$("day").value = today(); $("pwd").textContent = (BN_CONFIG.PEST_WALK_DAILY || ["TRX"]).join(", ");
+$("day").value = today(); $("pwd").textContent = (BN_CONFIG.PEST_WALK_DAILY || ["TRX"]).join(", ") + (BN_CONFIG.PEST_WALK_DAILY_ALL_FROM ? "; all outlets from " + BN_CONFIG.PEST_WALK_DAILY_ALL_FROM : "");
 
 async function load() {
   const get = async c => { try { return (await S.collection(c).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x); } catch (e) { return []; } };
@@ -116,7 +116,7 @@ function checks(day) {
     const n = norm(o), fs = D.fs.filter(x => norm(x.outlet) === n && x.date === day);
     const am = fs.find(x => x.session === "AM"), pm = fs.find(x => x.session === "PM"), gh = D.ck.find(x => norm(x.outlet) === n && x.date === day);
     const pw = D.pw.filter(x => norm(x.outlet) === n && x.date === day).sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)))[0];
-    const pwDaily = PWD.includes(n), brDaily = BRF.includes(n);
+    const pwDaily = PWD.includes(n) || day >= PWALL, brDaily = BRF.includes(n);
     const tp = (D.tp || []).find(x => norm(x.outlet) === n && x.date === day), br = tp && (tp.briefings || []).length ? tp.briefings : null;
     const due = { am: !isToday || hr >= 12, pm: !isToday || hr >= 20, gh: !isToday || hr >= 18, pw: pwDaily && (!isToday || hr >= 18), br: brDaily && (!isToday || hr >= 13) };
     const done = [am, pm, gh].filter(Boolean).length + (pwDaily && pw ? 1 : 0) + (brDaily && br ? 1 : 0), need = 3 + (pwDaily ? 1 : 0) + (brDaily ? 1 : 0);

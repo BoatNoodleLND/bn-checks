@@ -20,7 +20,7 @@
 <style>@media (max-width:600px){.bar{padding-top:6px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important}.bar .in{gap:6px!important}.bar .chip{font-size:12px!important;padding:3px 7px!important}#fb-t,#fb-time,#b-q,#b-s,#b-c,#b-time{display:none!important}.bar .btn{padding:8px 14px!important;min-height:40px!important;font-size:14px!important}.todo1{font-size:13px}.todoall{max-height:30vh}}</style>
 <style>.walkd summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}.walk{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}.walk li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid var(--line,#D9E6DD);border-radius:10px;padding:6px 10px;background:#fff}.walk button{min-width:44px;min-height:40px;margin-left:6px;border-radius:10px;border:1.5px solid var(--line,#D9E6DD);background:#fff;font-size:16px;color:var(--green,#0F5C3A)}.walk button:disabled{opacity:.3}select.outsel{width:100%;font:inherit;min-height:44px;border-radius:10px;border:1.5px solid var(--line,#D9E6DD);padding:8px;background:#fff}</style>
 </head><body>
-<script src="js/config.js?v=20261203d"></script><script src="js/store.js?v=20261203d"></script>
+<script src="js/config.js?v=20261231b"></script><script src="js/store.js?v=20261203d"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style><title>Daily Check</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="css/dash.css?v=20261228a">
@@ -959,7 +959,7 @@ applyLang();
  const S=window.BN_STORE,$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
  const norm=s=>String(s||'').toLowerCase().replace(/^bn\s+|^boat noodle\s+/,'').replace(/[^a-z0-9]/g,'');
- const PWD=((window.BN_CONFIG||{}).PEST_WALK_DAILY||['TRX']).map(norm);
+ const PWD=((window.BN_CONFIG||{}).PEST_WALK_DAILY||['TRX']).map(norm),PWALL=(window.BN_CONFIG||{}).PEST_WALK_DAILY_ALL_FROM||'9999';
  const tm=x=>{const d=x&&x.savedAt?new Date(x.savedAt):null;return d&&!isNaN(d)?`${pad(d.getHours())}:${pad(d.getMinutes())}`:''};
  const pc=v=>typeof v==='number'?Math.round(v*(v<=1?100:1))+'%':'';
  let D={fs:[],ck:[],pw:[],pc:[]};
@@ -970,7 +970,7 @@ applyLang();
  function draw(){
   const o=$('h-outlet').value||'TRX',n=norm(o),now=new Date(),day=ymd(now),hr=now.getHours();
   const fs=D.fs.filter(x=>norm(x.outlet)===n&&x.date===day),am=fs.find(x=>x.session==='AM'),pm=fs.find(x=>x.session==='PM');
-  const gh=D.ck.find(x=>norm(x.outlet)===n&&x.date===day),pwDaily=PWD.includes(n);
+  const gh=D.ck.find(x=>norm(x.outlet)===n&&x.date===day),pwDaily=PWD.includes(n)||day>=PWALL;
   const pws=D.pw.filter(x=>norm(x.outlet)===n).sort((a,b)=>String(b.date).localeCompare(String(a.date))),pw=pws.find(x=>x.date===day),pwLast=pws[0];
   const open=D.pc.filter(c=>norm(c.outlet)===n&&c.status!=='Closed').length;
   const st=(rec,label,due,extra)=>rec?`<span class="tag">✓ ${label} ${esc(tm(rec))}${extra?' · '+esc(extra):''}</span>`:`<span class="tag ${due?'bad':'off'}">${due?'✗':'○'} ${label}: ${due?'late':'to do'}</span>`;
@@ -993,9 +993,9 @@ applyLang();
  function cell(rec,due,txt){return rec?`<span class="y">✓ ${esc(txt||'')}</span>`:due?'<span class="n">✗</span>':'<span class="o">○</span>';}
  function row(name,n,day,hr,isToday){
   const fs=D.fs.filter(x=>norm(x.outlet)===n&&x.date===day),am=fs.find(x=>x.session==='AM'),pm=fs.find(x=>x.session==='PM');
-  const gh=D.ck.find(x=>norm(x.outlet)===n&&x.date===day),pwD=PWD.includes(n),pw=D.pw.find(x=>norm(x.outlet)===n&&x.date===day);
+  const gh=D.ck.find(x=>norm(x.outlet)===n&&x.date===day),pwD=PWD.includes(n)||day>=PWALL,pw=D.pw.find(x=>norm(x.outlet)===n&&x.date===day);
   const h=isToday?hr:24,need=[am,pm,gh].concat(pwD?[pw]:[]),done=need.filter(Boolean).length;
-  return `<td>${cell(am,h>=12,pc(am&&am.pct))}</td><td>${cell(pm,h>=20,pc(pm&&pm.pct))}</td><td>${cell(gh,h>=18,pc(gh&&gh.total))}</td><td>${pwD?cell(pw,h>=18,pw?(pw.issues?pw.issues+' found':'clear'):''):'<span class="o">weekly</span>'}</td><td class="sum">${done}/${need.length}</td>`;}
+  return `<td>${cell(am,h>=12,pc(am&&am.pct))}</td><td>${cell(pm,h>=20,pc(pm&&pm.pct))}</td><td>${cell(gh,h>=18,pc(gh&&gh.total))}</td><td>${pwD?cell(pw,h>=18,pw?(pw.issues?pw.issues+' found':'clear'):''):'<span class="o">'+(pw?'✓':'weekly')+'</span>'}</td><td class="sum">${done}/${need.length}</td>`;}
  const HEAD='<th>Food safety AM</th><th>Food safety PM</th><th>Customer happiness</th><th>Pest Walk</th><th>Done</th>';
  function drawLists(o,n,day,hr){
   const OUT=((window.BN_CONFIG||{}).OUTLETS||[]).slice();

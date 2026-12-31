@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boat Noodle Checks</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap">
-<script src="js/config.js?v=20261207a"></script><script src="js/store.js?v=20261207a"></script><script src="js/aroi-items.js?v=20261207a"></script><script src="js/kb.js?v=20261207a"></script><script src="js/faq.js?v=20261207a"></script><script src="js/sop-data.js?v=20261207a"></script>
+<script src="js/config.js?v=20261231b"></script><script src="js/store.js?v=20261207a"></script><script src="js/aroi-items.js?v=20261207a"></script><script src="js/kb.js?v=20261207a"></script><script src="js/faq.js?v=20261207a"></script><script src="js/sop-data.js?v=20261207a"></script>
 <style>
 /* layout: left sidebar (logo + menu) · centre (the chosen check) · right (Ask panel), like a chat app */
 :root{--bg:#FFFFFF;--side:#0F5C3A;--ink:#1F2A24;--soft:#5A6B62;--green:#0F5C3A;--tint:#EEF5F0;--line:#DCE7E0;--brown:#3E2618;--gold:#F5B82E;
@@ -133,7 +133,7 @@ body.sideoff .sideopen{display:flex}
 <button class="sideopen" id="showSide" type="button" aria-label="Show the menu">☰ Menu</button>
 <button class="askopen" id="showAsk" type="button" aria-label="Open Kru Aroi">💬 Kru Aroi</button>
 <script>
-const BUILD='20261231a';
+const BUILD='20261231b';
 const PAGES={home:{t:'Home',src:'dashboard.html',cat:'reports'},daily:{t:'Daily Check',src:'daily-check.html',cat:'daily'},aroi:{t:'AROI Walk',src:'aroi-walk.html',cat:'aroi'},aroirev:{t:'AROI Walk · Ops review',src:'aroi-review.html',cat:'aroi'},sc:{t:'Daily Scorecard',src:'scorecard.html',cat:'reports'},reports:{t:'Reports',src:'report.html',cat:'reports'},hq:{t:'Outlet Status',src:'hq.html',cat:'reports'},tp:{t:'Throughput Check',src:'throughput.html',cat:'all'},ns:{t:'Noodle Step Check',src:'noodle-step.html',cat:'all'},pw:{t:'Pest Walk',src:'pest-walk.html',cat:'food'},qa:{t:'Report an issue',src:'qa-report.html',cat:'food'},ps:{t:'Pest schedule',src:'qa-report.html?tab=sched',cat:'food'}};window.PAGES=PAGES;
 const CATNAME={all:'All topics',daily:'Daily Check',aroi:'AROI Walk',food:'Food safety',reports:'Reports'};
 const SUGG={all:['Chiller temperature?','How to handle a complaint?','What is the AROI Walk?','Pest sign, what now?'],daily:['How do I judge consistent?','Handwash sink: what to check?','Cloth colour code','Cleaning schedule'],aroi:['How is it scored?','What is a critical check?','Speed of service','Our target?'],food:['Soup temperature?','Dry storage rule','Hand washing steps','Food safety law'],reports:['How do I see results?','Download CSV']};
