@@ -3,7 +3,7 @@
 <title>Report an issue</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261229q">
-<script src="js/config.js?v=20261229q"></script><script src="js/store.js?v=20261229q"></script><script src="js/qa-config.js?v=20261229q"></script>
+<script src="js/admin.js?v=20261231h"></script><script src="js/config.js?v=20261229q"></script><script src="js/store.js?v=20261229q"></script><script src="js/qa-config.js?v=20261229q"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
 .wrap{max-width:860px}
@@ -36,7 +36,7 @@ table.t tr.me td{background:#FFF6DE}
 <div class="wrap">
 <div class="top noprint"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
 <header><h1>📣 Report an issue</h1><p class="sub">Pest, dishwasher or chemical, food safety. One report instead of many WhatsApp groups. QA follows up until it is fixed.</p></header>
-<div class="tabs noprint" id="tabs"><button type="button" data-t="rep" aria-pressed="true">📝 Report</button><button type="button" data-t="cases" aria-pressed="false">📋 Cases (QA)</button><button type="button" data-t="sched" aria-pressed="false">📅 Pest schedule</button></div>
+<div class="tabs noprint" id="tabs"><button type="button" data-t="rep" aria-pressed="true">📝 Report</button><button type="button" data-t="cases" aria-pressed="false" hidden>📋 Cases (QA)</button><button type="button" data-t="sched" aria-pressed="false">📅 Pest schedule</button></div>
 
 <!-- 1 report -->
 <section id="rep">
@@ -105,7 +105,7 @@ const TYPE={pest:'Pest',equip:'Dishwasher / chemical',food:'Food safety'},PFX={p
 // ---------- tabs ----------
 let tab='rep';
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;show(b.dataset.t);};
-function show(t){tab=t;$$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));['rep','cases','sched'].forEach(s=>$(s).hidden=s!==t);if(t==='cases')loadCases();if(t==='sched')loadSched();}
+function show(t){if(t==='cases'&&!BN_IS_ADMIN())t='rep';tab=t;$$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));['rep','cases','sched'].forEach(s=>$(s).hidden=s!==t);if(t==='cases')loadCases();if(t==='sched')loadSched();}
 // ---------- 1 report ----------
 let K='pest';const pick={pest:[],equip:[],food:[]};const photos=[];
 const opt=o=>`<option>${esc(o)}</option>`;
@@ -274,5 +274,6 @@ $('xf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('xm').textCo
   $('xsave').onclick=async()=>{try{$('xm').textContent='Saving…';await S.collection('pestsched').doc(key).set({month:key,rows,file:f.name,uploadedAt:new Date().toISOString(),by:ls.get('bn-qa-name','QA')});$('xm').textContent='✅ Saved. Outlets now see their date and get a reminder.';$('xprev').innerHTML='';loadSched();}catch(err){$('xm').textContent='Could not save. Check the internet.';}};
  }catch(err){$('xm').textContent='Could not read this file: '+err.message+'. Is it the Rentokil schedule?';}};
 if(q.get('tab'))show(q.get('tab'));
+BN_ADMIN_READY.then(ok=>{const b=document.querySelector('#tabs [data-t=cases]');if(b)b.hidden=!ok;if(!ok&&tab==='cases')show('rep');});
 </script>
 </body></html>
