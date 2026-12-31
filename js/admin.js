@@ -3,7 +3,7 @@
 // "Lock admin" in the menu hides them again on that device. Only the SHA-256 of the passcode is kept here.
 // The old private link (index.html?admin=<code>) also still works, and index.html?admin=off locks.
 (function () {
-  const H = "9c04c42df6a8ac3dde7b80a582b12b2d957f48560a5c6c902b80812fcd718910", K = "bn-admin";
+  const H = "cbfad02f9ed2a8d1e08d8f74f5303e9eb93637d47f82ab6f1c15871cf8dd0481", K = "bn-admin";
   const ls = { get: () => { try { return localStorage.getItem(K) } catch (e) { return null } }, set: v => { try { v == null ? localStorage.removeItem(K) : localStorage.setItem(K, v) } catch (e) {} } };
   const sha = async s => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join(""); };
   const q = new URLSearchParams(location.search).get("admin");
