@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How-to videos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261229q">
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<style>
+.wrap{max-width:1000px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--tint)}.seg button{border:0;background:none;font:600 14px var(--body);padding:8px 16px;border-radius:999px;cursor:pointer;color:var(--ink);min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--green);color:#fff}
+.player{display:grid;gap:10px;justify-items:center}
+.player video{width:100%;border-radius:14px;background:#0F5C3A;display:block}
+.player.desk video{max-width:960px;aspect-ratio:16/9}.player.phone video{max-width:360px;aspect-ratio:9/16}
+.steps{width:100%;max-width:960px;margin:0;padding:12px 16px 12px 36px;border-radius:14px;background:var(--tint);display:grid;gap:6px;font-size:15px}
+.steps li.on{font-weight:700;color:var(--green)}.steps .rule{list-style:none;margin:4px 0 0 -20px;font-weight:600}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:10px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.card img{width:96px;height:72px;object-fit:cover;object-position:top;border-radius:8px;background:var(--tint)}.card.phone img{width:54px;height:96px}
+.card b{font:700 16px var(--head);color:var(--green);display:block}.card span{font-size:13px;color:var(--soft)}.card em{font-style:normal;font:600 12px var(--body);color:var(--soft)}
+.card[aria-current="true"]{border-color:var(--green);background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--green)}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="home" href="index.html">← All checks</a></div>
+<header><h1>▶ How-to videos</h1><p class="sub">Forgot how to do it? Pick a video. Each one is 30 seconds.</p></header>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note"><b>View:</b></span><div class="seg" id="view"><button type="button" data-v="desk" aria-pressed="true">🖥️ Desktop</button><button type="button" data-v="phone" aria-pressed="false">📱 Phone</button></div></div>
+<div class="player desk" id="player"><video id="vid" controls playsinline preload="metadata"></video><ol class="steps" id="steps"></ol></div>
+<h2>All videos</h2>
+<div class="list" id="list"></div>
+</div>
+<script>
+// Steps start at 5, 9, 13 ... seconds (same as the captions in the video). Rule = the end card.
+const V=[
+ {id:'daily-check',t:'Daily Check',s:'3 checks every day',at:[5,9,13,18,24],steps:['Open Daily Check from the menu','Choose the check: Food safety or Customer happiness','Write your name. Pick morning or evening','Walk the stations and answer true. No is OK: fix it today','Tap Send result and read the message'],rule:'3 checks every day: Food safety morning and evening, and Customer happiness'},
+ {id:'pest-walk',t:'Pest Walk',s:'Check every station',at:[5,9,13,20,24],steps:['Open Pest Walk from Daily Check','Check the date, outlet and your name','Check every station. Saw a pest sign? Tap Issue','Write what you did today','Tap Submit pest walk'],rule:'Live pest? Report an issue right away'},
+ {id:'report-issue',t:'Report an issue',s:'Pest, dishwasher, chemical, food safety',at:[5,9,13,19,24],steps:['Pick the type: pest, dishwasher or chemical, food safety','Pick your outlet and write your name','Say what you saw and where','Add 1 to 3 live photos','Tap Send. Keep the report number'],rule:'Follow your case in the Inbox'},
+ {id:'follow-case',t:'Follow your case',s:'Inbox, permit, Follow-up',at:[5,9,13,18,24],steps:['A red number means a new message','Open the case to see the status','Applied to the mall? Tap Permit in progress','Permit approved? Upload a photo or PDF','Waiting too long? Tap Follow-up'],rule:'When the work is done, check it and tap Fixed or Not fixed'},
+ {id:'daily-plan',t:'Daily plan',s:'Plan and Prep list',at:[5,9,14,19,25],steps:['Open Daily Scorecard and tap Plan',"Choose tomorrow's plan and tap Save for the team",'Set the peak roles and the briefing','Check the prep list for lunch and dinner','Write your name in Checked by. Ticks save for the team'],rule:'Lunch prep ready by 11:45 am, dinner prep by 5:45 pm'}];
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let view=ls.get('bn-vid-view',window.innerWidth<600?'phone':'desk'),cur=new URLSearchParams(location.search).get('v')||V[0].id;
+function drawList(){$('list').innerHTML=V.map(v=>`<button type="button" class="card ${view}" data-v="${v.id}" aria-current="${v.id===cur}"><img src="videos/${v.id}-${view}.jpg" alt=""><span><b>${esc(v.t)}</b><span>${esc(v.s)}</span><br><em>${v.id===cur?'▶ Now showing':'0:30'}</em></span></button>`).join('');}
+function load(play){const v=V.find(x=>x.id===cur)||V[0];const el=$('vid');$('player').className='player '+view;el.poster=`videos/${v.id}-${view}.jpg`;el.src=`videos/${v.id}-${view}.mp4`;
+ $('steps').innerHTML=v.steps.map((s,i)=>`<li data-i="${i}">${esc(s)}</li>`).join('')+`<li class="rule">⭐ Remember: ${esc(v.rule)}</li>`;drawList();if(play)el.play().catch(()=>{});}
+const mark=()=>{const v=V.find(x=>x.id===cur);const t=$('vid').currentTime;let k=-1;v.at.forEach((a,i)=>{if(t>=a&&t<27)k=i;});$('steps').querySelectorAll('li[data-i]').forEach(li=>li.classList.toggle('on',+li.dataset.i===k));};$('vid').addEventListener('timeupdate',mark);$('vid').addEventListener('seeked',mark);
+$('list').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;cur=b.dataset.v;load(true);window.scrollTo({top:0,behavior:'smooth'});};
+$('view').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;ls.set('bn-vid-view',view);$$('#view button').forEach(x=>x.setAttribute('aria-pressed',x===b));const el=$('vid'),t=el.currentTime,p=!el.paused;load(false);el.addEventListener('loadedmetadata',()=>{if(t)el.currentTime=t;if(p)el.play().catch(()=>{});},{once:true});};
+const $$=s=>document.querySelectorAll(s);$$('#view button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===view));
+load(false);
+</script>
+</body></html>
