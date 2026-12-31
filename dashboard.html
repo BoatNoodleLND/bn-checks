@@ -50,6 +50,14 @@ b.neg,small .neg,span.neg{color:var(--bad,#B3261E)}span.pos{color:var(--green2,#
   <div class="scroll"><table class="t" id="l-t"></table></div>
   <p class="note" style="margin-top:8px">Labor cost % = (regular + OT cost) ÷ gross sales + 2% others, same as the Labor Performance Tracker. OT is high at 1.5% of sales or more.</p>
  </section>
+ <section class="card s12" id="c-ws" data-v="labor" data-full="1">
+  <div class="ch"><h2>🗓️ Weekly schedule status</h2><div class="r chips" id="ws-m"></div></div>
+  <div id="ws-sum"></div>
+  <div class="chips" id="ws-dc" style="margin-bottom:8px"></div>
+  <div class="scroll"><table class="t" id="ws-t"></table></div>
+  <div class="legend"><span><span class="tag">Complete</span> all staff have a shift</span><span><span class="tag warn">Half 72%</span> started, not finished</span><span><span class="tag bad">Not started</span> empty</span><span><span class="tag off">Not due</span> deadline more than 7 days away</span></div>
+  <p class="note" style="margin-top:6px">Each week (W1 to W5) must be complete 1 day before it starts: the week of Mon 4 Jan is due Sun 3 Jan. Source: the "Weekly WS Plan" sheet in each outlet's W file in Dylan's BN Labor folder (DC &gt; outlet &gt; month). A staff-day counts when it has a shift (W, Off, AL…) or an In time. Trooper rows are not counted.</p>
+ </section>
  <section class="card s7" id="c-checks" data-v="checks">
   <div class="ch"><h2>✅ Daily checks</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All</button><button class="vbtn" data-f="miss" type="button">Not done</button></div></div>
   <div class="scroll"><table class="t" id="k-t"></table></div>
@@ -79,6 +87,7 @@ async function load() {
   [D.idx, D.fs, D.ck, D.pw, D.pc, D.tp, D.pp] = await Promise.all(["scorecard_index", "foodsafety", "checks", "pestwalk", "pestcase", "teamplan", "pwplan"].map(get));
   // all 29 outlets: Sales Tracker (Actual, Budget, Pax), saved each day as allsales/latest
   try { const r = await S.collection("allsales").doc("latest").get(); D.all = r.exists ? r.data() : null; } catch (e) { D.all = null; }
+  try { const r = await S.collection("schedule").doc("latest").get(); D.ws = r.exists ? r.data() : null; } catch (e) { D.ws = null; }
   draw();
   if (D.all && D.all.outlets) return;
   // last year and last month are in the full record of each outlet's last day (not in the index)
@@ -186,7 +195,7 @@ function draw() {
     `<tr><td class="rk">${i + 1}</td><td><button class="oname" type="button" data-pick="${esc(x.outlet)}">${esc(x.outlet)}</button></td>`
     + `<td class="n"><b>${fmt(x.mtd)}</b><small>of ${fmt(x.mtdTarget)}</small></td><td>${tb(Math.round(x.m * 100))}</td><td class="c">${pc1(x.myoy)}</td>` + ytdCells(x.outlet)
     + `<td class="n hm">${fmt(x.sales)}</td><td class="hm">${tb(Math.round(x.p * 100))}</td><td class="c hm">${pc1(x.yoy)}</td></tr>`).join("") : `<tr><td class="empty">No Daily Scorecard saved yet.</td></tr>`;
-  drawSales(SL, O); drawLabor();
+  drawSales(SL, O); drawLabor(); drawWS();
   // daily check table
   const cell = (rec, due, need, extra) => !need ? '<span class="dot w">·</span>' : rec ? `<span class="dot g">✓</span><small>${esc(tm(rec))}${extra ? " · " + extra : ""}</small>` : due ? '<span class="dot r">✗</span>' : '<span class="dot w">·</span><small>not due</small>';
   const pc = v => typeof v === "number" ? Math.round(v * (v <= 1 ? 100 : 1)) + "%" : "";
@@ -218,6 +227,44 @@ function labKpi() {
   const t = L.target || {}, over = L.pct > (t.pct || .2);
   return `<button class="kpi${over ? " alert" : ""}" type="button" data-go="labor"><span>Labor cost · MTD</span><b class="${over ? "neg" : "pos"}">${P1(L.pct)}</b><small>Target ${P1(t.pct || .2)} · Regular ${P1(L.regPct)} (RM ${fmt(L.reg)}) · OT ${P1(L.otPct)} (RM ${fmt(L.ot)})</small><div class="bar2"><i style="width:${Math.min(100, L.pct / (t.pct || .2) * 100)}%;${over ? "background:var(--bad)" : ""}"></i></div></button>`;
 }
+// ---------- weekly work schedule (W1 to W5 files of each outlet), saved as schedule/latest
+let wsM = "", wsDC = "";
+function drawWS() {
+  const W = D.ws;
+  if (!W || !W.outlets) { $("ws-sum").innerHTML = '<div class="empty">No schedule status yet. It comes from the W1 to W5 files in Dylan\'s BN Labor folder.</div>'; $("ws-t").innerHTML = $("ws-m").innerHTML = $("ws-dc").innerHTML = ""; return; }
+  const N = W.next, mon = m => new Date(m + "-01T12:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+  const dn = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+  if (!wsM || !W.months.includes(wsM)) wsM = N ? N.month : W.months[W.months.length - 1];
+  const t = today(), left = d => Math.round((new Date(d + "T12:00:00") - new Date(t + "T12:00:00")) / 864e5);
+  const st = (o, m, w) => (o.weeks[m] || {})[w];
+  const cell = (o, m, w) => { const x = st(o, m, w), s0 = (W.weekStart[m] || {})[w];
+    if (!x) return '<span class="note">–</span>';
+    if (x[0] === "C") return `<span class="tag" title="${x[1]}% filled">Complete</span>`;
+    const due = s0 ? new Date(new Date(s0 + "T12:00:00") - 864e5).toISOString().slice(0, 10) : "";
+    if (due && left(due) > 7) return `<span class="tag off" title="Due ${dn(due)}">${x[0] === "H" ? "Half " + x[1] + "%" : "Not due"}</span>`;
+    const late = due && left(due) < 0 ? " · late" : "";
+    return x[0] === "H" ? `<span class="tag warn" title="Due ${due ? dn(due) : ""}">Half ${x[1]}%${late}</span>` : `<span class="tag bad" title="Due ${due ? dn(due) : ""}">Not started${late}</span>`; };
+  // next week: the week every outlet must finish now
+  if (N) { const k = W.outlets.map(o => (st(o, N.month, String(N.week)) || ["E"])[0]), c = k.filter(x => x === "C").length, h = k.filter(x => x === "H").length, e = k.length - c - h, d = left(N.due);
+    const todo = W.outlets.filter(o => (st(o, N.month, String(N.week)) || ["E"])[0] !== "C");
+    $("ws-sum").innerHTML = `<p style="margin:0 0 10px"><b>Next week: W${N.week} ${mon(N.month)}</b> · ${dn(N.start)} to ${dn(new Date(new Date(N.start + "T12:00:00").getTime() + 6 * 864e5).toISOString().slice(0, 10))} · <b class="${d <= 1 ? "neg" : ""}">due ${dn(N.due)}${d === 0 ? " (today)" : d === 1 ? " (tomorrow)" : d > 0 ? ` (${d} days left)` : " (late)"}</b></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px">
+      <div class="lbox"><span>✅ Complete</span><b class="pos">${c}</b><small>of ${k.length} outlets</small></div>
+      <div class="lbox"><span>🟠 Half complete</span><b style="color:#9A6A00">${h}</b><small>started, not finished</small></div>
+      <div class="lbox"><span>🔴 Not started</span><b style="color:#C62828">${e}</b><small>W${N.week} file still empty</small></div></div>
+      ${todo.length ? `<p class="note" style="margin:0 0 10px"><b>To follow up:</b> ${todo.map(o => esc(o.outlet) + " · " + esc(DC_MOVE[o.dc] || o.dc)).join(", ")}</p>` : ""}`; }
+  else $("ws-sum").innerHTML = "";
+  $("ws-m").innerHTML = W.months.map(m => `<button class="vbtn${m === wsM ? " on" : ""}" type="button" data-wsm="${m}">${mon(m)}</button>`).join("");
+  const dcs = [...new Set(W.outlets.map(o => DC_MOVE[o.dc] || o.dc))].sort();
+  $("ws-dc").innerHTML = `<button class="vbtn${!wsDC ? " on" : ""}" type="button" data-wsdc="">All DC</button>` + dcs.map(d => `<button class="vbtn${d === wsDC ? " on" : ""}" type="button" data-wsdc="${esc(d)}">${esc(d)}</button>`).join("");
+  const nw = Math.max(4, ...W.outlets.map(o => Math.max(0, ...Object.keys(o.weeks[wsM] || {}).map(Number))));
+  const wk = Array.from({ length: nw }, (_, i) => String(i + 1)), rank = o => { const x = N && N.month === wsM ? st(o, wsM, String(N.week)) : null; return x ? { E: 0, H: 1, C: 2 }[x[0]] : 1; };
+  const L = W.outlets.filter(o => !wsDC || (DC_MOVE[o.dc] || o.dc) === wsDC).sort((a, b) => rank(a) - rank(b) || String(DC_MOVE[a.dc] || a.dc).localeCompare(DC_MOVE[b.dc] || b.dc) || a.outlet.localeCompare(b.outlet));
+  $("ws-t").innerHTML = `<tr><th>Outlet</th><th>DC</th>${wk.map(w => { const s0 = (W.weekStart[wsM] || {})[w]; return `<th class="c">W${w}${s0 ? `<small style="display:block;font-weight:400">${dn(s0).replace(/^\w+ /, "")}</small>` : ""}</th>`; }).join("")}<th class="c">Done</th></tr>`
+    + L.map(o => { const c = wk.filter(w => (st(o, wsM, w) || [])[0] === "C").length, n = wk.filter(w => st(o, wsM, w)).length;
+      return `<tr><td><b>${esc(o.outlet)}</b></td><td>${esc(DC_MOVE[o.dc] || o.dc)}</td>${wk.map(w => `<td class="c">${cell(o, wsM, w)}</td>`).join("")}<td class="c">${c} of ${n}</td></tr>`; }).join("");
+}
+document.addEventListener("click", e => { const m = e.target.closest("[data-wsm]"), d = e.target.closest("[data-wsdc]"); if (m) { wsM = m.dataset.wsm; drawWS(); } if (d) { wsDC = d.dataset.wsdc; drawWS(); } });
 function drawLabor() {
   const L = D.all && D.all.labor;
   if (!L) { $("l-sum").innerHTML = '<div class="empty">No labor cost yet. It comes with the daily update from the Labor Performance Tracker.</div>'; $("l-t").innerHTML = ""; $("l-note").textContent = ""; return; }
