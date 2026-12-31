@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boat Noodle Checks</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap">
-<script src="js/admin.js?v=20261231h"></script><script src="js/config.js?v=20261231b"></script><script src="js/store.js?v=20261207a"></script><script src="js/aroi-items.js?v=20261207a"></script><script src="js/kb.js?v=20261207a"></script><script src="js/faq.js?v=20261207a"></script><script src="js/sop-data.js?v=20261207a"></script>
+<script src="js/admin.js?v=20261231h"></script><script src="js/config.js?v=20261231b"></script><script src="js/qa-case.js?v=20261231i"></script><script src="js/store.js?v=20261207a"></script><script src="js/aroi-items.js?v=20261207a"></script><script src="js/kb.js?v=20261207a"></script><script src="js/faq.js?v=20261207a"></script><script src="js/sop-data.js?v=20261207a"></script>
 <style>
 /* layout: left sidebar (logo + menu) · centre (the chosen check) · right (Ask panel), like a chat app */
 :root{--bg:#FFFFFF;--side:#0F5C3A;--ink:#1F2A24;--soft:#5A6B62;--green:#0F5C3A;--tint:#EEF5F0;--line:#DCE7E0;--brown:#3E2618;--gold:#F5B82E;
@@ -88,7 +88,7 @@ body.sideoff.askoff{grid-template-columns:1fr!important}
 body.sideoff .sideopen{display:flex}
 @media (max-width:1100px){body.sideoff{grid-template-columns:1fr 320px!important}body.sideoff.askoff{grid-template-columns:1fr!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.homecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0 8px}.hc{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}.hc b{font:700 15px var(--head);color:var(--green)}.hc span{font-size:13px;color:var(--soft)}.hc:hover{border-color:var(--green);background:var(--tint)}[data-admin][hidden],[data-adminlock][hidden]{display:none!important}
+.homecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0 8px}.hc{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}.hc b{font:700 15px var(--head);color:var(--green)}.hc span{font-size:13px;color:var(--soft)}.hc:hover{border-color:var(--green);background:var(--tint)}[data-admin][hidden],[data-adminlock][hidden],.nbadge[hidden]{display:none!important}.nbadge{margin-left:auto;min-width:22px;padding:1px 7px;border-radius:999px;background:#E5483B;color:#fff;font:700 12px/18px var(--body);text-align:center}
 .lbl2{font:600 10px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#9FC3B0;margin:8px 10px 2px 16px}.navlock{font-size:13px;color:#BFD8CA;min-height:36px}
 .admlock{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:48px 16px}.admlock[hidden]{display:none}
 .admbox{width:100%;max-width:340px;border:1.5px solid var(--line);border-radius:16px;padding:24px;background:#fff;text-align:center}
@@ -105,7 +105,7 @@ body.sideoff .sideopen{display:flex}
 <button class="nav" data-go="sc">Daily Scorecard</button>
 <div class="lbl">Daily</div>
 <button class="nav" data-go="daily">Daily Check</button>
-<button class="nav" data-go="qa">Report an issue</button>
+<button class="nav" data-go="qa">Report an issue<span class="nbadge" id="qaBadge" hidden></span></button>
 <button class="nav" data-go="ps">Pest schedule</button>
 <div class="lbl">Admin</div>
 <button class="nav" data-go="admin" data-adminlock>Admin</button>
@@ -145,7 +145,7 @@ body.sideoff .sideopen{display:flex}
 <button class="sideopen" id="showSide" type="button" aria-label="Show the menu">☰ Menu</button>
 <button class="askopen" id="showAsk" type="button" aria-label="Open Kru Aroi">💬 Kru Aroi</button>
 <script>
-const BUILD='20261231i';
+const BUILD='20261231j';
 const PAGES={home:{t:'Home',src:'dashboard.html',cat:'reports'},daily:{t:'Daily Check',src:'daily-check.html',cat:'daily'},aroi:{t:'AROI Walk',src:'aroi-walk.html',cat:'aroi'},aroirev:{t:'AROI Walk · Ops review',src:'aroi-review.html',cat:'aroi'},sc:{t:'Daily Scorecard',src:'scorecard.html',cat:'reports'},reports:{t:'Reports',src:'report.html',cat:'reports'},hq:{t:'Outlet Status',src:'hq.html',cat:'reports'},tp:{t:'Throughput Check',src:'throughput.html',cat:'all'},ns:{t:'Noodle Step Check',src:'noodle-step.html',cat:'all'},pw:{t:'Pest Walk',src:'pest-walk.html',cat:'food'},qa:{t:'Report an issue',src:'qa-report.html',cat:'food'},ps:{t:'Pest schedule',src:'qa-report.html?tab=sched',cat:'food'},admin:{t:'Admin',src:null,cat:'reports'}};window.PAGES=PAGES;
 const CATNAME={all:'All topics',daily:'Daily Check',aroi:'AROI Walk',food:'Food safety',reports:'Reports'};
 const SUGG={all:['Chiller temperature?','How to handle a complaint?','What is the AROI Walk?','Pest sign, what now?'],daily:['How do I judge consistent?','Handwash sink: what to check?','Cloth colour code','Cleaning schedule'],aroi:['How is it scored?','What is a critical check?','Speed of service','Our target?'],food:['Soup temperature?','Dry storage rule','Hand washing steps','Food safety law'],reports:['How do I see results?','Download CSV']};
@@ -210,9 +210,11 @@ function ask(q){q=q.trim();if(!q)return;started=true;add(esc(q),'me');const f=fa
  try{sessionStorage.setItem('bn-chat',$('msgs').innerHTML)}catch(e){}}
 $('box').addEventListener('submit',e=>{e.preventDefault();ask($('q').value);$('q').value='';});
 go(location.hash.slice(1)||'home');
-function showAdm(ok){document.querySelectorAll('[data-admin]').forEach(e=>e.hidden=!ok);document.querySelectorAll('[data-adminlock]').forEach(e=>e.hidden=ok);}
+function showAdm(ok){document.querySelectorAll('[data-admin]').forEach(e=>e.hidden=!ok);document.querySelectorAll('[data-adminlock]').forEach(e=>e.hidden=ok);if(typeof qaBadge==='function')qaBadge();}
 $('admForm').addEventListener('submit',async e=>{e.preventDefault();const ok=await BN_ADMIN_UNLOCK($('admCode').value);if(!ok){$('admErr').textContent='Wrong passcode. Try again.';$('admCode').value='';$('admCode').focus();return;}showAdm(true);go(admNext||'hq');});
 $('lockAdm').onclick=()=>{BN_ADMIN_LOCK();showAdm(false);const f=$('frame');f.src='about:blank';f.dataset.src='';admNext='hq';go('home');};
+async function qaBadge(){try{const n=await BN_CASE.unreadCount();const b=$('qaBadge');b.textContent=n;b.hidden=!n;}catch(e){}}window.qaBadge=qaBadge;
+BN_ADMIN_READY.then(()=>{qaBadge();setInterval(qaBadge,120000);});
 BN_ADMIN_READY.then(ok=>{showAdm(ok);const h=location.hash.slice(1);if(ok&&BN_ADMIN_PAGES.includes(h)&&cur!==h)go(h);});
 try{const h=sessionStorage.getItem('bn-chat');if(h){$('msgs').innerHTML=h;started=true;$('msgs').scrollTop=1e9;}}catch(e){}
 </script>
