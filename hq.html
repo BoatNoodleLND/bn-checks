@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261203d">
 <script src="js/config.js?v=20261203d"></script><script src="js/store.js?v=20261203d"></script>
-<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.ic:empty,.ico:empty,.icon:empty,.em:empty{display:none!important}.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .kpi{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff}
@@ -54,6 +54,6 @@ function draw(){const day=$('d').value,isToday=day===today(),hr=new Date().getHo
  const done=rows.reduce((s,r)=>s+r.n,0),full=rows.filter(r=>r.n===3).length,zero=rows.filter(r=>r.n===0).length;
  $('kpis').innerHTML=[[`${done} of ${rows.length*3}`,'Checks done'],[full,'Outlets with all 3 done'],[zero,'Outlets with nothing yet'],[rows.length,'Outlets']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
  const show=rows.filter(r=>F==='all'||r.n<3).sort((a,b)=>a.n-b.n||a.o.localeCompare(b.o));
- $('t').innerHTML=`<tr><th>Outlet</th><th>Food safety<br>morning</th><th>Food safety<br>evening</th><th>Customer<br>happiness</th></tr>`+(show.length?show.map(r=>r.html).join(''):'<tr><td colspan="4">All outlets have done all 3 checks. 🎉</td></tr>');}
+ $('t').innerHTML=`<tr><th>Outlet</th><th>Food safety<br>morning</th><th>Food safety<br>evening</th><th>Customer<br>happiness</th></tr>`+(show.length?show.map(r=>r.html).join(''):'<tr><td colspan="4">All outlets have done all 3 checks.</td></tr>');}
 draw();
 </script></body></html>

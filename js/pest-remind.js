@@ -23,7 +23,7 @@
     const past = rows.filter(r => diff(r.date) < 0 && diff(r.date) >= -14).sort((a, b) => b.date.localeCompare(a.date))[0];
     if (past) { try { const v = await S.collection("pestvisit").doc(outlet + "_" + past.date).get(); if (!v.exists) { msg = `<b>Was the pest treatment on ${esc(nice(past.date))} done?</b><br>Please confirm in the Pest schedule: yes (report signed) or no (Rentokil did not come).`; lvl = "ask"; } } catch (e) { } }
     if (soon) { const d = diff(soon.date); msg = (d === 0 ? `<b>Pest treatment TONIGHT, ${esc(ampm(soon.time))}</b>` : `<b>Pest treatment in ${d} day${d > 1 ? "s" : ""}: ${esc(nice(soon.date))}, ${esc(ampm(soon.time))}</b>`) + `<br>Rentokil${soon.sup ? " · supervisor " + esc(soon.sup) : ""}${soon.phone && /\d/.test(soon.phone) ? " · " + esc(soon.phone) : ""}.<br>Before they come: cover or keep all food, clear the floor and shelves, a manager stays to open and sign the service report.`; lvl = d === 0 ? "now" : "soon";
-      try { const pr = await S.collection("permit").doc(outlet + "_" + soon.date).get(); const st = pr.exists ? pr.data().status : ""; msg += st === "Approved" ? `<br>✅ Mall permit approved.` : `<br><b style="color:#B3261E">📄 Mall permit: ${st === "Applied" ? "applied, waiting for approval. Upload it when approved." : "not applied yet. Apply with the mall today."}</b>`; } catch (e) { } }
+      try { const pr = await S.collection("permit").doc(outlet + "_" + soon.date).get(); const st = pr.exists ? pr.data().status : ""; msg += st === "Approved" ? `<br>Mall permit approved.` : `<br><b style="color:#B3261E">Mall permit: ${st === "Applied" ? "applied, waiting for approval. Upload it when approved." : "not applied yet. Apply with the mall today."}</b>`; } catch (e) { } }
     if (!msg) return;
     const hideKey = "bn-pest-pop-" + t + "-" + lvl;
     if (ls(hideKey)) return;
@@ -31,7 +31,7 @@
     w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Pest treatment reminder");
     w.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px";
     w.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;font:15px/1.5 Inter,Arial,sans-serif;color:#1F2A24;border-top:6px solid ${lvl === "now" ? "#B3261E" : "#F5B82E"}">
-      <div style="font:700 18px Poppins,Arial,sans-serif;color:#0F5C3A;margin-bottom:8px">🪳 ${esc(outlet)} · pest treatment</div><p style="margin:0 0 14px">${msg}</p>
+      <div style="font:700 18px Poppins,Arial,sans-serif;color:#0F5C3A;margin-bottom:8px">${esc(outlet)} · pest treatment</div><p style="margin:0 0 14px">${msg}</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="qa-report.html?tab=sched" data-open style="flex:1;text-align:center;background:#0F5C3A;color:#fff;border-radius:999px;padding:10px 14px;font-weight:600;text-decoration:none">Open pest schedule</a>
       <button type="button" data-ok style="flex:1;border:1.5px solid #0F5C3A;background:#fff;color:#0F5C3A;border-radius:999px;padding:10px 14px;font-weight:600;cursor:pointer">OK, got it</button></div>
       <label style="display:flex;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:#5A6B62"><input type="checkbox" data-hide style="width:auto;min-height:0"> Don't show again today</label></div>`;

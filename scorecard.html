@@ -3,9 +3,12 @@
 <title>Daily Scorecard · Boat Noodle</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261216s">
-<script src="js/config.js?v=20261216s"></script><script src="js/store.js?v=20261216s"></script><script src="js/sc-base.js?v=1"></script><script src="js/sc-base2.js?v=1"></script><script src="js/prep-parts.js?v=7"></script><script src="js/team-roles.js?v=1"></script>
-<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<script src="js/admin.js?v=20261231h"></script><script src="js/config.js?v=20261216s"></script><script src="js/store.js?v=20261216s"></script><script src="js/sc-base.js?v=1"></script><script src="js/sc-base2.js?v=1"></script><script src="js/prep-parts.js?v=7"></script><script src="js/team-roles.js?v=1"></script><script src="js/qa-case.js?v=20261231n"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.ic:empty,.ico:empty,.icon:empty,.em:empty{display:none!important}.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
+.brand .logo{background:#0F5C3A url(img/logo-white.png) center/86% no-repeat!important}
+#inboxV{display:none}body.ibmode #inboxV{display:block}body.ibmode .wrap>:not(.topbar):not(#inboxV){display:none!important}#ibf{border:0;width:100%;height:calc(100vh - 110px);min-height:520px;background:#fff;border-radius:16px}
+.ibn{display:inline-block;min-width:18px;margin-left:6px;padding:0 6px;border-radius:999px;background:#C62828;color:#fff;font:700 11px/18px Inter,sans-serif}.ibn[hidden]{display:none}
 /* Dashboard layout (28 Dec 2026): one screen, cards side by side, less scrolling */
 body{background:#F1F3F1}
 .wrap{max-width:1360px;gap:14px;padding-block:14px 60px}
@@ -90,8 +93,8 @@ body{background:#F1F3F1}
 <div class="wrap">
 <header class="topbar">
  <a class="home" href="index.html" title="All checks">←</a>
- <div class="brand"><span class="logo">🍜</span><div><b>Daily Scorecard</b><small>Boat Noodle</small></div></div>
- <nav class="views" role="tablist"><button class="vbtn on" data-v="daily" type="button">Daily</button><button class="vbtn" data-v="plan" id="vplan" type="button" hidden>Plan</button><button class="vbtn" data-v="prep" id="vprep" type="button" hidden>Prep list</button><button class="vbtn" data-v="mtd" type="button">Month to date</button><button class="vbtn" data-v="both" type="button">All pages</button></nav>
+ <div class="brand"><span class="logo"></span><div><b>Daily Scorecard</b><small>Boat Noodle</small></div></div>
+ <nav class="views" role="tablist"><button class="vbtn on" data-v="daily" type="button">Daily</button><button class="vbtn" data-v="plan" id="vplan" type="button" hidden>Plan</button><button class="vbtn" data-v="prep" id="vprep" type="button" hidden>Prep list</button><button class="vbtn" data-v="mtd" type="button">Month to date</button><button class="vbtn" data-v="both" type="button">All pages</button><button class="vbtn" data-v="inbox" type="button">Inbox<span class="ibn" id="ibn" hidden></span></button></nav>
  <div class="tools"><span class="bn-chip"></span><label class="sel">Outlet<select id="outlet"></select></label></div>
 </header>
 <section class="hello">
@@ -99,7 +102,7 @@ body{background:#F1F3F1}
  <div class="hctl">
   <label class="sel" id="dayL">Result of<select id="day"></select></label>
   <label class="sel" id="pdayL" hidden>Plan for<select id="pday"></select></label>
-  <button class="ib dk" id="pdf" type="button">⬇️ PDF</button><button class="ib" id="share" type="button" hidden>📤 Share</button><button class="ib" id="print" type="button">🖨️ Print</button><button class="ib" id="pic" type="button">🖼️ Picture</button>
+  <button class="ib dk" id="pdf" type="button">PDF</button><button class="ib" id="share" type="button" hidden>Share</button><button class="ib" id="print" type="button">Print</button><button class="ib" id="pic" type="button">Picture</button>
  </div>
 </section>
 <p class="note" id="msg"></p>
@@ -129,7 +132,7 @@ body{background:#F1F3F1}
 <div class="box pick" id="pick" hidden>
  <h2>Choose the plan for <span id="pname"></span></h2>
  <div class="pgrid" id="pgrid"></div>
- <p class="note">⭐ = system suggestion. Prep %: what was really sold on at least 7 of 10 days. Higher = less waiting, but more leftover. Items: the best-selling ready topping, and the best seller from Side or Pantry, whichever is further behind its target.</p>
+ <p class="note">= system suggestion. Prep %: what was really sold on at least 7 of 10 days. Higher = less waiting, but more leftover. Items: the best-selling ready topping, and the best seller from Side or Pantry, whichever is further behind its target.</p>
  <div class="tools"><button class="btn" id="pshare" type="button">Save for the team</button><button class="btn ghost" id="preset" type="button">Use system suggestion</button></div>
  <p class="note" id="pmsg" role="status"></p>
 </div>
@@ -138,7 +141,7 @@ body{background:#F1F3F1}
  <div class="kpis" id="ctgt"></div>
  <div class="chips" id="cwhen"><button class="vbtn" data-w="l" type="button">Lunch · ready by 11:45 am</button><button class="vbtn" data-w="d" type="button">Dinner · ready by 5:45 pm</button></div>
  <p class="note" id="cwn"></p>
- <div class="chips" id="cmode"><button class="vbtn" data-m="i" type="button">🥬 Ingredients</button><button class="vbtn" data-m="w" type="button">🥣 Bowls &amp; cutlery</button><button class="vbtn" data-m="m" type="button">📋 By menu</button></div>
+ <div class="chips" id="cmode"><button class="vbtn" data-m="i" type="button">Ingredients</button><button class="vbtn" data-m="w" type="button">Bowls &amp; cutlery</button><button class="vbtn" data-m="m" type="button">By menu</button></div>
  <div class="prog"><i id="cbar"></i></div><b id="csum"></b>
  <div class="chips" id="cst"></div>
  <div class="pst" id="clist"></div>
@@ -148,6 +151,7 @@ body{background:#F1F3F1}
 </div>
 <div class="stage" id="stage"><iframe id="frame" title="Scorecard" sandbox="allow-same-origin allow-modals"></iframe></div>
 </div>
+<section id="inboxV"><iframe id="ibf" title="Inbox"></iframe></section>
 <iframe id="a4" title="Scorecard for print" aria-hidden="true" tabindex="-1" sandbox="allow-same-origin allow-modals"></iframe>
 <p class="note">Made every day from the Labor Performance Tracker and POS sales. Gross sales, as in the tracker.</p>
 </div>
@@ -201,7 +205,7 @@ function kpiTiles() {
 // ---------- Plan and prep list. Each record holds plans for the next 4 days, so tomorrow's plan is ready before closing.
 // The manager can change the target, prep % per station, floor staff and the 1-2 items to offer.
 const ST = ["Noodle", "Pantry", "Wok", "Side"], rnd = v => v >= 25 ? 5 * Math.round(v / 5) : Math.max(1, Math.ceil(v - 1e-9));
-const IC = { Noodle: "🍜", Pantry: "🧋", Wok: "🔥", Side: "🥟" };
+const IC = { Noodle: "", Pantry: "", Wok: "", Side: "" };
 const amount = (v, least) => v < .35 ? least : rnd(v);
 function split(total, parts) {                               // share a whole number over parts (largest remainder), same as prep.py
   const s = parts.reduce((a, b) => a + b, 0); if (!s || !total) return parts.map(() => 0);
@@ -220,13 +224,15 @@ async function getRec(c, d) {
   if (x && x.gz && !x.daily) {
     try { const bin = Uint8Array.from(atob(x.gz), c => c.charCodeAt(0));
       const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-      Object.assign(x, JSON.parse(txt));
+      Object.assign(x, JSON.parse(noIcon(txt)));
       const B = (window.BN_SC_BASE || {})[x.v];
       if (x.v) { x.daily = unpack(B.daily, x.daily); x.mtdHtml = unpack(B.mtd, x.mtdHtml);
         if (x.plans) { const t = x.plans.tpl, f = unpack(B.plan, t[0]); x.plans.tpl = t.map((d, i) => i ? unpack(f, d) : f); } } } catch (e) { x = null; }
   }
   return x && (cache[key] = x);
 }
+// no icons on the site: take the emoji out of the report pages made by the builder (the PDF keeps them)
+function noIcon(t) { return t.replace(/(?![★☆☐☑☒☰])[\u{1F000}-\u{1FAFF}\u2600-\u26FF\u2705\u274C\u2B50\u2B07\u23F1\u23F3\u270D\u2709\u2714][\uFE0F\u200D]* ?/gu, ""); }
 function unpack(base, d) {                                   // same as pack.py: base layout + the parts that differ
   const a = base.split(/(\d+(?:[.,]\d+)*)/), out = []; let i = 0;
   const put = (s, n, t) => { for (let k = 0; k < s; k++) out.push(a[i + k]); i += s + n; if (t !== 0) out.push(t.split("\x01").join("")); };
@@ -286,9 +292,9 @@ async function readPlan() {
 }
 function pickers() {
   const { c, v } = plan, opt = (val, txt, on) => `<option value="${esc(val)}"${on ? " selected" : ""}>${esc(txt)}</option>`;
-  const pct = s => [...new Set([60, 70, 80, 90, 100, c.rec[s], v.pct[s]])].sort((a, b) => a - b).map(x => opt(x, x + "%" + (x === c.rec[s] ? " ⭐" : ""), x === v.pct[s])).join("");
+  const pct = s => [...new Set([60, 70, 80, 90, 100, c.rec[s], v.pct[s]])].sort((a, b) => a - b).map(x => opt(x, x + "%" + (x === c.rec[s] ? "" : ""), x === v.pct[s])).join("");
   const nm = id => (c.ups.find(u => u.id === id) || {}).name || "";
-  const item = i => (i ? opt("", "None (1 item only)", v.up[1] === "") : "") + c.ups.map(u => opt(u.id, u.name + (u.id === c.urec[i] ? " ⭐" : ""), u.id === v.up[i])).join("");
+  const item = i => (i ? opt("", "None (1 item only)", v.up[1] === "") : "") + c.ups.map(u => opt(u.id, u.name + (u.id === c.urec[i] ? "" : ""), u.id === v.up[i])).join("");
   $("#pgrid").innerHTML = `<label>Sales target (RM)<input id="ptgt" type="number" inputmode="numeric" min="500" max="100000" step="100" value="${esc(v.t)}"><small>${c.set === false ? "No target in the tracker yet. Usual sales" : "From the tracker"}: ${fmt(c.target)}</small></label>`
     + ST.map(s => `<label>${s}<select data-st="${s}">${pct(s)}</select><small>System suggests ${esc(c.rec[s])}%</small></label>`).join("")
     + `<label>Floor staff<select id="fstaff">${[1, 2, 3, 4, 5, 6].map(x => opt(x, x, x === v.n)).join("")}</select><small>Hostess not included</small></label>`
@@ -360,19 +366,19 @@ function checkList(p, m) {
 const twoPrep = p => !!p.doc.querySelector(".prep[data-m]");   // newer records: morning prep and evening prep
 const partsPages = p => BN_PARTS.pages(...partsOf(p), { outlet: p.outlet, day: dayName(p.date), year: p.date.slice(0, 4), target: p.v.t, chk: p.chk, two: twoPrep(p), rb: ["r1", "r2"].map(k => +planDoc(p).querySelector(`[data-${k}]`).textContent) });
 let mode = "i", when = today().getUTCHours() >= 15 && today().getUTCHours() < 21 ? "d" : "l", stn = "";
-const IC2 = { ...IC, Kitchen: "🍳", Floor: "🙋" };
+const IC2 = { ...IC, Kitchen: "", Floor: "" };
 function drawCheck() {
   if (!plan) return;
   const all = checkList(plan, mode).filter(x => x.n[when]), on = x => !!(plan.chk[when][x.id] || [])[0], ok = all.filter(on).length;
   $$("#cwhen .vbtn").forEach(b => b.classList.toggle("on", b.dataset.w === when));
   const two = twoPrep(plan), pk = two && mode === "w";
-  $("#cwhen [data-w=l]").textContent = (pk ? "Lunch peak" : two ? "🌤️ Morning prep" : "Lunch") + " · ready by 11:45 am"; $("#cwhen [data-w=d]").textContent = (pk ? "Dinner peak" : two ? "🌙 Evening prep" : "Dinner") + " · ready by 5:45 pm";
+  $("#cwhen [data-w=l]").textContent = (pk ? "Lunch peak" : two ? "Morning prep" : "Lunch") + " · ready by 11:45 am"; $("#cwhen [data-w=d]").textContent = (pk ? "Dinner peak" : two ? "Evening prep" : "Dinner") + " · ready by 5:45 pm";
   $("#cwn").textContent = pk ? (when === "l" ? "For 12 to 2 pm. Wash and use again." : "For 6 to 9 pm. Wash and use again.") : two ? (when === "l" ? "For opening until 6 pm (lunch and after lunch)." : "For 6 pm until closing.") : "";
   $$("#cmode .vbtn").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
   const sts = [...new Set(all.map(x => x.s))]; if (stn && !sts.includes(stn)) stn = "";
   $("#ctgt").innerHTML = `<div class="kpi"><b>RM ${fmt(plan.v.t)}</b><span>sales target</span></div><div class="kpi"><b>${Math.round(plan.v.t / plan.c.spend)}</b><span>customers needed</span></div>`;
   $("#cbar").style.width = (all.length ? ok / all.length * 100 : 0) + "%";
-  $("#csum").textContent = `${ok} of ${all.length} items ready` + (ok === all.length ? " ✅ All ready!" : `. Not ready: ${all.length - ok}`);
+  $("#csum").textContent = `${ok} of ${all.length} items ready` + (ok === all.length ? " All ready!" : `. Not ready: ${all.length - ok}`);
   $("#cst").innerHTML = [["", "All"], ...sts.map(s => [s, IC2[s] + " " + s])].map(([s, t]) => { const g = all.filter(x => !s || x.s === s); return `<button class="vbtn${stn === s ? " on" : ""}" data-s="${s}" type="button" aria-pressed="${stn === s}">${t} <b>${g.filter(on).length}/${g.length}</b></button>`; }).join("");
   let h = "", s0 = "", g0 = "";
   all.filter(x => !stn || x.s === stn).forEach(x => {
@@ -458,7 +464,12 @@ function fit() {
 let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(fit, 150); });
 $("#outlet").onchange = fillDays; $("#day").onchange = show; $("#pday").onchange = async () => { $("#msg").textContent = "Loading…"; await loadPlan(); draw(); };
 function setView(v) { view = v; $$(".views .vbtn").forEach(x => x.classList.toggle("on", x.dataset.v === v)); }
-$$(".views .vbtn").forEach(b => b.onclick = () => { setView(b.dataset.v); draw(); });
+// Inbox: the one place for messages (food safety report cases and follow-ups from HQ). It shows Report an issue in Inbox mode.
+function openInbox() { setView("inbox"); document.body.classList.add("ibmode"); const f = $("#ibf"); if (!f.src) f.src = "qa-report.html?inbox=1"; }
+$$(".views .vbtn").forEach(b => b.onclick = () => { if (b.dataset.v === "inbox") { openInbox(); return; } document.body.classList.remove("ibmode"); setView(b.dataset.v); draw(); });
+async function scBadge() { try { const n = await BN_CASE.unreadCount(); $("#ibn").textContent = n; $("#ibn").hidden = !n; } catch (e) { } }
+window.scBadge = scBadge; scBadge(); setInterval(scBadge, 120000);
+try { if (localStorage.getItem("bn-sc-open") === "inbox") { localStorage.removeItem("bn-sc-open"); openInbox(); } } catch (e) { }
 $("#print").onclick = () => { try { $("#a4").contentWindow.print(); } catch (e) { $("#msg").textContent = "Print did not work here. Use a screenshot."; } };
 $("#pic").onclick = async () => {
   if (!rec) return; $("#msg").textContent = "Making the picture…";

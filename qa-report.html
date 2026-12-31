@@ -3,8 +3,8 @@
 <title>Report an issue</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261229q">
-<script src="js/admin.js?v=20261231h"></script><script src="js/config.js?v=20261229q"></script><script src="js/store.js?v=20261229q"></script><script src="js/qa-config.js?v=20261229q"></script><script src="js/qa-case.js?v=20261231i"></script>
-<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<script src="js/admin.js?v=20261231h"></script><script src="js/config.js?v=20261229q"></script><script src="js/store.js?v=20261229q"></script><script src="js/qa-config.js?v=20261229q"></script><script src="js/qa-case.js?v=20261231n"></script>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.ic:empty,.ico:empty,.icon:empty,.em:empty{display:none!important}.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
 .wrap{max-width:860px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:110px;font:600 14px var(--body);min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
@@ -43,13 +43,14 @@ table.t tr.me td{background:#FFF6DE}
 .msgs{display:grid;gap:8px}.mb{max-width:85%;padding:8px 12px;border-radius:14px;font-size:14px;display:grid;gap:2px}.mb small{font-size:11.5px;color:var(--soft)}
 .mb.admin{background:#F1F3F2;justify-self:start;border-top-left-radius:4px}.mb.outlet{background:var(--tint);justify-self:end;border-top-right-radius:4px}
 .ibact{display:grid;gap:8px;padding:12px;border-radius:14px;border:1.5px solid var(--green);background:#fff}.ibact .row{display:flex;gap:8px;flex-wrap:wrap}.ibact .row>*{flex:1;min-width:140px}
+.ibonly header,.ibonly .top,.ibonly #tabs{display:none!important}.ibonly .wrap{padding-top:8px}
 #msg{min-height:20px}[hidden]{display:none!important}
 @media print{.noprint{display:none!important}.case{break-inside:avoid}}
 </style></head><body>
 <div class="wrap">
 <div class="top noprint"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
-<header><h1>📣 Report an issue</h1><p class="sub">Pest, dishwasher or chemical, food safety. One report instead of many WhatsApp groups. Admin follows up until it is fixed. Every update comes to your Inbox.</p></header>
-<div class="tabs noprint" id="tabs"><button type="button" data-t="rep" aria-pressed="true">📝 Report</button><button type="button" data-t="inbox" aria-pressed="false">📥 Inbox<span class="tb" id="tbn" hidden></span></button><button type="button" data-t="cases" aria-pressed="false" hidden>📋 Cases (QA)</button><button type="button" data-t="sched" aria-pressed="false">📅 Pest schedule</button></div>
+<header><h1>Report an issue</h1><p class="sub">Pest, dishwasher or chemical, food safety. One report instead of many WhatsApp groups. Admin follows up until it is fixed. Messages come to the Inbox on the Daily Scorecard page.</p></header>
+<div class="tabs noprint" id="tabs"><button type="button" data-t="rep" aria-pressed="true">Report</button><button type="button" data-t="st" aria-pressed="false">My reports</button><button type="button" data-t="inbox" aria-pressed="false" hidden>Inbox<span class="tb" id="tbn" hidden></span></button><button type="button" data-t="cases" aria-pressed="false" hidden>Cases (QA)</button><button type="button" data-t="sched" aria-pressed="false">Pest schedule</button></div>
 
 <!-- 1 report -->
 <section id="rep">
@@ -60,12 +61,12 @@ table.t tr.me td{background:#FFF6DE}
 <div class="gc"><span class="n">3</span><svg viewBox="0 0 52 52" fill="none" stroke="#1F2A24" stroke-width="2.5"><path d="M6 32v12h40V32"/><path d="M26 36V8M16 18l10-10 10 10"/></svg><b>Upload permit</b><span>Photo or PDF of the approved permit</span><i>Must upload</i></div>
 <div class="gc"><span class="n">4</span><svg viewBox="0 0 52 52" fill="none" stroke="#1E7A4F" stroke-width="3"><circle cx="26" cy="26" r="21"/><path d="M16 26l7 8 13-15"/></svg><b>Check the work</b><span>Tap Fixed or Not fixed</span><i>When Admin asks</i></div>
 </div>
-<p class="gband">Admin does every other step. Each update comes to your <b>Inbox</b>.<br><b>Open the site at the start of every shift.</b> Waiting too long? Tap <b>Follow-up</b>.</p></div>
+<p class="gband">Admin does every other step. Each update comes to the <b>Inbox</b> on the Daily Scorecard page.<br><b>Open the site at the start of every shift.</b> Waiting too long? Tap <b>Follow-up</b>.</p></div>
 <p style="margin:0"><button class="btn ghost" type="button" id="gshow" hidden>ℹ️ How it works</button></p>
 <div class="types" id="types">
-<button type="button" data-k="pest" aria-pressed="true">🪳 Pest seen<small>Cockroach, rat, fly, ant</small></button>
-<button type="button" data-k="equip" aria-pressed="false">🧽 Dishwasher / chemical<small>Machine, auto-dosing, dispenser</small></button>
-<button type="button" data-k="food" aria-pressed="false">🍽️ Food safety<small>Temperature, expired food, complaint</small></button>
+<button type="button" data-k="pest" aria-pressed="true">Pest seen<small>Cockroach, rat, fly, ant</small></button>
+<button type="button" data-k="equip" aria-pressed="false">Dishwasher / chemical<small>Machine, auto-dosing, dispenser</small></button>
+<button type="button" data-k="food" aria-pressed="false">Food safety<small>Temperature, expired food, complaint</small></button>
 </div>
 <div class="box g2"><label>Outlet<select id="ro"></select></label><label>Your name<input id="rn" maxlength="40" placeholder="Person in charge" autocomplete="name"></label>
 <label>Date<input id="rd" type="date"></label><label>Time<input id="rt" type="time"></label><label style="grid-column:1/-1">Area DC<input id="rdc" maxlength="40" placeholder="DC name"></label></div>
@@ -86,9 +87,15 @@ table.t tr.me td{background:#FFF6DE}
 </div>
 <div class="box" style="display:grid;gap:10px">
 <span class="note"><b>Photos</b> (1 to 3). A photo is needed.</span>
-<div class="cam" id="cam"><label class="btn">📷 Add photo<input type="file" accept="image/*" capture="environment" id="ph"></label></div>
+<div class="cam" id="cam"><label class="btn">Add photo<input type="file" accept="image/*" capture="environment" id="ph"></label></div>
 <button class="btn" id="send" type="button">Send report to Admin</button><p class="note" id="msg" role="status"></p>
 </div>
+</section>
+
+<!-- my reports: status only (messages and actions are in the Inbox on the Daily Scorecard page) -->
+<section id="st" hidden>
+<div class="box fbar noprint"><label>Outlet<select id="sto"></select></label><span class="note" style="flex:2">To reply, upload a permit or tap Fixed, open the <b>Inbox</b> on the Daily Scorecard page.<br><button class="btn" type="button" id="goib" style="margin-top:6px">Open Inbox</button></span></div>
+<div id="stl" class="ib"></div>
 </section>
 
 <!-- inbox -->
@@ -104,7 +111,7 @@ table.t tr.me td{background:#FFF6DE}
 <div class="box noprint" style="display:grid;gap:8px"><span class="note"><b>Weekly list for a supplier:</b> all open and sent cases in one message.</span><div class="chips" id="wk"></div><p class="note" id="wkm" role="status"></p></div>
 <p class="note noprint">For each case: <b>Copy for WhatsApp</b> (or <b>Share with photos</b> on the phone), send it to the supplier, then tap <b>Sent to …</b> (tap both Saraya and Ecolab if you send to both). When fixed, tap <b>Close case</b> and add an after photo.</p>
 <div id="clist" style="display:grid;gap:10px"></div>
-<div class="box noprint fbar"><button class="btn ghost" id="print" type="button">🖨️ Print / save PDF</button><button class="btn ghost" id="csv" type="button">⬇️ Download Excel (CSV)</button></div>
+<div class="box noprint fbar"><button class="btn ghost" id="print" type="button">Print / save PDF</button><button class="btn ghost" id="csv" type="button">Download Excel (CSV)</button></div>
 </section>
 
 <!-- 3 pest schedule -->
@@ -134,7 +141,7 @@ const TYPE={pest:'Pest',equip:'Dishwasher / chemical',food:'Food safety'},PFX={p
 // ---------- tabs ----------
 let tab='rep';
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;show(b.dataset.t);};
-function show(t){if(t==='cases'&&!BN_IS_ADMIN())t='rep';tab=t;$$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));['rep','inbox','cases','sched'].forEach(s=>$(s).hidden=s!==t);if(t==='cases')loadCases();if(t==='sched')loadSched();if(t==='inbox')loadInbox();}
+function show(t){if(t==='cases'&&!BN_IS_ADMIN())t='rep';tab=t;$$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));['rep','st','inbox','cases','sched'].forEach(s=>$(s).hidden=s!==t);if(t==='st')loadStatus();if(t==='cases')loadCases();if(t==='sched')loadSched();if(t==='inbox')loadInbox();}
 // ---------- 1 report ----------
 let K='pest';const pick={pest:[],equip:[],food:[]};const photos=[];
 const opt=o=>`<option>${esc(o)}</option>`;
@@ -169,7 +176,7 @@ $('send').onclick=async()=>{const m=$('msg');const outlet=$('ro').value,by=$('rn
  $('send').disabled=true;ls.set('bn-qa-outlet',outlet);ls.set('bn-qa-name',by);const dm=ls.get('bn-qa-dc',{});dm[outlet]=dc;ls.set('bn-qa-dc',dm);
  try{for(let i=0;i<photos.length;i++){m.textContent=`Saving photo ${i+1} of ${photos.length}…`;await S.collection('photos').doc(c.photos[i]).set({check:id,key:String(i+1),img:photos[i],savedAt:c.savedAt});}
   m.textContent='Saving…';await S.collection('qacase').doc(id).set(c);
-  m.innerHTML=`✅ Sent to Admin. Report no. <b>${esc(id)}</b>. Follow it in your <b>Inbox</b>. Thank you!`;badges();
+  m.innerHTML=`Sent to Admin. Report no. <b>${esc(id)}</b>. See it in <b>My reports</b>. Messages come to the <b>Inbox</b> on the Daily Scorecard page. Thank you!`;badges();
   photos.length=0;drawCam();pick[K].length=0;$$('#rep .chips button').forEach(b=>b.setAttribute('aria-pressed','false'));$$('#ar input').forEach(x=>x.value='');['pwhere','prm','ed','fd'].forEach(x=>$(x).value='');now();window.scrollTo(0,0);
  }catch(e){m.textContent='Could not save. Check the internet and tap Send again.';}
  $('send').disabled=false;};
@@ -191,7 +198,7 @@ function teams(c){return Q.TEAM[c.type]||[];}
 function drawCases(){const L=shown();$('clist').innerHTML=L.length?L.map(c=>{const st=c.status==='Sent'?'Sent to '+(teamOf(c)||'team'):c.status;
  return `<div class="case" data-id="${esc(c.id)}"><div class="hd"><span class="stt ${esc(c.status)}">${esc(st)}</span>${c.urgent&&c.status!=='Closed'?'<span class="stt Urgent">Urgent</span>':''}<b>${esc(c.outlet)} · ${esc(TYPE[c.type])}</b><span class="note">${esc(c.id)} · ${esc(nice(c.date))} ${esc(ampm(c.time))} · by ${esc(c.by)}</span></div>
  <pre>${esc(text(c))}</pre><div class="ph">${(c.photos||[]).map(p=>`<img data-p="${esc(p)}" alt="Photo">`).join('')}${c.after?`<img data-p="${esc(c.after)}" alt="After photo">`:''}</div>
- ${c.visitDate?`<div class="note">Visit: <b>${esc(nice(c.visitDate))}${c.visitTime?' '+esc(ampm(c.visitTime)):''}</b> ${pBadge('case_'+c.id)}${permitView('case_'+c.id)}</div>`:''}${c.type==='pest'&&!c.visitDate?'':''}${c.status==='Closed'?`<div class="note">✅ Closed ${esc(c.closedAt||'')} by ${esc(c.closedBy||'')}: ${esc(c.action||'')}</div>`:`<div class="act noprint"><button type="button" class="btn ghost" data-copy>📋 Copy for WhatsApp</button><button type="button" class="btn ghost" data-share>📤 Share with photos</button>${teams(c).map(t=>{const on=c.status==='Sent'&&teamsOf(c).includes(t);return `<button type="button" class="btn ${on?'':'ghost'}" data-send="${esc(t)}" aria-pressed="${on}">${on?'✓ Sent to ':'Sent to '}${esc(t)}</button>`;}).join('')}<button type="button" class="btn ghost" data-visit>📅 Set visit date</button>${pfile(PERMIT['case_'+c.id])?'<button type="button" class="btn ghost" data-sp>📄 Share permit</button>':''}<button type="button" class="btn" data-close>Close case</button></div><div class="cl"></div>`}</div>`;}).join(''):'<p class="note">No cases here.</p>';
+ ${c.visitDate?`<div class="note">Visit: <b>${esc(nice(c.visitDate))}${c.visitTime?' '+esc(ampm(c.visitTime)):''}</b> ${pBadge('case_'+c.id)}${permitView('case_'+c.id)}</div>`:''}${c.type==='pest'&&!c.visitDate?'':''}${c.status==='Closed'?`<div class="note">Closed ${esc(c.closedAt||'')} by ${esc(c.closedBy||'')}: ${esc(c.action||'')}</div>`:`<div class="act noprint"><button type="button" class="btn ghost" data-copy>Copy for WhatsApp</button><button type="button" class="btn ghost" data-share>Share with photos</button>${teams(c).map(t=>{const on=c.status==='Sent'&&teamsOf(c).includes(t);return `<button type="button" class="btn ${on?'':'ghost'}" data-send="${esc(t)}" aria-pressed="${on}">${on?'✓ Sent to ':'Sent to '}${esc(t)}</button>`;}).join('')}<button type="button" class="btn ghost" data-visit>Set visit date</button>${pfile(PERMIT['case_'+c.id])?'<button type="button" class="btn ghost" data-sp>Share permit</button>':''}<button type="button" class="btn" data-close>Close case</button></div><div class="cl"></div>`}</div>`;}).join(''):'<p class="note">No cases here.</p>';
  $$('#clist img[data-p]').forEach(loadImg);}
 const IMG={};async function getImg(id){if(!(id in IMG)){try{const r=await S.collection('photos').doc(id).get();IMG[id]=r.exists&&r.data().img||'';}catch(e){IMG[id]='';}}return IMG[id];}
 async function loadImg(el){const s=await getImg(el.dataset.p);if(s)el.src=s;else el.alt='Photo not found';}
@@ -199,14 +206,14 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true;}c
 function blob(u){const [h,b]=u.split(',');const s=atob(b);const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:'image/jpeg'});}
 $('clist').addEventListener('click',async e=>{const cd=e.target.closest('.case');if(!cd)return;const c=CASES.find(x=>x.id===cd.dataset.id);
  const im=e.target.closest('img[src]');if(im){const w=window.open();if(w)w.document.write(`<img src="${im.src}" style="max-width:100%">`);return;}
- if(e.target.closest('[data-copy]')){const ok=await copy(text(c));e.target.closest('button').textContent=ok?'✅ Copied: paste in WhatsApp':'Copy did not work: select the text above';return;}
+ if(e.target.closest('[data-copy]')){const ok=await copy(text(c));e.target.closest('button').textContent=ok?'Copied: paste in WhatsApp':'Copy did not work: select the text above';return;}
  if(e.target.closest('[data-share]')){const files=[];for(const [i,p] of (c.photos||[]).entries()){const s=await getImg(p);if(s)files.push(new File([blob(s)],`${c.id}_${i+1}.jpg`,{type:'image/jpeg'}));}
   const data={text:text(c),files};try{if(navigator.canShare&&navigator.canShare(data))await navigator.share(data);else{await copy(text(c));files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();});alert('Text copied and photos downloaded. Paste in WhatsApp and attach the photos.');}}catch(err){}return;}
  if(e.target.closest('[data-visit]')){cd.querySelector('.cl').innerHTML=`<div class="det"><span class="note">Date the supplier or contractor will come. The outlet then sees it and applies the mall permit.</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Date<input type="date" data-vd value="${esc(c.visitDate||'')}"></label><label>Time<input type="time" data-vt value="${esc(c.visitTime||'')}"></label></div><button type="button" class="btn" data-vs>Save visit date</button></div>`;return;}
  if(e.target.closest('[data-vs]')){const d=cd.querySelector('[data-vd]').value;if(!d)return;Object.assign(c,{visitDate:d,visitTime:cd.querySelector('[data-vt]').value});if(BN_CASE.stepOf(c)<4)move(c,4,'admin',adminName(),visitText(c));await save(c);drawCases();return;}
  if(e.target.closest('[data-sp]')){await sharePermit('case_'+c.id,`Mall permit for ${c.id} · BN ${c.outlet} · visit ${dmy(c.visitDate)}${c.visitTime?' '+ampm(c.visitTime):''}`);return;}
  const sd=e.target.closest('[data-send]');if(sd){const t=sd.dataset.send;let T=c.status==='Sent'?teamsOf(c).slice():[];T=T.includes(t)?T.filter(x=>x!==t):[...T,t];Object.assign(c,T.length?{status:'Sent',teams:T,team:T.join(' + '),sentAt:c.sentAt||today()}:{status:'Open',teams:[],team:''});if(T.length&&BN_CASE.stepOf(c)<3)move(c,3,'admin',adminName(),'Sent to '+T.join(' + '));await save(c);drawCases();drawWeek();return;}
- if(e.target.closest('[data-close]')){cd.querySelector('.cl').innerHTML=`<div class="det"><label>What was done?<textarea rows="2" maxlength="300" data-a placeholder="e.g. Rentokil treated the dishwasher area; supplier fixed the pump"></textarea></label><label>Closed by<input data-b maxlength="40" value="${esc(ls.get('bn-qa-name',''))}"></label><div class="cam"><label class="btn">📷 After photo<input type="file" accept="image/*" capture="environment" data-ev></label><img data-evimg hidden alt="After photo"></div><button type="button" class="btn" data-done>✅ Close case</button><span class="note" data-m></span></div>`;return;}
+ if(e.target.closest('[data-close]')){cd.querySelector('.cl').innerHTML=`<div class="det"><label>What was done?<textarea rows="2" maxlength="300" data-a placeholder="e.g. Rentokil treated the dishwasher area; supplier fixed the pump"></textarea></label><label>Closed by<input data-b maxlength="40" value="${esc(ls.get('bn-qa-name',''))}"></label><div class="cam"><label class="btn">After photo<input type="file" accept="image/*" capture="environment" data-ev></label><img data-evimg hidden alt="After photo"></div><button type="button" class="btn" data-done>Close case</button><span class="note" data-m></span></div>`;return;}
  if(e.target.closest('[data-done]')){const a=cd.querySelector('[data-a]').value.trim(),b=cd.querySelector('[data-b]').value.trim(),ev=cd.querySelector('[data-evimg]');const m=cd.querySelector('[data-m]');
   if(!a||!b||ev.hidden){m.textContent='Please write what was done, your name, and add an after photo.';return;}
   try{m.textContent='Saving…';const pid='qa_'+c.id+'_after';await S.collection('photos').doc(pid).set({check:c.id,key:'after',img:ev.src,savedAt:new Date().toISOString()});IMG[pid]=ev.src;
@@ -219,7 +226,7 @@ $('wk').onclick=async e=>{const b=e.target.closest('[data-w]');if(!b)return;cons
  if(!L.length){$('wkm').textContent='No open cases for '+t+'.';return;}
  const days=c=>Math.round((new Date(today())-new Date(c.date))/864e5);
  const txt=[`Boat Noodle · open cases for ${t} (${nice(today())})`,'',...L.map((c,i)=>`${i+1}. ${c.id} · BN ${c.outlet} · ${c.type==='pest'?(c.pest||[]).join(', '):c.type==='equip'?c.equip:c.cat} · reported ${dmy(c.date)} (${days(c)} days)${c.urgent?' · URGENT':''}`),'','Please update the status for each case. Thank you.','Boat Noodle QA · bn-checks'].join('\n');
- const ok=await copy(txt);$('wkm').textContent=ok?`✅ Copied ${L.length} case${L.length>1?'s':''} for ${t}. Paste it in the ${t} group.`:'Copy did not work.';};
+ const ok=await copy(txt);$('wkm').textContent=ok?`Copied ${L.length} case${L.length>1?'s':''} for ${t}. Paste it in the ${t} group.`:'Copy did not work.';};
 $('print').onclick=()=>window.print();
 $('csv').onclick=()=>{const L=shown();const h=['Report no','Type','Outlet','Date','Time','By','DC','Detail','Live seen','Urgent','Status','Sent to','Closed','Action'];
  const r=L.map(c=>[c.id,TYPE[c.type],c.outlet,c.date,c.time,c.by,c.dc,c.type==='pest'?(c.pest||[]).join('; ')+' · '+(c.areas||[]).filter(a=>a.live||a.dead).map(a=>`${a.area} ${a.live}L/${a.dead}D`).join('; '):(c.equip||c.cat||'')+' · '+(c.desc||''),c.live||'',c.urgent?'Yes':'',c.status,c.team||'',c.closedAt||'',c.action||'']);
@@ -242,7 +249,7 @@ function nextVisit(o){const R=Object.values(SCHED).flatMap(s=>s.rows).filter(r=>
  const past=R.filter(r=>r.date<t&&!VISITS[o+'_'+r.date]).pop();return{next:R.find(r=>r.date>=t),past};}
 function drawMine(){const o=myOutlet();const el=$('mine');if(!o){el.innerHTML='<p class="note">Choose your outlet in the Report tab once. Then your next pest treatment shows here.</p>';return;}
  const {next,past}=nextVisit(o);let h=`<b>${esc(o)}</b> · `;h+=next?`next pest treatment: <b>${esc(nice(next.date))}, ${esc(ampm(next.time))}</b> (Rentokil${next.sup?', supervisor '+esc(next.sup):''}). <a href="forms/pest-pre-treatment-checklist.pdf" target="_blank" rel="noopener">Pre-treatment checklist</a>`:'no treatment date in the schedule yet.';
- if(past)h+=`<div class="det" style="margin-top:8px"><b>Was the treatment on ${esc(nice(past.date))} done?</b><label>Your name<input id="vn" maxlength="40" value="${esc(ls.get('bn-qa-name',''))}"></label><div class="act" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-v="1">✅ Yes, done and report signed</button><button class="btn ghost" type="button" data-v="0">❌ No, Rentokil did not come</button></div><span class="note" id="vm"></span></div>`;
+ if(past)h+=`<div class="det" style="margin-top:8px"><b>Was the treatment on ${esc(nice(past.date))} done?</b><label>Your name<input id="vn" maxlength="40" value="${esc(ls.get('bn-qa-name',''))}"></label><div class="act" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-v="1">Yes, done and report signed</button><button class="btn ghost" type="button" data-v="0">No, Rentokil did not come</button></div><span class="note" id="vm"></span></div>`;
  const due=[];if(next)due.push({id:o+'_'+next.date,what:'Pest treatment (Rentokil)',date:next.date,time:next.time});
  h+=due.map(x=>permitBox(x)).join('');
  el.innerHTML=h;bindPermit(el);el.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{const n=$('vn').value.trim();if(!n){$('vm').textContent='Please write your name.';return;}
@@ -269,10 +276,10 @@ async function openDoc(m){const u=await getDoc(m);if(!u){alert('Permit file not 
 function dataBlob(u){const [h,b]=u.split(',');const t=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const s=atob(b);const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:t});}
 function permitView(id){return pfile(PERMIT[id])?` <a href="#" data-pv="${esc(id)}">view</a> · <a href="#" data-ps="${esc(id)}">share</a>`:'';}
 function permitBox(x){const p=PERMIT[x.id]||{};const st=p.status||'';
- return `<div class="det" style="margin-top:8px" data-pid="${esc(x.id)}" data-date="${esc(x.date)}"><b>📄 Mall permit · ${esc(x.what)} · ${esc(nice(x.date))}${x.time?' '+esc(ampm(x.time)):''}</b>${pBadge(x.id)}
+ return `<div class="det" style="margin-top:8px" data-pid="${esc(x.id)}" data-date="${esc(x.date)}"><b>Mall permit · ${esc(x.what)} · ${esc(nice(x.date))}${x.time?' '+esc(ampm(x.time)):''}</b>${pBadge(x.id)}
  ${st==='Approved'?`<span class="note">Approved ${esc(p.approvedAt||'')} by ${esc(p.by||'')}. QA passes it to the supplier.${permitView(x.id)}</span>`:`<span class="note">${st==='Applied'?'Applied '+esc(p.appliedAt||'')+'. When the mall approves, upload the permit here.':'Apply the permit with the mall management at least 3 days before.'}</span>
  <label>Your name<input data-pn maxlength="40" value="${esc(ls.get('bn-qa-name',''))}"></label>
- <div style="display:flex;gap:8px;flex-wrap:wrap">${st?'':'<button class="btn ghost" type="button" data-pa>📨 Permit applied</button>'}<label class="btn" style="display:inline-flex;flex-direction:row;color:#fff">📎 Upload approved permit<input type="file" accept="application/pdf,image/*" data-pf style="display:none"></label></div><span class="note">PDF or photo of the signed permit, up to 2 MB.</span>`}<span class="note" data-pm></span></div>`;}
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${st?'':'<button class="btn ghost" type="button" data-pa>Permit applied</button>'}<label class="btn" style="display:inline-flex;flex-direction:row;color:#fff">Upload approved permit<input type="file" accept="application/pdf,image/*" data-pf style="display:none"></label></div><span class="note">PDF or photo of the signed permit, up to 2 MB.</span>`}<span class="note" data-pm></span></div>`;}
 function bindPermit(root){root.querySelectorAll('[data-pid]').forEach(b=>{const id=b.dataset.pid;const m=b.querySelector('[data-pm]');const nm=()=>{const v=(b.querySelector('[data-pn]')||{}).value;return (v||'').trim();};
  const pa=b.querySelector('[data-pa]');if(pa)pa.onclick=async()=>{if(!nm()){m.textContent='Please write your name.';return;}const d={...(PERMIT[id]||{}),status:'Applied',appliedAt:today(),by:nm(),outlet:myOutlet(),date:b.dataset.date};try{await S.collection('permit').doc(id).set(d);PERMIT[id]=d;drawMine();drawSched();}catch(e){m.textContent='Could not save. Check the internet.';}};
  const pf=b.querySelector('[data-pf]');if(pf)pf.onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!nm()){m.textContent='Please write your name first.';return;}m.textContent='Saving…';
@@ -299,7 +306,7 @@ $('xf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('xm').textCo
   const miss=OUT.filter(o=>!rows.some(r=>r.outlet===o));
   $('xprev').innerHTML=`<p><b>${MON[mm-1]} ${yy}</b>: ${rows.length} visits, ${rows.filter(r=>r.outlet).length} for our outlets.</p>${miss.length?`<p class="note">Outlets with no visit this month: ${esc(miss.join(', '))}</p>`:''}${un.length?`<p class="note">Not in the outlet list (shown by name): ${esc([...new Set(un)].join(', '))}</p>`:''}<button class="btn" type="button" id="xsave">Save ${MON[mm-1]} schedule</button>`;
   $('xm').textContent='Check the numbers, then tap Save.';
-  $('xsave').onclick=async()=>{try{$('xm').textContent='Saving…';await S.collection('pestsched').doc(key).set({month:key,rows,file:f.name,uploadedAt:new Date().toISOString(),by:ls.get('bn-qa-name','QA')});$('xm').textContent='✅ Saved. Outlets now see their date and get a reminder.';$('xprev').innerHTML='';loadSched();}catch(err){$('xm').textContent='Could not save. Check the internet.';}};
+  $('xsave').onclick=async()=>{try{$('xm').textContent='Saving…';await S.collection('pestsched').doc(key).set({month:key,rows,file:f.name,uploadedAt:new Date().toISOString(),by:ls.get('bn-qa-name','QA')});$('xm').textContent='Saved. Outlets now see their date and get a reminder.';$('xprev').innerHTML='';loadSched();}catch(err){$('xm').textContent='Could not save. Check the internet.';}};
  }catch(err){$('xm').textContent='Could not read this file: '+err.message+'. Is it the Rentokil schedule?';}};
 // ---------- inbox ----------
 const C=BN_CASE;let IB=[],OPEN=null,IBV='open';
@@ -313,7 +320,8 @@ const when=at=>{if(!at)return'';const d=new Date(at);const t=ampm(`${pad(d.getHo
 const lastAt=c=>{const h=C.hist(c);return h[h.length-1].at;};
 const who=()=>isAdm()?'admin':'outlet';
 function detail(c){return c.type==='pest'?(c.pest||[]).join(', ')+((c.areas||[]).some(a=>a.live||a.dead)?' · '+(c.areas||[]).filter(a=>a.live||a.dead).map(a=>a.area).join(', '):''):c.type==='equip'?(c.equip||'')+' · '+(c.desc||''):(c.cat||'')+' · '+(c.desc||'');}
-async function loadInbox(){await loadPermits();try{const r=await S.collection('qacase').get();IB=r.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.outlet);CASES=IB;}catch(e){}drawTop();drawList();if(OPEN){const c=IB.find(x=>x.id===OPEN);if(c)openCase(c,true);}badges();}
+let NT=[];
+async function loadInbox(){await loadPermits();try{const r=await S.collection('qacase').get();IB=r.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.outlet);CASES=IB;}catch(e){}try{const r=await S.collection('notice').get();NT=r.docs.map(d=>({id:d.id,...d.data()})).filter(n=>n&&n.outlet);}catch(e){}drawTop();drawList();if(OPEN){const c=IB.find(x=>x.id===OPEN);if(c)openCase(c,true);}badges();}
 function drawTop(){const o=myOutlet();const sel=`<select id="ibo"><option value="">${isAdm()?'All outlets':'Choose your outlet'}</option>${OUT.map(opt).join('')}</select>`;
  $('ibTop').innerHTML=isAdm()?`<label>Admin Inbox · outlet${sel}</label><label>Show<select id="ibv"><option value="open">Open cases</option><option value="closed">Closed</option><option value="all">All</option></select></label><label>Your name (Admin)<input id="ibadm" maxlength="40" value="${esc(ls.get('bn-qa-admin',''))}" placeholder="Admin name"></label>`
   :`<label>Your outlet${sel}</label><label>Show<select id="ibv"><option value="open">Open cases</option><option value="closed">Closed</option><option value="all">All</option></select></label>`;
@@ -323,14 +331,23 @@ function drawTop(){const o=myOutlet();const sel=`<select id="ibo"><option value=
 function mine(){const o=$('ibo')?$('ibo').value:'';if(!isAdm()&&!o)return null;return IB.filter(c=>(!o||c.outlet===o)&&(IBV==='all'||(IBV==='closed'?C.stepOf(c)>=10:C.stepOf(c)<10))).sort((a,b)=>lastAt(b).localeCompare(lastAt(a)));}
 function drawList(){$('ibCase').hidden=true;$('ibList').hidden=false;const L=mine();
  if(!L){$('ibList').innerHTML='<div class="box"><b>Choose your outlet above</b> to see your Inbox. The phone remembers it.</div>';return;}
- if(!L.length){$('ibList').innerHTML=`<p class="note">No ${IBV==='closed'?'closed ':IBV==='open'?'open ':''}cases here.</p>`;return;}
- const w=who();$('ibList').innerHTML=L.map(c=>{const h=C.hist(c),m=h[h.length-1],u=C.unreadFor(c,w),t=C.turn(c);const mineTurn=t===w;
+ if(!L.length&&!NT.some(n=>n.outlet===($('ibo')?$('ibo').value:'')&&(!n.readAt||IBV!=='open'))){$('ibList').innerHTML=`<p class="note">No ${IBV==='closed'?'closed ':IBV==='open'?'open ':''}cases here.</p>`;return;}
+ const o=$('ibo')?$('ibo').value:'';const ns=NT.filter(n=>o&&n.outlet===o&&(!n.readAt||IBV!=='open')).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ const nh=ns.map(n=>`<button type="button" class="ibr ${n.readAt?'':'un'}" data-nt="${esc(n.id)}"><span class="d"></span><span><b>${esc(n.title||'Message')}</b>${n.readAt?'':'<span class="tg">Your turn</span>'}<br><span class="note">From ${esc(n.by||'HQ')}${n.count>1?` · follow-up ${n.count}`:''}${n.readAt?` · read by ${esc(n.ackBy||'')}`:''}</span></span><span class="tm">${esc(when(n.at))}</span><span class="lm">${esc(n.text||'')}</span></button>`).join('');
+ const w=who();$('ibList').innerHTML=nh+L.map(c=>{const h=C.hist(c),m=h[h.length-1],u=C.unreadFor(c,w),t=C.turn(c);const mineTurn=t===w;
   return `<button type="button" class="ibr ${u?'un':''}" data-ib="${esc(c.id)}"><span class="d"></span><span><b>${esc(c.id)}</b> · ${esc(TYPE[c.type])}${isAdm()?' · '+esc(c.outlet):''}${c.urgent&&C.stepOf(c)<10?' <span class="stt Urgent">Urgent</span>':''}${mineTurn?`<span class="tg">${w==='admin'?'To do':'Your turn'}</span>`:''}<br><span class="note">Step ${C.stepOf(c)} of 10 · ${esc(C.STEP[C.stepOf(c)])}${u?` · <b>${u} new</b>`:''}</span></span><span class="tm">${esc(when(m.at))}</span><span class="lm">${m.who==='admin'?'Admin':'Outlet'}: ${esc(m.text)}</span></button>`;}).join('');}
+$('ibList').addEventListener('click',e=>{const b=e.target.closest('[data-nt]');if(!b)return;const n=NT.find(x=>x.id===b.dataset.nt);if(!n)return;$('ibList').hidden=true;const el=$('ibCase');el.hidden=false;
+ el.innerHTML=`<p style="margin:0"><button type="button" class="btn ghost" data-back>Back to Inbox</button></p><div class="case"><div class="hd"><b>${esc(n.title||'Message')} · ${esc(n.outlet)}</b></div><span class="note">From ${esc(n.by||'HQ')} · ${esc(when(n.at))}${n.count>1?` · follow-up ${n.count}`:''}</span></div>
+ <div class="msgs"><div class="mb admin"><small>${esc(n.by||'HQ')}</small>${esc(n.text||'')}</div>${n.readAt?`<small class="note" style="justify-self:end">Read by ${esc(n.ackBy||'')} · ${esc(when(n.readAt))}</small>`:''}</div>
+ <div class="ibact">${n.readAt?'<b>Done: you said you will complete it.</b>':`<b>Please complete it in the W${esc(n.week)} file before the due date.</b>${nameBox()}<button type="button" class="btn" data-nok>OK, I will complete it</button>`}<span class="note" data-m role="status"></span></div>`;
+ const ok=el.querySelector('[data-nok]');if(ok)ok.onclick=async()=>{const nm=(el.querySelector('[data-nm]')||{}).value||'';if(!nm.trim()){el.querySelector('[data-m]').textContent='Please write your name.';return;}ls.set('bn-qa-name',nm.trim());
+  const {id,...d}=n;Object.assign(d,{readAt:new Date().toISOString(),ackBy:nm.trim()});try{await S.collection('notice').doc(id).set(d);Object.assign(n,d);drawList();badges(true);}catch(x){el.querySelector('[data-m]').textContent='Could not save. Check the internet.';}};
+ window.scrollTo(0,0);});
 $('ibList').onclick=e=>{const b=e.target.closest('[data-ib]');if(!b)return;const c=IB.find(x=>x.id===b.dataset.ib);if(c){OPEN=c.id;openCase(c);}};
 async function openCase(c,again){const w=who();$('ibList').hidden=true;const el=$('ibCase');el.hidden=false;
  if(C.unreadFor(c,w)){c[w==='admin'?'readA':'readO']=new Date().toISOString();save(c).catch(()=>{});badges(true);}
  const s=C.stepOf(c);const h=C.hist(c);const other=w==='admin'?c.readO:c.readA;
- const files=[pfile(PERMIT['case_'+c.id])?`<a href="#" data-pv="case_${esc(c.id)}">📄 Mall permit</a>`:'',c.report?`<a href="#" data-rv>📄 Service report</a>`:''].filter(Boolean).join(' · ');
+ const files=[pfile(PERMIT['case_'+c.id])?`<a href="#" data-pv="case_${esc(c.id)}">Mall permit</a>`:'',c.report?`<a href="#" data-rv>Service report</a>`:''].filter(Boolean).join(' · ');
  el.innerHTML=`<p style="margin:0"><button type="button" class="btn ghost" data-back>← Inbox</button></p>
  <div class="case"><div class="hd"><b>${esc(c.id)} · ${esc(c.outlet)} · ${esc(TYPE[c.type])}</b>${c.urgent&&s<10?'<span class="stt Urgent">Urgent</span>':''}</div>
  <span class="note">Step ${s} of 10 · <b>${esc(C.STEP[s])}</b>${c.visitDate&&s<10?` · visit ${esc(nice(c.visitDate))}${c.visitTime?' '+esc(ampm(c.visitTime)):''}`:''}</span><div class="prog">${C.STEP.slice(1).map((x,i)=>`<i class="${i<s?'on':''}" title="${esc(x)}"></i>`).join('')}</div>
@@ -339,22 +356,22 @@ async function openCase(c,again){const w=who();$('ibList').hidden=true;const el=
  <div class="ibact">${w==='admin'?adminAct(c,s):outletAct(c,s)}<span class="note" data-m role="status"></span></div>`;
  el.querySelectorAll('img[data-p]').forEach(loadImg);if(!again)window.scrollTo(0,0);}
 const nameBox=()=>`<label>Your name<input data-nm maxlength="40" value="${esc(ls.get('bn-qa-name',''))}"></label>`;
-const msgBox=w=>`<details><summary class="note">✉️ Write a message${w==='admin'?' to the outlet':' to Admin'}</summary><div style="display:grid;gap:8px;margin-top:8px"><textarea data-tx rows="2" maxlength="300" placeholder="Type here"></textarea><button type="button" class="btn ghost" data-say>Send message</button></div></details>`;
-function outletAct(c,s){if(s>=10)return'<b>✅ This case is closed.</b>';let h='';
- if(s===4||s===5)h+=`<b>📄 Mall permit for ${esc(nice(c.visitDate||today()))}</b>${nameBox()}<div class="row">${s===4?'<button type="button" class="btn ghost" data-pip>📨 Permit in progress</button>':''}<label class="btn" style="display:inline-flex;flex-direction:row;justify-content:center;color:#fff">📎 Upload approved permit<input type="file" accept="application/pdf,image/*" data-pu style="display:none"></label></div><span class="note">${s===4?'Tap <b>Permit in progress</b> after you apply to the mall. ':''}When the mall approves, upload a photo or PDF (up to 2 MB).</span>`;
- else if(s===8)h+=`<b>🔍 Please check the work</b>${nameBox()}<div class="row"><button type="button" class="btn" data-fx>✅ Fixed</button><button type="button" class="btn ghost" data-nf>❌ Not fixed</button></div><label>If not fixed: what is still wrong?<input data-nfw maxlength="200"></label>`;
- else{const fu=c.fuAt&&(Date.now()-new Date(c.fuAt))<4*3600e3;h+=`<b>⏳ Waiting for Admin</b><span class="note">${s===9?'Admin will close the case.':'Admin will update you here.'}</span>${nameBox()}<button type="button" class="btn ghost" data-fu ${fu?'disabled':''}>🔔 Follow-up: remind Admin${c.fu?` (sent ${c.fu})`:''}</button>${fu?'<span class="note">You can follow up again 4 hours after the last one.</span>':''}`;}
+const msgBox=w=>`<details><summary class="note">Write a message${w==='admin'?' to the outlet':' to Admin'}</summary><div style="display:grid;gap:8px;margin-top:8px"><textarea data-tx rows="2" maxlength="300" placeholder="Type here"></textarea><button type="button" class="btn ghost" data-say>Send message</button></div></details>`;
+function outletAct(c,s){if(s>=10)return'<b>This case is closed.</b>';let h='';
+ if(s===4||s===5)h+=`<b>Mall permit for ${esc(nice(c.visitDate||today()))}</b>${nameBox()}<div class="row">${s===4?'<button type="button" class="btn ghost" data-pip>Permit in progress</button>':''}<label class="btn" style="display:inline-flex;flex-direction:row;justify-content:center;color:#fff">Upload approved permit<input type="file" accept="application/pdf,image/*" data-pu style="display:none"></label></div><span class="note">${s===4?'Tap <b>Permit in progress</b> after you apply to the mall. ':''}When the mall approves, upload a photo or PDF (up to 2 MB).</span>`;
+ else if(s===8)h+=`<b>Please check the work</b>${nameBox()}<div class="row"><button type="button" class="btn" data-fx>Fixed</button><button type="button" class="btn ghost" data-nf>Not fixed</button></div><label>If not fixed: what is still wrong?<input data-nfw maxlength="200"></label>`;
+ else{const fu=c.fuAt&&(Date.now()-new Date(c.fuAt))<4*3600e3;h+=`<b>Waiting for Admin</b><span class="note">${s===9?'Admin will close the case.':'Admin will update you here.'}</span>${nameBox()}<button type="button" class="btn ghost" data-fu ${fu?'disabled':''}>Follow-up: remind Admin${c.fu?` (sent ${c.fu})`:''}</button>${fu?'<span class="note">You can follow up again 4 hours after the last one.</span>':''}`;}
  return h+msgBox('outlet');}
 function adminAct(c,s){let h='';const team=teams(c);
  if(s===1)h=`<b>1 → 2 · Accept the case</b><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-ur ${c.urgent?'checked':''} style="width:auto;min-height:0"> Urgent</label><label>Remark to the outlet<input data-rm maxlength="200" placeholder="e.g. Move food out and close the area"></label><div class="row"><button type="button" class="btn" data-acc>Accept</button><button type="button" class="btn ghost" data-nv>No vendor needed</button></div><span class="note">No vendor needed: the remark says why. The outlet still taps Fixed before you close.</span>`;
  else if(s===2)h=`<b>2 → 3 · Send to supplier / contractor</b><div class="chips" data-tm>${team.map(t=>`<button type="button" data-t2="${esc(t)}" aria-pressed="${teamsOf(c).includes(t)}">${esc(t)}</button>`).join('')}</div><label>Or another name<input data-ot maxlength="40"></label><label>Remark (optional)<input data-rm maxlength="200"></label><button type="button" class="btn" data-snt>Sent to vendor</button><span class="note">Use <b>Cases (QA)</b> to copy the WhatsApp text with photos for the vendor.</span>`;
  else if(s===3)h=`<b>3 → 4 · Visit date from ${esc(vend(c))}</b><div class="row"><label>Date<input type="date" data-vd2 value="${esc(c.visitDate||'')}"></label><label>Time<input type="time" data-vt2 value="${esc(c.visitTime||'')}"></label></div><button type="button" class="btn" data-vdc>Visit date confirmed</button><span class="note">The outlet gets: "Please apply for the mall permit".</span>`;
- else if(s===4||s===5)h=`<b>⏳ Waiting for the outlet: mall permit</b>`;
- else if(s===6)h=`<b>6 → 7 · Send the permit to ${esc(vend(c))}</b><div class="row"><button type="button" class="btn ghost" data-sp2>📤 Share permit</button><button type="button" class="btn" data-rdy>Ready for visit</button></div>`;
- else if(s===7)h=`<b>7 → 8 · Work done</b><label>What was done?<input data-rm maxlength="200" placeholder="e.g. Rentokil treated the prep area and sealed the gap"></label><label class="btn ghost" style="display:inline-flex;flex-direction:row;justify-content:center">📎 Service report (photo or PDF)<input type="file" accept="application/pdf,image/*" data-rp style="display:none"></label><span class="note" data-rpn>${c.report?'Report attached: '+esc(c.report.name||''):'Service report is needed.'}</span><button type="button" class="btn" data-wd>Work done: ask outlet to check</button>`;
- else if(s===8)h=`<b>⏳ Waiting for the outlet to check the work</b>`;
- else if(s===9)h=`<b>9 → 10 · Close the case</b><label>Closing note<input data-rm maxlength="200" placeholder="e.g. No pest seen after treatment"></label><button type="button" class="btn" data-cls>✅ Close case</button>`;
- else h='<b>✅ This case is closed.</b>';
+ else if(s===4||s===5)h=`<b>Waiting for the outlet: mall permit</b>`;
+ else if(s===6)h=`<b>6 → 7 · Send the permit to ${esc(vend(c))}</b><div class="row"><button type="button" class="btn ghost" data-sp2>Share permit</button><button type="button" class="btn" data-rdy>Ready for visit</button></div>`;
+ else if(s===7)h=`<b>7 → 8 · Work done</b><label>What was done?<input data-rm maxlength="200" placeholder="e.g. Rentokil treated the prep area and sealed the gap"></label><label class="btn ghost" style="display:inline-flex;flex-direction:row;justify-content:center">Service report (photo or PDF)<input type="file" accept="application/pdf,image/*" data-rp style="display:none"></label><span class="note" data-rpn>${c.report?'Report attached: '+esc(c.report.name||''):'Service report is needed.'}</span><button type="button" class="btn" data-wd>Work done: ask outlet to check</button>`;
+ else if(s===8)h=`<b>Waiting for the outlet to check the work</b>`;
+ else if(s===9)h=`<b>9 → 10 · Close the case</b><label>Closing note<input data-rm maxlength="200" placeholder="e.g. No pest seen after treatment"></label><button type="button" class="btn" data-cls>Close case</button>`;
+ else h='<b>This case is closed.</b>';
  return h+(s<10?msgBox('admin'):'');}
 $('ibCase').addEventListener('click',async e=>{const el=$('ibCase');if(e.target.closest('[data-back]')){OPEN=null;drawList();window.scrollTo(0,0);return;}
  const c=IB.find(x=>x.id===OPEN);if(!c)return;const m=el.querySelector('[data-m]');const v=s=>{const x=el.querySelector(s);return x?x.value.trim():'';};
@@ -378,7 +395,7 @@ $('ibCase').addEventListener('click',async e=>{const el=$('ibCase');if(e.target.
   if(e.target.closest('[data-pip]')){const n=on();if(!n){m.textContent='Please write your name.';return;}const id='case_'+c.id;const d={...(PERMIT[id]||{}),status:'Applied',appliedAt:today(),by:n,outlet:c.outlet,date:c.visitDate||''};try{await S.collection('permit').doc(id).set(d);PERMIT[id]=d;}catch(err){}move(c,5,'outlet',n,'Permit in progress: applied to the mall.');return done();}
   if(e.target.closest('[data-fx]')){const n=on();if(!n){m.textContent='Please write your name.';return;}move(c,9,'outlet',n,'Fixed ✓');return done();}
   if(e.target.closest('[data-nf]')){const n=on();const w=v('[data-nfw]');if(!n||!w){m.textContent='Please write your name and what is still wrong.';return;}Object.assign(c,{report:null});move(c,3,'outlet',n,'Not fixed: '+w);return done();}
-  if(e.target.closest('[data-fu]')){const n=on();if(!n){m.textContent='Please write your name.';return;}c.fu=(c.fu||0)+1;c.fuAt=new Date().toISOString();say(c,'outlet',n,`🔔 Follow-up ${c.fu}: please update this case.`);return done();}
+  if(e.target.closest('[data-fu]')){const n=on();if(!n){m.textContent='Please write your name.';return;}c.fu=(c.fu||0)+1;c.fuAt=new Date().toISOString();say(c,'outlet',n,`Follow-up ${c.fu}: please update this case.`);return done();}
  }});
 $('ibCase').addEventListener('change',async e=>{const c=IB.find(x=>x.id===OPEN);if(!c)return;const el=$('ibCase');const m=el.querySelector('[data-m]');
  const pu=e.target.closest('[data-pu]');if(pu&&pu.files[0]){const n=(el.querySelector('[data-nm]')||{}).value||'';if(!n.trim()){m.textContent='Please write your name first.';pu.value='';return;}ls.set('bn-qa-name',n.trim());const id='case_'+c.id;
@@ -386,13 +403,21 @@ $('ibCase').addEventListener('change',async e=>{const c=IB.find(x=>x.id===OPEN);
    move(c,6,'outlet',n.trim(),'Permit approved: file attached.');await save(c);openCase(c,true);badges();}catch(err){m.textContent=err.message==='big'?'File is too big (max 2 MB). Take a photo of the permit instead.':err.message==='type'?'Please choose a PDF or a photo.':'Could not save. Check the internet and try again.';}return;}
  const rp=e.target.closest('[data-rp]');if(rp&&rp.files[0]){try{m.textContent='Saving…';c.report=await saveDoc(rp.files[0],c.id.replace(/[^A-Za-z0-9_-]/g,''),t=>m.textContent=t,'report_');await save(c);m.textContent='';el.querySelector('[data-rpn]').textContent='Report attached: '+(c.report.name||'');}catch(err){m.textContent=err.message==='big'?'File is too big (max 2 MB). Take a photo instead.':err.message==='type'?'Please choose a PDF or a photo.':'Could not save. Check the internet and try again.';}}});
 // red number on the Inbox tab and in the menu
-async function badges(local){let n=0;try{n=local&&IB.length?IB.filter(c=>isAdm()||c.outlet===myOutlet()).reduce((a,c)=>a+C.unreadFor(c,who()),0):await C.unreadCount();}catch(e){}
- $('tbn').textContent=n;$('tbn').hidden=!n;try{if(window.top!==window&&typeof window.top.qaBadge==='function')window.top.qaBadge();}catch(e){}return n;}
+async function badges(local){let n=0;try{n=local&&IB.length?IB.filter(c=>isAdm()||c.outlet===myOutlet()).reduce((a,c)=>a+C.unreadFor(c,who()),0)+(isAdm()?0:NT.filter(x=>x.outlet===myOutlet()&&!x.readAt).length):await C.unreadCount();}catch(e){}
+ $('tbn').textContent=n;$('tbn').hidden=!n;try{if(window.top!==window&&typeof window.top.qaBadge==='function')window.top.qaBadge();}catch(e){}try{if(window.parent!==window&&typeof window.parent.scBadge==='function')window.parent.scBadge();}catch(e){}return n;}
 // outlet guide: shows until "Got it"
 function guide(on){$('guide').hidden=!on;$('gshow').hidden=on;}
 guide(!ls.get('bn-qa-guide-ok',false));$('gok').onclick=()=>{ls.set('bn-qa-guide-ok',true);guide(false);};$('gshow').onclick=()=>guide(true);
 if(q.get('tab'))show(q.get('tab'));
-else BN_ADMIN_READY.then(async()=>{const n=await badges();if(n&&tab==='rep')show('inbox');});
+// Inbox mode: only the Inbox, shown inside the Daily Scorecard page (the one place for messages)
+if(q.get('inbox')){document.body.classList.add('ibonly');show('inbox');}else badges();
+// My reports: status of this outlet's reports
+async function loadStatus(){const s=$('sto');if(!s.options.length){s.innerHTML=`<option value="">${isAdm()?'All outlets':'Choose your outlet'}</option>`+OUT.map(opt).join('');s.value=isAdm()?'':myOutlet();s.onchange=()=>{if(!isAdm()&&s.value)ls.set('bn-qa-outlet',s.value);drawStatus();};}
+ $('stl').innerHTML='<p class="note">Loading…</p>';try{const r=await S.collection('qacase').get();IB=r.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.outlet);}catch(e){}drawStatus();}
+function drawStatus(){const o=$('sto').value;if(!o&&!isAdm()){$('stl').innerHTML='<div class="box"><b>Choose your outlet above</b> to see your reports.</div>';return;}
+ const L=IB.filter(c=>!o||c.outlet===o).sort((a,b)=>lastAt(b).localeCompare(lastAt(a)));
+ $('stl').innerHTML=L.length?L.map(c=>{const st=C.stepOf(c),m=C.hist(c).slice(-1)[0];return `<div class="case"><div class="hd"><b>${esc(c.id)}</b><span class="note">${esc(TYPE[c.type])}${isAdm()?' · '+esc(c.outlet):''}</span>${c.urgent&&st<10?'<span class="stt Urgent">Urgent</span>':''}<span class="stt ${st>=10?'Closed':st>=3?'Sent':'Open'}">${esc(C.STEP[st])}</span></div><div class="prog">${C.STEP.slice(1).map((x,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}</div><span class="note">Step ${st} of 10 · last update ${esc(when(m.at))}: ${esc(m.text)}</span>${C.turn(c)==='outlet'?'<span class="note"><b>Your turn:</b> open the Inbox to do the next step.</span>':''}</div>`;}).join(''):'<p class="note">No reports yet.</p>';}
+$('goib').onclick=()=>{try{localStorage.setItem('bn-sc-open','inbox');}catch(e){}try{if(window.top!==window&&typeof window.top.go==='function'){window.top.go('sc');const f=window.top.document.getElementById('frame');if(f&&f.contentWindow&&f.contentWindow.openInbox)f.contentWindow.openInbox();return;}}catch(e){}location.href='scorecard.html';};
 BN_ADMIN_READY.then(ok=>{const b=document.querySelector('#tabs [data-t=cases]');if(b)b.hidden=!ok;if(!ok&&tab==='cases')show('rep');});
 </script>
 </body></html>

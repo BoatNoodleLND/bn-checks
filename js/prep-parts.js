@@ -64,7 +64,7 @@
   // bowls, plates and cutlery are washed and used again: count the peak only (pk = lunch 12-2 pm, dinner 6-9 pm), not the whole session
   const ware = (items, cust, dow) => compute(WARE, items.map(x => x.pk ? { ...x, n: [x.pk[0], x.pk[1], x.pk[0] + x.pk[1]] } : x), cust, dow).map(x => { if (x.unit !== "pc" || !/^w/.test(x.id)) return x; const q = x.q.map(v => v >= 25 ? 5 * Math.round(v / 5) : Math.ceil(v - 1e-9)); return { ...x, q, t: q.map(v => show(v, x.unit)) }; });
   // ---------- 3 printed pages (A4): Noodle, kitchen + pantry, bowls + cutlery. m = {outlet, day, year, target, cust, chk: {l, d}}
-  const IC = { Noodle: "🍜", Wok: "🔥", Side: "🥟", Pantry: "🧋", Kitchen: "🍳", Floor: "🙋" }, esc = v => String(v).replace(/[&<>"]/g, x => "&#" + x.charCodeAt(0) + ";");
+  const IC = { Noodle: "", Wok: "", Side: "", Pantry: "", Kitchen: "", Floor: "" }, esc = v => String(v).replace(/[&<>"]/g, x => "&#" + x.charCodeAt(0) + ";");
   const val = (x, i) => x.t[i] + (x.q[i] && !/ /.test(x.t[i]) && x.unit !== "pc" ? `<i> ${x.unit}${x.unit === "set" || x.unit === "egg" || x.unit === "spoon" || x.unit === "pair" ? (x.t[i] === "1" ? "" : "s") : ""}</i>` : "");
   const packTxt = (x, i) => { const p = PACK[x.id], k = p && Math.ceil(x.q[i] / p - 1e-9); return k ? k + (k === 1 ? " pack" : " packs") : ""; };
   const setTxt = (x, i) => x.sets && x.sets[i] ? x.sets[i] + (x.sets[i] === 1 ? " set" : " sets") : "", sets = (x, i) => setTxt(x, i) ? `<em>${setTxt(x, i)}</em>${packTxt(x, i) ? `<em class="pk">${packTxt(x, i)}</em>` : ""}` : "";
@@ -86,10 +86,10 @@
     const rb = m.rb ? m.rb[0] + m.rb[1] : bowls ? bowls.q[0] : 0, r1 = m.rb ? m.rb[0] : 5 * Math.round(rb * .6 / 5), by = m.two ? "<b>Morning prep: ready by 11:45 am</b>, for opening until 6 pm. <b>Evening prep: ready by 5:45 pm</b>, for 6 pm until closing." : `Enough to reach RM ${rm}. Tick ☐ when ready. Dinner: ready by 5:45 pm.`;
     const foot = `<div class="kn"><b>Set</b> = 1 serving. <b>Pack</b> = packs to open. <b>All day</b> = morning + evening. <b>–</b> = use what is left. <b>Max 4 h outside:</b> keep the rest in the chiller and take it out bit by bit. <b>Ready bowl</b> = bean sprouts + garlic oil. Add noodles at order.</div>${sign}
 <div class="ft">Ingredient = portions on the prep list × amount for 1 serving in the SOP quick guide.</div></div>`;
-    return `<div class="pg plan prep parts">${head("🍜 NOODLE INGREDIENTS", m.two ? "Noodle ingredients, morning and evening prep" : "Noodle ingredients, ready by 11:45 am", by)}
+    return `<div class="pg plan prep parts">${head("NOODLE INGREDIENTS", m.two ? "Noodle ingredients, morning and evening prep" : "Noodle ingredients, ready by 11:45 am", by)}
 <div class="sec"><div class="k3">${one("RM " + rm, "sales target")}${one(r1, "ready bowls by 11:45 am")}${one(rb - r1, "more ready bowls at 12:45 pm")}</div></div>
 <div class="cols"><div>${block(a, "Noodle", m, "i_", 1, G1)}</div><div>${block(a, "Noodle", m, "i_", 1, G2)}</div></div>${foot}`
-      + `<div class="pg plan prep parts">${head("🔥 KITCHEN AND 🧋 PANTRY INGREDIENTS", m.two ? "Kitchen and Pantry, morning and evening prep" : "Kitchen and Pantry, ready by 11:45 am", by)}
+      + `<div class="pg plan prep parts">${head("KITCHEN AND PANTRY INGREDIENTS", m.two ? "Kitchen and Pantry, morning and evening prep" : "Kitchen and Pantry, ready by 11:45 am", by)}
 <div class="sec"><div class="k3">${one("RM " + rm, "sales target")}${one(tot("wk"), "Krapow sets, " + am)}${one(tot("wt"), "Thai drink sets, " + am)}</div></div>
 <div class="cols"><div>${block(a, "Wok", m, "i_", 1)}${block(a, "Side", m, "i_", 1)}</div><div>${block(a, "Pantry", m, "i_", 1)}</div></div>${foot}`
       + `<div class="pg plan prep parts ware">${head("BOWLS, PLATES, CUTLERY", "clean and ready by 11:45 am", `Enough to reach RM ${rm}. Kitchen and floor team. Tick ☐ when ready. Dinner: ready by 5:45 pm.`)}

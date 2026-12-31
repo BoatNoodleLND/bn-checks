@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261215w">
 <script src="js/config.js?v=20261215w"></script><script src="js/store.js?v=20261215w"></script><script src="js/labor-data.js?v=20261215w"></script>
-<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.ic:empty,.ico:empty,.icon:empty,.em:empty{display:none!important}.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
 .wrap{max-width:1200px}
 .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
@@ -81,7 +81,7 @@ tfoot td{font-weight:700;background:var(--tint)}
 </style></head><body>
 <div class="wrap">
 <div class="top"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
-<header><h1>🗓️ Work Schedule</h1><p class="sub">Plan the week inside the labor hour budget. Pilot: TRX.</p></header>
+<header><h1>Work Schedule</h1><p class="sub">Plan the week inside the labor hour budget. Pilot: TRX.</p></header>
 
 <div class="box flow" aria-label="How it works">
  <span>① Sales target</span><i>× labor hour budget %</i><span>Labor hour budget</span><i>→ regular % / OT %</i><span>② Weekly schedule</span><i>→</i><span>③ Staff view</span><i>→ tracker</i><span>④ Plan vs actual</span>
@@ -94,7 +94,7 @@ tfoot td{font-weight:700;background:var(--tint)}
 </div>
 
 <div class="tabs" role="tablist">
- <button class="tab" data-t="d"><span class="n">📊</span>Dashboard</button>
+ <button class="tab" data-t="d"><span class="n"></span>Dashboard</button>
  <button class="tab on" data-t="m"><span class="n">1</span>Sales target</button>
  <button class="tab" data-t="w"><span class="n">2</span>Weekly schedule</button>
  <button class="tab" data-t="v"><span class="n">3</span>Staff view · print</button>
@@ -103,7 +103,7 @@ tfoot td{font-weight:700;background:var(--tint)}
 
 <!-- DASHBOARD -->
 <section id="pd" class="box" style="display:none;flex-direction:column;gap:14px" hidden>
- <div class="rowbtns noprint"><label style="flex-direction:row;align-items:center;gap:6px">Date<select id="dDate" style="min-width:150px"></select></label><button class="btn" id="dPic" type="button">📷 Save as picture (for Teams)</button><button class="btn ghost" id="dCopy" type="button">📋 Copy text</button><span class="note" id="dMsg"></span></div>
+ <div class="rowbtns noprint"><label style="flex-direction:row;align-items:center;gap:6px">Date<select id="dDate" style="min-width:150px"></select></label><button class="btn" id="dPic" type="button">Save as picture (for Teams)</button><button class="btn ghost" id="dCopy" type="button">Copy text</button><span class="note" id="dMsg"></span></div>
  <div id="dash" style="background:#fff;padding:12px;display:flex;flex-direction:column;gap:14px"></div>
 </section>
 
@@ -159,20 +159,20 @@ tfoot td{font-weight:700;background:var(--tint)}
 
 <!-- 3 STAFF VIEW -->
 <section id="pv" class="box" style="display:none" hidden>
- <div class="rowbtns noprint" style="margin-bottom:10px"><button class="btn" id="printBtn" type="button">🖨️ Print (A4)</button><button class="btn ghost" id="picBtn" type="button">📷 Save as picture</button><span class="note" id="picMsg"></span></div>
+ <div class="rowbtns noprint" style="margin-bottom:10px"><button class="btn" id="printBtn" type="button">Print (A4)</button><button class="btn ghost" id="picBtn" type="button">Save as picture</button><span class="note" id="picMsg"></span></div>
  <div id="printArea" style="background:#fff;padding:8px"></div>
 </section>
 
 <!-- 4 ACTUAL -->
 <section id="pa" class="box" style="display:none;flex-direction:column;gap:12px" hidden>
- <div class="rowbtns"><label class="btn ghost" style="flex-direction:row;cursor:pointer">📥 Load tracker file (.xlsx)<input type="file" id="trk" accept=".xlsx,.xlsm" hidden></label><span class="note" id="aSrc"></span></div>
+ <div class="rowbtns"><label class="btn ghost" style="flex-direction:row;cursor:pointer">Load tracker file (.xlsx)<input type="file" id="trk" accept=".xlsx,.xlsm" hidden></label><span class="note" id="aSrc"></span></div>
  <p class="note">Open from OneDrive: <b>10. BN Labor › 02. Tracker File › (yymm)_Labor_Performance Tracker.xlsx</b>. The page reads this outlet's gross sales, pax, regular hours and OT hours, and saves them for everyone.</p>
  <div class="kpis" id="aKpi"></div>
  <div class="scroll"><table class="at" id="aTable"></table></div>
 </section>
 </div>
 
-<div class="bar" id="bar"><div class="in"><span class="chip" id="barChip"></span><button class="btn" id="saveBtn" type="button">💾 Save</button><span class="msg" id="barMsg"></span></div></div>
+<div class="bar" id="bar"><div class="in"><span class="chip" id="barChip"></span><button class="btn" id="saveBtn" type="button">Save</button><span class="msg" id="barMsg"></span></div></div>
 
 <script>
 const L = window.BN_LABOR, S = window.BN_STORE;
@@ -237,7 +237,7 @@ function renderMonth() {
   $("#rateR").value = d.rateReg; $("#rateO").value = d.rateOt;
   const filled = days.filter(x => +d.target[x] > 0).length;
   $("#mBanner").className = "banner" + (monthSaved ? " ok" : "");
-  $("#mBanner").innerHTML = monthSaved ? `✅ Sales target saved${d.savedBy ? " by " + esc(d.savedBy) : ""}${d.savedAt ? " · " + new Date(d.savedAt).toLocaleString("en-MY") : ""}. You can make the weekly schedule.`
+  $("#mBanner").innerHTML = monthSaved ? `Sales target saved${d.savedBy ? " by " + esc(d.savedBy) : ""}${d.savedAt ? " · " + new Date(d.savedAt).toLocaleString("en-MY") : ""}. You can make the weekly schedule.`
     : `Step 1 at the start of the month: key in the sales target for every day (${filled}/${days.length} done), set the labor hour budget %, then <b>Save</b>. The weekly schedule opens after this.` + (d.seedSrc ? `<br><span class="note">Filled from the current Excel (${esc(d.seedSrc)}). Please check and save.</span>` : "");
   let T = { t: 0, b: 0, h: 0, r: 0, o: 0 };
   const rows = days.map(x => {
@@ -300,12 +300,12 @@ function weekLockMsg() {
   const miss = W ? weekDays(W.start).filter(d => !dayBudget(d)) : [];
   if (!miss.length) return "";
   const ms = [...new Set(miss.map(d => d.slice(0, 7)))].map(m => pd(m + "-01").toLocaleString("en", { month: "long", year: "numeric" }));
-  return `🔒 Save the sales target for <b>${ms.join(" and ")}</b> first (tab 1). The schedule needs the labor hour budget for every day of this week.`;
+  return `Save the sales target for <b>${ms.join(" and ")}</b> first (tab 1). The schedule needs the labor hour budget for every day of this week.`;
 }
 function renderWeek() {
   const lock = weekLockMsg();
   $("#wLock").hidden = !lock; $("#wLock").innerHTML = lock + (lock ? ` <button class="btn sm" type="button" onclick="go('m')">Go to sales target</button>` : "");
-  $("#wState").innerHTML = weekSaved ? `✅ Saved${W.savedBy ? " by " + esc(W.savedBy) : ""}${W.savedAt ? " · " + new Date(W.savedAt).toLocaleString("en-MY") : ""}` : "Not saved yet";
+  $("#wState").innerHTML = weekSaved ? `Saved${W.savedBy ? " by " + esc(W.savedBy) : ""}${W.savedAt ? " · " + new Date(W.savedAt).toLocaleString("en-MY") : ""}` : "Not saved yet";
   const wd = weekDays(W.start);
   let B = 0, P = 0, PR = 0, PO = 0, BR = 0, BO = 0, T = 0;
   $("#days").innerHTML = wd.map(d => {
@@ -503,7 +503,7 @@ function renderDash() {
    <div class="kpis">${kpi((r.regPct * 100).toFixed(1) + "%", "Regular hour cost (target 17%)", r.regPct > RULE.regTarget)}${kpi((r.otPct * 100).toFixed(1) + "%", "OT hour cost (target 1%)", r.otPct > RULE.otTarget)}${kpi(h1(r.otDay) + " h", "Average OT hours a day (rule: 8)", r.otDay > RULE.otHrsDay)}${kpi(L1 ? "RM " + Math.round(L1.sales).toLocaleString("en-MY") : "–", "Sales " + (L1 ? fmtD(L1.d) : "") + (L1 && L1.t ? " · " + sgn(L1.sales / L1.t - 1, 0) + " vs target" : ""))}${kpi(L1 ? (L1.lc * 100).toFixed(1) + "%" : "–", "Labor cost " + (L1 ? fmtD(L1.d) : ""), L1 && L1.lc > .2)}</div>
    ${lcChart(r.daily)}
    <div class="act${actions.length > 1 || r.lc > .2 ? " warn" : ""}"><b>What to do</b><br>${actions.map(esc).join("<br>")}</div>
-   <div class="note">Labor cost = regular hours × RM ${rate().rateReg} + OT hours × RM ${rate().rateOt}, ÷ actual sales, + 2% others. Status rules from the Labor Performance Tracker (Analysis Rules). Colours: 🟢 Win · 🟡 Watch · 🟠 Improvement Needed · 🔴 Priority Action.</div>`;
+   <div class="note">Labor cost = regular hours × RM ${rate().rateReg} + OT hours × RM ${rate().rateOt}, ÷ actual sales, + 2% others. Status rules from the Labor Performance Tracker (Analysis Rules). Colours: Win · Watch · Improvement Needed · Priority Action.</div>`;
   window._dashR = r;
 }
 const rate = () => M || blankMonth(month);
@@ -537,8 +537,8 @@ function msg(t) { $("#barMsg").textContent = t; }
 function bar() {
   $('.tab[data-t="w"]').classList.toggle("lock", !monthSaved);
   const show = tab === "m" || tab === "w"; $("#saveBtn").hidden = !show;
-  if (tab === "m") { $("#barChip").textContent = monthDirty ? "Sales target: not saved" : monthSaved ? "Sales target saved" : "Sales target: not saved"; $("#saveBtn").textContent = "💾 Save sales target"; }
-  else if (tab === "w" && W) { $("#barChip").textContent = (weekDirty || !weekSaved ? "Schedule: not saved · " : "Schedule saved · ") + "week " + fmtD(W.start); $("#saveBtn").textContent = "💾 Save schedule"; $("#saveBtn").disabled = !!weekLockMsg(); }
+  if (tab === "m") { $("#barChip").textContent = monthDirty ? "Sales target: not saved" : monthSaved ? "Sales target saved" : "Sales target: not saved"; $("#saveBtn").textContent = "Save sales target"; }
+  else if (tab === "w" && W) { $("#barChip").textContent = (weekDirty || !weekSaved ? "Schedule: not saved · " : "Schedule saved · ") + "week " + fmtD(W.start); $("#saveBtn").textContent = "Save schedule"; $("#saveBtn").disabled = !!weekLockMsg(); }
   else $("#barChip").textContent = OUTLETS[outlet].name + " · " + pd(month + "-01").toLocaleString("en", { month: "long", year: "numeric" });
   if (tab !== "w") $("#saveBtn").disabled = false;
 }

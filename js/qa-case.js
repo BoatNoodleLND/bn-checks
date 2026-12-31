@@ -19,8 +19,11 @@
     const adm = window.BN_IS_ADMIN && window.BN_IS_ADMIN(), o = outlet();
     if (!adm && !o) return 0;
     const r = await window.BN_STORE.collection("qacase").get();
-    return r.docs.map(d => d.data()).filter(c => c && c.outlet && (adm || c.outlet === o))
+    let n = r.docs.map(d => d.data()).filter(c => c && c.outlet && (adm || c.outlet === o))
       .reduce((n, c) => n + unreadFor(c, adm ? "admin" : "outlet"), 0);
+    // messages from HQ (e.g. weekly schedule follow-up) that the outlet has not opened yet
+    if (!adm) { try { n += (await window.BN_STORE.collection("notice").get()).docs.map(d => d.data()).filter(x => x && x.outlet === o && !x.readAt).length; } catch (e) { } }
+    return n;
   }
   window.BN_CASE = { STEP, stepOf, legacy, turn, hist, unreadFor, outlet, unreadCount };
 })();

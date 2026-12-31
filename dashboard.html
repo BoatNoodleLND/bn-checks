@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="css/site.css?v=20261228a"><link rel="stylesheet" href="css/dash.css?v=20261228a">
 <script src="js/config.js?v=20261231b"></script><script src="js/pw-plan.js?v=20261231c"></script><script src="js/store.js?v=20261228a"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script>
-<style>.inframe a.home{display:none!important}
+<style>.ic:empty,.ico:empty,.icon:empty,.em:empty{display:none!important}.inframe a.home{display:none!important}
 .oname{font-weight:700;border:0;background:none;padding:0;font:700 14px var(--body);color:var(--ink);cursor:pointer;text-align:left}.oname:hover{color:var(--green);text-decoration:underline}
 .rk{font:700 12px var(--body);color:var(--soft);width:22px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);align-items:center;margin-top:8px}.legend .dot{width:20px;height:20px;font-size:11px}
@@ -24,7 +24,7 @@ b.neg,small .neg,span.neg{color:var(--bad,#B3261E)}span.pos{color:var(--green2,#
 <div class="dwrap">
 <header class="topbar">
  <a class="home" href="index.html" title="All checks" style="font-size:20px;text-decoration:none;padding:6px 8px">←</a>
- <div class="brand"><span class="logo">🍜</span><div><b>All outlets</b><small>Boat Noodle · HQ view</small></div></div>
+ <div class="brand"><span class="logo"></span><div><b>All outlets</b><small>Boat Noodle · HQ view</small></div></div>
  <nav class="views" id="views"><button class="vbtn on" data-v="all" type="button">Overview</button><button class="vbtn" data-v="sales" type="button">Sales</button><button class="vbtn" data-v="labor" type="button">Labor cost</button><button class="vbtn" data-v="checks" type="button">Daily checks</button><button class="vbtn" data-v="issues" type="button">Critical issues</button></nav>
  <div class="tools"><span class="bn-chip"></span><label class="sel">Day<input id="day" type="date"></label></div>
 </header>
@@ -32,26 +32,26 @@ b.neg,small .neg,span.neg{color:var(--bad,#B3261E)}span.pos{color:var(--green2,#
 <div class="kpis" id="kpis"></div>
 <div class="grid">
  <section class="card s8" id="c-chart" data-v="sales" data-only="1">
-  <div class="ch"><h2 id="ch-h">📈 Daily sales</h2><div class="r"><label class="sel">Outlet<select id="o-sel"></select></label></div></div>
+  <div class="ch"><h2 id="ch-h">Daily sales</h2><div class="r"><label class="sel">Outlet<select id="o-sel"></select></label></div></div>
   <div id="ch-svg"></div>
   <div class="legend"><span><i class="lg" style="background:#1E7A4F"></i>On target</span><span><i class="lg" style="background:#D98A3D"></i>Below</span><span><i class="lg ln"></i>Target</span><span><i class="lg dt"></i>Last year</span></div>
  </section>
- <section class="card s4" id="c-wk" data-v="sales" data-only="1"><div class="ch"><h2>📅 Weekday vs weekend</h2></div><div id="wk"></div></section>
- <section class="card s12" id="c-dc" data-v="sales" data-full="1"><div class="ch"><h2>👥 Sales by DC</h2><div class="r"><span class="note" id="dc-note"></span></div></div><div class="scroll"><table class="t" id="dc-t"></table></div></section>
+ <section class="card s4" id="c-wk" data-v="sales" data-only="1"><div class="ch"><h2>Weekday vs weekend</h2></div><div id="wk"></div></section>
+ <section class="card s12" id="c-dc" data-v="sales" data-full="1"><div class="ch"><h2>Sales by DC</h2><div class="r"><span class="note" id="dc-note"></span></div></div><div class="scroll"><table class="t" id="dc-t"></table></div></section>
  <section class="card s12" id="c-od" data-v="sales" data-only="1"><div class="ch"><h2 id="od-h">Day by day</h2><div class="r"><button class="vbtn" type="button" data-pick="">← All outlets</button></div></div><div class="scroll"><table class="t" id="od-t"></table></div></section>
  <section class="card s12" id="c-sales" data-full="1" data-v="sales">
-  <div class="ch"><h2>💰 Sales by outlet</h2><div class="r"><span class="note" id="s-note"></span></div></div>
+  <div class="ch"><h2>Sales by outlet</h2><div class="r"><span class="note" id="s-note"></span></div></div>
   <div class="scroll"><table class="t" id="s-t"></table></div>
   <p class="note" style="margin-top:8px">Tap an outlet for details. LY = same dates last year. Source: Sales Tracker.</p>
  </section>
  <section class="card s12" id="c-labor" data-v="labor" data-full="1">
-  <div class="ch"><h2>👷 Labor cost · month to date</h2><div class="r"><span class="note" id="l-note"></span></div></div>
+  <div class="ch"><h2>Labor cost · month to date</h2><div class="r"><span class="note" id="l-note"></span></div></div>
   <div id="l-sum"></div>
   <div class="scroll"><table class="t" id="l-t"></table></div>
   <p class="note" style="margin-top:8px">Labor cost % = (regular + OT cost) ÷ gross sales + 2% others, same as the Labor Performance Tracker. OT is high at 1.5% of sales or more.</p>
  </section>
  <section class="card s12" id="c-ws" data-v="labor" data-full="1">
-  <div class="ch"><h2>🗓️ Weekly schedule status</h2><div class="r chips" id="ws-m"></div></div>
+  <div class="ch"><h2>Weekly schedule status</h2><div class="r chips" id="ws-m"></div></div>
   <div id="ws-sum"></div>
   <div class="chips" id="ws-dc" style="margin-bottom:8px"></div>
   <div class="scroll"><table class="t" id="ws-t"></table></div>
@@ -59,12 +59,12 @@ b.neg,small .neg,span.neg{color:var(--bad,#B3261E)}span.pos{color:var(--green2,#
   <p class="note" style="margin-top:6px">Each week (W1 to W5) must be complete 1 day before it starts: the week of Mon 4 Jan is due Sun 3 Jan. Source: the "Weekly WS Plan" sheet in each outlet's W file in Dylan's BN Labor folder (DC &gt; outlet &gt; month). A staff-day counts when it has a shift (W, Off, AL…) or an In time. Trooper rows are not counted.</p>
  </section>
  <section class="card s7" id="c-checks" data-v="checks">
-  <div class="ch"><h2>✅ Daily checks</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All</button><button class="vbtn" data-f="miss" type="button">Not done</button></div></div>
+  <div class="ch"><h2>Daily checks</h2><div class="r chips" id="k-f"><button class="vbtn on" data-f="all" type="button">All</button><button class="vbtn" data-f="miss" type="button">Not done</button></div></div>
   <div class="scroll"><table class="t" id="k-t"></table></div>
   <div class="legend"><span><span class="dot g">✓</span> Done</span><span><span class="dot r">✗</span> Not done</span><span><span class="dot w">·</span> Not due</span><span id="pwd" hidden></span></div>
  </section>
  <section class="card s5" id="c-issues" data-v="issues">
-  <div class="ch"><h2>🚨 Critical issues</h2><div class="r chips" id="i-f"><button class="vbtn on" data-f="open" type="button">Open</button><button class="vbtn" data-f="all" type="button">All</button></div></div>
+  <div class="ch"><h2>Critical issues</h2><div class="r chips" id="i-f"><button class="vbtn on" data-f="open" type="button">Open</button><button class="vbtn" data-f="all" type="button">All</button></div></div>
   <div class="scroll" id="i-list"></div>
  </section>
 </div>
@@ -138,24 +138,24 @@ function issues(day) {
   const L = [];
   D.pc.filter(c => c.outlet).forEach(c => {
     const open = c.status !== "Closed", age = c.date ? daysAgo(c.date) : 0;
-    L.push({ open, rank: c.status === "Open" ? 0 : 2, ic: "🐜", o: c.outlet, t: `Pest Walk: ${c.item || "finding"}${(c.pest || []).length ? " · " + c.pest.join(", ") : ""}`,
+    L.push({ open, rank: c.status === "Open" ? 0 : 2, ic: "", o: c.outlet, t: `Pest Walk: ${c.item || "finding"}${(c.pest || []).length ? " · " + c.pest.join(", ") : ""}`,
       d: `${c.station || ""}${(c.find || []).length ? " · " + c.find.join(", ") : ""}${c.remark ? " · " + c.remark : ""}`, date: c.date,
       st: c.status === "Closed" ? ["Closed " + (c.closedAt || ""), ""] : c.status === "Sent" ? ["Sent to " + (c.team || "team") + (age ? ` · ${age} d` : ""), "warn"] : ["Open" + (age ? ` · ${age} d` : ""), "bad"] });
   });
   D.fs.filter(x => x.date === day).forEach(x => {
     const iss = [...(x.issues || []), ...(x.out || []).map(t => "Temp: " + t)]; if (!iss.length) return;
-    L.push({ open: true, rank: (x.out || []).length ? 1 : 3, ic: "🛡️", o: x.outlet, t: `Food safety ${x.session === "PM" ? "evening" : "morning"}: ${iss.length} not comply`, d: iss.slice(0, 3).join(" · ") + (iss.length > 3 ? ` · +${iss.length - 3} more` : ""), date: x.date, st: ["Fix today", "bad"] });
+    L.push({ open: true, rank: (x.out || []).length ? 1 : 3, ic: "", o: x.outlet, t: `Food safety ${x.session === "PM" ? "evening" : "morning"}: ${iss.length} not comply`, d: iss.slice(0, 3).join(" · ") + (iss.length > 3 ? ` · +${iss.length - 3} more` : ""), date: x.date, st: ["Fix today", "bad"] });
   });
   D.ck.filter(x => x.date === day).forEach(x => {
     if (+x.mustNo > 0) L.push({ open: true, rank: 1, ic: "★", o: x.outlet, t: `Customer happiness: ${x.mustNo} must-pass fail`, d: `Total ${x.total != null ? Math.round(x.total * (x.total <= 1 ? 100 : 1)) + "%" : "–"}. A NO on a ★ point means fix today.`, date: x.date, st: ["Fix today", "bad"] });
     if (x.fault && x.fault.item) { const rep = x.fault.reported && x.fault.reported !== "Not reported yet";
-      L.push({ open: true, rank: rep ? 4 : 2, ic: "🔧", o: x.outlet, t: `Equipment fault: ${x.fault.item}`, d: x.fault.what || "", date: x.date, st: [rep ? "Reported to " + x.fault.reported : "Not reported yet", rep ? "warn" : "bad"] }); }
+      L.push({ open: true, rank: rep ? 4 : 2, ic: "", o: x.outlet, t: `Equipment fault: ${x.fault.item}`, d: x.fault.what || "", date: x.date, st: [rep ? "Reported to " + x.fault.reported : "Not reported yet", rep ? "warn" : "bad"] }); }
   });
   return L.sort((a, b) => b.open - a.open || a.rank - b.rank || String(b.date).localeCompare(String(a.date)));
 }
 function draw() {
   const day = $("day").value || today(), isToday = day === today(), hr = new Date().getHours();
-  $("hi").textContent = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + " 👋";
+  $("hi").textContent = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + "";
   $("sub").textContent = `All ${OUT.length} outlets · ${dayName(day)}${isToday ? " (today)" : ""}`;
   const SL = sales(), CK = checks(day), IS = issues(day), openIs = IS.filter(x => x.open);
   // top cards: month to date vs target, vs last year (same days), vs last month (same days); then checks and issues
@@ -203,11 +203,11 @@ function draw() {
   $("k-t").innerHTML = `<tr><th>Outlet</th><th class="c">Food safety<br>morning</th><th class="c">Food safety<br>evening</th><th class="c">Customer<br>happiness</th><th class="c">Pest<br>Walk</th><th class="c">Briefing</th><th class="c">Status</th></tr>`
     + (rows.length ? rows.map(r => `<tr><td><b>${esc(r.o)}</b></td><td class="c">${cell(r.am, r.due.am, 1, pc(r.am && r.am.pct))}</td><td class="c">${cell(r.pm, r.due.pm, 1, pc(r.pm && r.pm.pct))}</td><td class="c">${cell(r.gh, r.due.gh, 1, pc(r.gh && r.gh.total))}</td><td class="c">${cell(r.pw, r.due.pw, r.pwDaily, r.pw ? (r.pw.issues ? r.pw.issues + " found" : "clear") : "")}</td><td class="c">${!r.brDaily ? '<span class="dot w">·</span>' : r.br ? `<span class="dot g">✓</span><small>${r.br.map(b => esc(b.time)).join(" · ")}</small>` : r.due.br ? '<span class="dot r">✗</span>' : '<span class="dot w">·</span><small>not due</small>'}</td>`
       + `<td class="c"><span class="tag ${r.done === r.need ? "" : r.late ? "bad" : "off"}">${r.done === r.need ? "All done" : r.late ? r.late + " late" : r.done + " of " + r.need}</span></td></tr>`).join("")
-      : `<tr><td colspan="7" class="empty">All outlets have done every check. 🎉</td></tr>`);
+      : `<tr><td colspan="7" class="empty">All outlets have done every check.</td></tr>`);
   // issues
   const IL = IS.filter(x => iF === "all" || x.open);
   $("i-list").innerHTML = IL.length ? IL.slice(0, 60).map(x => `<div class="iss"><span class="ic">${x.ic}</span><div class="tx"><b>${esc(x.o)} · ${esc(x.t)}</b><small>${esc(x.d)}</small><small>${esc(x.date ? dayName(x.date) : "")}</small></div><span class="tag ${x.st[1]}">${esc(x.st[0])}</span></div>`).join("")
-    : `<div class="empty">No critical issue${iF === "open" ? " open" : ""}. 🎉</div>`;
+    : `<div class="empty">No critical issue${iF === "open" ? " open" : ""}.</div>`;
   layout();
 }
 // ---------- year to date (Sales Tracker: closed months + this month to date) and labor cost (Labor Performance Tracker)
@@ -249,10 +249,10 @@ function drawWS() {
     const todo = W.outlets.filter(o => (st(o, N.month, String(N.week)) || ["E"])[0] !== "C");
     $("ws-sum").innerHTML = `<p style="margin:0 0 10px"><b>Next week: W${N.week} ${mon(N.month)}</b> · ${dn(N.start)} to ${dn(new Date(new Date(N.start + "T12:00:00").getTime() + 6 * 864e5).toISOString().slice(0, 10))} · <b class="${d <= 1 ? "neg" : ""}">due ${dn(N.due)}${d === 0 ? " (today)" : d === 1 ? " (tomorrow)" : d > 0 ? ` (${d} days left)` : " (late)"}</b></p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px">
-      <div class="lbox"><span>✅ Complete</span><b class="pos">${c}</b><small>of ${k.length} outlets</small></div>
-      <div class="lbox"><span>🟠 Half complete</span><b style="color:#9A6A00">${h}</b><small>started, not finished</small></div>
-      <div class="lbox"><span>🔴 Not complete</span><b style="color:#C62828">${e}</b><small>W${N.week} file still empty</small></div></div>
-      ${todo.length ? `<p class="note" style="margin:0 0 10px"><b>To follow up:</b> ${todo.map(o => esc(o.outlet) + " · " + esc(DC_MOVE[o.dc] || o.dc)).join(", ")}</p>` : ""}`; }
+      <div class="lbox"><span>Complete</span><b class="pos">${c}</b><small>of ${k.length} outlets</small></div>
+      <div class="lbox"><span>Half complete</span><b style="color:#9A6A00">${h}</b><small>started, not finished</small></div>
+      <div class="lbox"><span>Not complete</span><b style="color:#C62828">${e}</b><small>W${N.week} file still empty</small></div></div>
+      ${todo.length ? `<p style="margin:0 0 10px"><button class="btn" type="button" data-wsfu="*">Follow up · ${todo.length} not complete</button> <span class="note">Sends a message to each outlet's Inbox.</span></p>` : ""}`; }
   else $("ws-sum").innerHTML = "";
   $("ws-m").innerHTML = W.months.map(m => `<button class="vbtn${m === wsM ? " on" : ""}" type="button" data-wsm="${m}">${mon(m)}</button>`).join("");
   const dcs = [...new Set(W.outlets.map(o => DC_MOVE[o.dc] || o.dc))].sort();
@@ -260,10 +260,46 @@ function drawWS() {
   const nw = Math.max(4, ...W.outlets.map(o => Math.max(0, ...Object.keys(o.weeks[wsM] || {}).map(Number))));
   const wk = Array.from({ length: nw }, (_, i) => String(i + 1)), rank = o => { const x = N && N.month === wsM ? st(o, wsM, String(N.week)) : null; return x ? { E: 0, H: 1, C: 2 }[x[0]] : 1; };
   const L = W.outlets.filter(o => !wsDC || (DC_MOVE[o.dc] || o.dc) === wsDC).sort((a, b) => rank(a) - rank(b) || String(DC_MOVE[a.dc] || a.dc).localeCompare(DC_MOVE[b.dc] || b.dc) || a.outlet.localeCompare(b.outlet));
-  $("ws-t").innerHTML = `<tr><th>Outlet</th><th>DC</th>${wk.map(w => { const s0 = (W.weekStart[wsM] || {})[w]; return `<th class="c">W${w}${s0 ? `<small style="display:block;font-weight:400">${dn(s0).replace(/^\w+ /, "")}</small>` : ""}</th>`; }).join("")}<th class="c">Done</th></tr>`
+  $("ws-t").innerHTML = `<tr><th>Outlet</th><th>DC</th>${wk.map(w => { const s0 = (W.weekStart[wsM] || {})[w]; return `<th class="c">W${w}${s0 ? `<small style="display:block;font-weight:400">${dn(s0).replace(/^\w+ /, "")}</small>` : ""}</th>`; }).join("")}<th class="c">Done</th>${N && N.month === wsM ? "<th></th>" : ""}</tr>`
     + L.map(o => { const c = wk.filter(w => (st(o, wsM, w) || [])[0] === "C").length, n = wk.filter(w => st(o, wsM, w)).length;
-      return `<tr><td><b>${esc(o.outlet)}</b></td><td>${esc(DC_MOVE[o.dc] || o.dc)}</td>${wk.map(w => `<td class="c">${cell(o, wsM, w)}</td>`).join("")}<td class="c">${c} of ${n}</td></tr>`; }).join("");
+      return `<tr><td><b>${esc(o.outlet)}</b></td><td>${esc(DC_MOVE[o.dc] || o.dc)}</td>${wk.map(w => `<td class="c">${cell(o, wsM, w)}</td>`).join("")}<td class="c">${c} of ${n}</td>${N && N.month === wsM ? `<td class="c">${(st(o, N.month, String(N.week)) || ["E"])[0] !== "C" ? `<button class="vbtn" type="button" data-wsfu="${esc(o.outlet)}" title="Send a message to this outlet's Inbox">Follow up</button>` : ""}</td>` : ""}</tr>`; }).join("");
 }
+// follow up: pick outlets, then a message goes to each outlet's Inbox (Report an issue). One message per outlet and week: a new follow-up updates it.
+function wsFollow(one) {
+  const W = D.ws, N = W && W.next; if (!N) return;
+  const dn = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+  const mon = new Date(N.month + "-01T12:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+  const end = new Date(new Date(N.start + "T12:00:00").getTime() + 6 * 864e5).toISOString().slice(0, 10);
+  const todo = W.outlets.filter(o => ((o.weeks[N.month] || {})[String(N.week)] || ["E"])[0] !== "C");
+  const txt = o => { const x = (o.weeks[N.month] || {})[String(N.week)]; return `Please complete the weekly schedule W${N.week} ${mon} (${dn(N.start)} to ${dn(end)}) by ${dn(N.due)}.${x && x[0] === "H" ? ` Now ${x[1]}% filled.` : " The W" + N.week + " file is still empty."}`; };
+  let el = $("wsfu"); if (!el) { el = document.createElement("div"); el.id = "wsfu"; document.body.appendChild(el); }
+  const by = (() => { try { return localStorage.getItem("bn-fu-name") || ""; } catch (e) { return ""; } })();
+  el.innerHTML = `<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:18px;display:grid;gap:10px">
+    <h2 style="margin:0">Follow up · W${N.week} ${mon}</h2><p class="note" style="margin:0">Due ${dn(N.due)}. Each outlet gets this message in its Inbox (Report an issue) and a red number on the menu.</p>
+    <div style="display:flex;gap:8px"><button class="vbtn" type="button" data-fa="1">Tick all</button><button class="vbtn" type="button" data-fa="0">Untick all</button></div>
+    <div style="display:grid;gap:4px">${todo.map(o => { const x = (o.weeks[N.month] || {})[String(N.week)] || ["E", 0]; return `<label style="display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid #DCE7E0;border-radius:10px"><input type="checkbox" data-fo="${esc(o.outlet)}" ${!one || one === o.outlet ? "checked" : ""} style="width:20px;height:20px"><b style="flex:1">${esc(o.outlet)}</b><span class="note">${esc(DC_MOVE[o.dc] || o.dc)}</span><span class="tag ${x[0] === "H" ? "warn" : "bad"}">${x[0] === "H" ? "Half " + x[1] + "%" : "Not complete"}</span></label>`; }).join("")}</div>
+    <p class="note" style="margin:0;background:#EEF5F0;border-radius:10px;padding:8px 10px">Message: ${esc(txt(todo[0] || W.outlets[0]))}</p>
+    <label>Your name<input id="fu-by" maxlength="40" value="${esc(by)}" placeholder="e.g. Wan or DC name" style="width:100%"></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="vbtn" type="button" data-fx>Cancel</button><button class="btn" type="button" data-fs>Send</button></div><p class="note" id="fu-m" style="margin:0"></p></div></div>`;
+  el.onclick = async e => {
+    if (e.target.closest("[data-fx]")) { el.innerHTML = ""; return; }
+    const fa = e.target.closest("[data-fa]"); if (fa) { el.querySelectorAll("[data-fo]").forEach(c => c.checked = fa.dataset.fa === "1"); return; }
+    if (!e.target.closest("[data-fs]")) return;
+    const name = $("fu-by").value.trim(), pick = [...el.querySelectorAll("[data-fo]:checked")].map(c => c.dataset.fo), m = $("fu-m");
+    if (!name) { m.textContent = "Please write your name."; return; } if (!pick.length) { m.textContent = "Please tick at least 1 outlet."; return; }
+    try { localStorage.setItem("bn-fu-name", name); } catch (x) { }
+    m.textContent = "Sending…"; e.target.closest("[data-fs]").disabled = true;
+    const at = new Date().toISOString(); let ok = 0;
+    for (const o of todo.filter(o => pick.includes(o.outlet))) {
+      const id = `sched_${o.outlet.replace(/[^A-Za-z0-9]/g, "")}_${N.month}_W${N.week}`;
+      try { const old = await S.collection("notice").doc(id).get(); const p = old.exists ? old.data() : {};
+        await S.collection("notice").doc(id).set({ type: "schedule", outlet: o.outlet, month: N.month, week: N.week, start: N.start, due: N.due, title: `Weekly schedule W${N.week} ${mon}`, text: txt(o), by: name, at, count: (p.count || 0) + 1, readAt: null, ackBy: null }); ok++; } catch (x) { }
+    }
+    m.innerHTML = ok ? `Sent to ${ok} outlet${ok > 1 ? "s" : ""}. They see it in their Inbox.` : "Could not send. Check the internet and try again.";
+    if (ok) setTimeout(() => { el.innerHTML = ""; }, 1800);
+  };
+}
+document.addEventListener("click", e => { const f = e.target.closest("[data-wsfu]"); if (f) { wsFollow(f.dataset.wsfu === "*" ? "" : f.dataset.wsfu); return; } });
 document.addEventListener("click", e => { const m = e.target.closest("[data-wsm]"), d = e.target.closest("[data-wsdc]"); if (m) { wsM = m.dataset.wsm; drawWS(); } if (d) { wsDC = d.dataset.wsdc; drawWS(); } });
 function drawLabor() {
   const L = D.all && D.all.labor;
@@ -296,7 +332,7 @@ function drawSales(SL, O) {
   const sel = $("o-sel"), names = SL.map(x => x.outlet).sort();
   if (sel.options.length !== names.length + 1) sel.innerHTML = `<option value="">All outlets</option>` + names.map(n => `<option>${esc(n)}</option>`).join("");
   sel.value = pick;
-  const s = series(O); $("ch-h").textContent = "📈 Daily sales" + (O ? " · " + O.outlet : "");
+  const s = series(O); $("ch-h").textContent = "Daily sales" + (O ? " · " + O.outlet : "");
   if (!s) { $("ch-svg").innerHTML = '<div class="empty">No daily data yet.</div>'; $("wk").innerHTML = ""; }
   else {
     const n = s.b.length, W = 760, H = 210, L = 44, B = 26, mx = Math.max(...s.a, ...s.b, ...s.l, 1) * 1.08, x = i => L + (W - L - 6) * (i + .5) / n, y = v => H - B - (H - B - 8) * v / mx, bw = (W - L - 6) / n * .62;
@@ -314,7 +350,7 @@ function drawSales(SL, O) {
     $("wk").innerHTML = `<div class="wk">${box("Weekday (Mon–Fri)", grp.wd)}${box("Weekend (Sat–Sun)", grp.we)}</div>`;
     // one outlet, day by day
     if (O && O.a) {
-      $("od-h").textContent = "📋 " + O.outlet + (dcOf(O.outlet, O.dc) ? " · DC " + dcOf(O.outlet, O.dc) : "");
+      $("od-h").textContent = "" + O.outlet + (dcOf(O.outlet, O.dc) ? " · DC " + dcOf(O.outlet, O.dc) : "");
       let r = `<tr><th>Day</th><th class="n">Sales</th><th class="n">Target</th><th class="c">vs target</th><th class="n hm">Guests</th><th class="n hm">Per guest</th><th class="n hm">LY</th><th class="c">vs LY</th></tr>`;
       for (let i = n - 1; i >= 0; i--) { const d = addD(s.d0, i); if (d > s.last) continue; const a = s.a[i], b = s.b[i], l = s.l[i], pp = s.p[i];
         r += `<tr><td>${esc(dayName(d))}</td><td class="n"><b>${a ? fmt(a) : "–"}</b></td><td class="n">${fmt(b)}</td><td class="c">${a && b ? `<span class="tag ${a < b ? "lo" : ""}">${Math.round(a / b * 100)}%</span>` : ""}</td><td class="n hm">${pp || "–"}</td><td class="n hm">${a && pp ? (a / pp).toFixed(2) : "–"}</td><td class="n hm">${l ? fmt(l) : "–"}</td><td class="c">${a && l ? `<span class="tag ${a < l ? "lo" : ""}">${a >= l ? "+" : "−"}${Math.abs(Math.round((a / l - 1) * 100))}%</span>` : ""}</td></tr>`; }

@@ -137,11 +137,11 @@
   function drawChips() {
     document.querySelectorAll(".bn-chip").forEach(el => {
       const p = STORE.pending();
-      const txt = (state !== "ready" && API) ? "🟢 Online: results go to the shared record" + (p ? ` · sending ${p}…` : "")
-        : state === "ready" ? "🟢 Shared folder connected" + (p ? ` · sending ${p}…` : "")
-        : state === "needs-click" ? "🟡 Click to reconnect the shared folder"
-        : state === "unsupported" ? "⚪ Not connected: results stay on this phone" + (p ? ` (${p} waiting)` : "")
-        : "⚪ Not connected: results stay in this browser" + (p ? ` (${p} waiting)` : "");
+      const txt = (state !== "ready" && API) ? "Online: results go to the shared record" + (p ? ` · sending ${p}…` : "")
+        : state === "ready" ? "Shared folder connected" + (p ? ` · sending ${p}…` : "")
+        : state === "needs-click" ? "Click to reconnect the shared folder"
+        : state === "unsupported" ? "Not connected: results stay on this phone" + (p ? ` (${p} waiting)` : "")
+        : "Not connected: results stay in this browser" + (p ? ` (${p} waiting)` : "");
       el.innerHTML = "";
       const b = document.createElement("button"); b.type = "button"; b.className = "bn-chip-btn " + state; b.textContent = txt;
       if (state === "none" || state === "needs-click") { b.onclick = connect; }

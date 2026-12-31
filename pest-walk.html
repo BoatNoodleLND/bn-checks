@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/site.css?v=20261218p">
 <script src="js/config.js?v=20261231b"></script><script src="js/store.js?v=20261218p"></script><script src="js/pest-items.js?v=1"></script>
-<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add("inframe")</script><style>.ic:empty,.ico:empty,.icon:empty,.em:empty{display:none!important}.inframe a.home,.inframe a[href="index.html"]{display:none!important}</style>
 <style>
 .wrap{max-width:860px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:110px;font:600 14px var(--body);min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
@@ -43,8 +43,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;background:#fff}table
 </style></head><body>
 <div class="wrap">
 <div class="top noprint"><a class="home" href="index.html">← All checks</a><span class="bn-chip"></span></div>
-<header><h1>🪳 Pest Walk</h1><p class="sub">Once a week, before opening, 30 to 40 minutes. Done by the outlet manager. <b>From 1 Jan 2027: on the days in your outlet's monthly plan</b> (set the risk level and days in Daily Check). No plan yet = every day.</p></header>
-<div class="tabs noprint" id="tabs"><button type="button" data-t="walk" aria-pressed="true">✅ Do the pest walk</button><button type="button" data-t="cases" aria-pressed="false">📋 Cases</button><button type="button" data-t="dash" aria-pressed="false">📊 Dashboard</button></div>
+<header><h1>Pest Walk</h1><p class="sub">Once a week, before opening, 30 to 40 minutes. Done by the outlet manager. <b>From 1 Jan 2027: on the days in your outlet's monthly plan</b> (set the risk level and days in Daily Check). No plan yet = every day.</p></header>
+<div class="tabs noprint" id="tabs"><button type="button" data-t="walk" aria-pressed="true">Do the pest walk</button><button type="button" data-t="cases" aria-pressed="false">Cases</button><button type="button" data-t="dash" aria-pressed="false">Dashboard</button></div>
 
 <!-- 1 outlet: do the walk -->
 <section id="walk">
@@ -58,7 +58,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;background:#fff}table
 <!-- 2 HQ: cases -->
 <section id="cases" hidden>
 <div class="box fbar noprint"><label>Outlet<select id="co"><option value="">All outlets</option></select></label><label>Status<select id="cs"><option value="act">Open and sent</option><option value="Open">Open</option><option value="Sent">Sent to team</option><option value="Closed">Closed</option><option value="">All</option></select></label>
-<button class="btn ghost" id="print" type="button">🖨️ Print / save PDF</button><button class="btn ghost" id="csv" type="button">⬇️ Download Excel (CSV)</button></div>
+<button class="btn ghost" id="print" type="button">Print / save PDF</button><button class="btn ghost" id="csv" type="button">Download Excel (CSV)</button></div>
 <p class="note noprint">Download or print the cases, share them with Rentokil or Maintenance, then mark <b>Sent</b>. When fixed, tap <b>Close case</b> and add a photo as evidence.</p>
 <div id="clist" style="display:grid;gap:10px"></div>
 </section>
@@ -92,13 +92,13 @@ fresh();
 function stState(s){const a=s.items.map(([n])=>W[n].v);return{done:a.filter(v=>v).length,bad:a.filter(v=>v==='x').length,all:a.length};}
 function drawStations(){const open=new Set([...$$('#stations details[open]')].map(d=>d.dataset.s));
  $('stations').innerHTML=P.STATIONS.map(s=>{const k=stState(s);const cls=k.done===k.all?(k.bad?'bad done':'done'):'';
-  return `<details class="st ${cls}" data-s="${s.id}" ${open.has(s.id)?'open':''}><summary>${s.icon} ${esc(s.name)}<span class="n">${k.done===k.all?(k.bad?'⚠️ '+k.bad+' issue'+(k.bad>1?'s':''):'✓ All OK'):k.done+' of '+k.all}</span></summary>
+  return `<details class="st ${cls}" data-s="${s.id}" ${open.has(s.id)?'open':''}><summary>${s.icon} ${esc(s.name)}<span class="n">${k.done===k.all?(k.bad?''+k.bad+' issue'+(k.bad>1?'s':''):'✓ All OK'):k.done+' of '+k.all}</span></summary>
   <button type="button" class="btn ghost allok" data-all="${s.id}">✓ All OK in ${esc(s.name)}</button>
   ${s.items.map(([n,nm])=>item(n,nm)).join('')}</details>`;}).join('');}
 function item(n,nm){const w=W[n];return `<div class="it" data-n="${n}"><div class="r"><span class="nm"><small>${n}</small>${esc(nm)}</span><button type="button" class="ok" data-v="ok" aria-pressed="${w.v==='ok'}">✓ OK</button><button type="button" class="x" data-v="x" aria-pressed="${w.v==='x'}">✗ Issue</button></div>${w.v==='x'?det(n):''}</div>`;}
 function det(n){const w=W[n];const ch=(list,k)=>`<div class="chips" data-k="${k}">${list.map(x=>`<button type="button" data-c="${esc(x)}" aria-pressed="${w[k].includes(x)}">${esc(x)}</button>`).join('')}</div>`;
  return `<div class="det"><span class="lab2">What did you find? (tap all that apply)</span>${ch(P.FINDING,'find')}<span class="lab2">Which pest? (if any)</span>${ch(P.PEST,'pest')}
- <div class="cam">${photos[n]?`<img src="${photos[n]}" alt="Photo">`:''}<label class="btn">📷 ${photos[n]?'Retake':'Take photo'}<input type="file" accept="image/*" capture="environment" data-ph="${n}"></label></div>
+ <div class="cam">${photos[n]?`<img src="${photos[n]}" alt="Photo">`:''}<label class="btn">${photos[n]?'Retake':'Take photo'}<input type="file" accept="image/*" capture="environment" data-ph="${n}"></label></div>
  <label>Remark<textarea rows="2" maxlength="300" data-rm="${n}" placeholder="Where exactly, how many, what you did">${esc(w.remark)}</textarea></label></div>`;}
 $('stations').addEventListener('click',e=>{const a=e.target.closest('[data-all]');if(a){P.STATIONS.find(s=>s.id===a.dataset.all).items.forEach(([n])=>{if(W[n].v!=='x')W[n].v='ok';});drawStations();
   const d=document.querySelector(`details[data-s="${a.dataset.all}"]`);if(d&&!stState(P.STATIONS.find(s=>s.id===a.dataset.all)).bad)d.open=false;const nx=P.STATIONS.find(s=>{const k=stState(s);return k.done<k.all;});if(nx){const n2=document.querySelector(`details[data-s="${nx.id}"]`);n2.open=true;n2.scrollIntoView({block:'start',behavior:'smooth'});}return;}
@@ -107,7 +107,7 @@ $('stations').addEventListener('click',e=>{const a=e.target.closest('[data-all]'
 $('stations').addEventListener('input',e=>{const t=e.target.closest('[data-rm]');if(t)W[+t.dataset.rm].remark=t.value;});
 $('stations').addEventListener('change',async e=>{const f=e.target.closest('[data-ph]');if(!f||!f.files[0])return;const n=+f.dataset.ph;try{photos[n]=await shrink(f.files[0]);}catch(err){alert('Could not read this photo. Please try again.');return;}rerender(n);});
 function rerender(n){const el=document.querySelector(`.it[data-n="${n}"]`);const s=P.STATIONS.find(s=>s.items.some(([m])=>m===n));el.outerHTML=item(n,s.items.find(([m])=>m===n)[1]);
- const d=document.querySelector(`details[data-s="${s.id}"]`);const k=stState(s);d.className='st '+(k.done===k.all?(k.bad?'bad done':'done'):'');d.querySelector('.n').textContent=k.done===k.all?(k.bad?'⚠️ '+k.bad+' issue'+(k.bad>1?'s':''):'✓ All OK'):k.done+' of '+k.all;}
+ const d=document.querySelector(`details[data-s="${s.id}"]`);const k=stState(s);d.className='st '+(k.done===k.all?(k.bad?'bad done':'done'):'');d.querySelector('.n').textContent=k.done===k.all?(k.bad?''+k.bad+' issue'+(k.bad>1?'s':''):'✓ All OK'):k.done+' of '+k.all;}
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{let q=0.7,max=1000,out;for(let k=0;k<5;k++){const sc=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<180000)break;q-=0.12;max-=150;}URL.revokeObjectURL(u);ok(out);};im.onerror=no;im.src=u;});}
 drawStations();
 $('send').onclick=async()=>{const m=$('msg');const date=$('wd').value,outlet=$('wo').value,by=$('wn').value.trim();
@@ -123,7 +123,7 @@ $('send').onclick=async()=>{const m=$('msg');const date=$('wd').value,outlet=$('
   await S.collection('pestwalk').doc(wid).set({outlet,date,by,issues:F.length,pest:F.some(f=>f.find.some(x=>/pest|Droppings/.test(x))),findings:F,action:$('wact').value.trim(),savedAt:new Date().toISOString(),
    _rows:F.map(f=>({outlet,date,no:f.no,item:f.item,station:f.station,finding:f.find.join(', '),pest:f.pest.join(', '),remark:f.remark}))});
   for(const f of F)await S.collection('pestcase').doc(wid+'_'+f.no).set({walk:wid,outlet,date,by,no:f.no,item:f.item,station:f.station,find:f.find,pest:f.pest,remark:f.remark,photo:f.photo,status:'Open',savedAt:new Date().toISOString()});
-  m.textContent=F.length?`✅ Saved. ${F.length} issue${F.length>1?'s':''} sent to QA as open case${F.length>1?'s':''}. Thank you!`:'✅ Saved. No issues found. Thank you!';
+  m.textContent=F.length?`Saved. ${F.length} issue${F.length>1?'s':''} sent to QA as open case${F.length>1?'s':''}. Thank you!`:'Saved. No issues found. Thank you!';
   fresh();Object.keys(photos).forEach(k=>delete photos[k]);$('wact').value='';drawStations();window.scrollTo(0,0);
  }catch(e){m.textContent='Could not save the photos. Check the internet and tap Submit again.';}
  $('send').disabled=false;};
@@ -137,13 +137,13 @@ function shown(){const o=$('co').value,s=$('cs').value;return CASES.filter(c=>(!
 function drawCases(){const L=shown();$('clist').innerHTML=L.length?L.map(c=>`<div class="case" data-id="${esc(c.id)}"><div class="hd"><span class="stt ${esc(c.status)}">${esc(c.status==='Sent'?'Sent to '+(c.team||'team'):c.status)}</span><b>${esc(c.outlet)} · ${esc(c.item)}</b><span class="note">${esc(c.date)} · ${esc(c.station)} · by ${esc(c.by)}</span></div>
  <div>${esc((c.find||[]).join(', '))}${c.pest&&c.pest.length?' · <b>'+esc(c.pest.join(', '))+'</b>':''}${c.remark?'<br>'+esc(c.remark):''}</div>
  <div class="ph"><img data-p="${esc(c.photo)}" alt="Finding photo">${c.evidence?`<img data-p="${esc(c.evidence)}" alt="Evidence photo">`:''}</div>
- ${c.status==='Closed'?`<div class="note">✅ Closed ${esc(c.closedAt||'')} by ${esc(c.closedBy||'')}: ${esc(c.action||'')}</div>`:`<div class="act noprint">${c.status==='Open'?P.TEAM.map(t=>`<button type="button" class="btn ghost" data-send="${esc(t)}">Sent to ${esc(t)}</button>`).join(''):''}<button type="button" class="btn" data-close>Close case</button></div><div class="cl"></div>`}</div>`).join(''):'<p class="note">No cases here.</p>';
+ ${c.status==='Closed'?`<div class="note">Closed ${esc(c.closedAt||'')} by ${esc(c.closedBy||'')}: ${esc(c.action||'')}</div>`:`<div class="act noprint">${c.status==='Open'?P.TEAM.map(t=>`<button type="button" class="btn ghost" data-send="${esc(t)}">Sent to ${esc(t)}</button>`).join(''):''}<button type="button" class="btn" data-close>Close case</button></div><div class="cl"></div>`}</div>`).join(''):'<p class="note">No cases here.</p>';
  $$('#clist img[data-p]').forEach(loadImg);}
 const IMG={};async function loadImg(el){const id=el.dataset.p;if(!IMG[id]){try{const r=await S.collection('photos').doc(id).get();IMG[id]=r.exists&&r.data().img||'';}catch(e){IMG[id]='';}}if(IMG[id])el.src=IMG[id];else el.alt='Photo not found';}
 $('clist').addEventListener('click',async e=>{const cd=e.target.closest('.case');if(!cd)return;const c=CASES.find(x=>x.id===cd.dataset.id);
  const im=e.target.closest('img[src]');if(im){window.open().document.write(`<img src="${im.src}" style="max-width:100%">`);return;}
  const sd=e.target.closest('[data-send]');if(sd){Object.assign(c,{status:'Sent',team:sd.dataset.send,sentAt:today()});await save(c);drawCases();return;}
- if(e.target.closest('[data-close]')){cd.querySelector('.cl').innerHTML=`<div class="det" style="background:var(--tint)"><label>What was done?<textarea rows="2" maxlength="300" data-a placeholder="e.g. Rentokil treated, gap sealed"></textarea></label><label>Closed by<input data-b maxlength="40" value="${esc(ls.get('bn-pw-name',''))}"></label><div class="cam"><label class="btn">📷 Evidence photo<input type="file" accept="image/*" capture="environment" data-ev></label><img data-evimg hidden alt="Evidence"></div><button type="button" class="btn" data-done>✅ Close case</button><span class="note" data-m></span></div>`;return;}
+ if(e.target.closest('[data-close]')){cd.querySelector('.cl').innerHTML=`<div class="det" style="background:var(--tint)"><label>What was done?<textarea rows="2" maxlength="300" data-a placeholder="e.g. Rentokil treated, gap sealed"></textarea></label><label>Closed by<input data-b maxlength="40" value="${esc(ls.get('bn-pw-name',''))}"></label><div class="cam"><label class="btn">Evidence photo<input type="file" accept="image/*" capture="environment" data-ev></label><img data-evimg hidden alt="Evidence"></div><button type="button" class="btn" data-done>Close case</button><span class="note" data-m></span></div>`;return;}
  if(e.target.closest('[data-done]')){const a=cd.querySelector('[data-a]').value.trim(),b=cd.querySelector('[data-b]').value.trim(),ev=cd.querySelector('[data-evimg]');const m=cd.querySelector('[data-m]');
   if(!a||!b||ev.hidden){m.textContent='Please write what was done, your name, and add an evidence photo.';return;}
   try{m.textContent='Saving…';const pid='pwc_'+c.id;await S.collection('photos').doc(pid).set({check:c.id,key:'evidence',img:ev.src,savedAt:new Date().toISOString()});IMG[pid]=ev.src;
